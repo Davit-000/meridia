@@ -15,7 +15,8 @@ const isForeignPage = (request: Request) => {
 export const Route = createFileRoute('/api/mcp')({
   server: {
     handlers: {
-      POST: ({request}) => {
+      // Also other methods, which the handler refuses in the protocol's words.
+      ANY: ({request}) => {
         if (isForeignPage(request)) {
           return new Response('Forbidden', {status: 403});
         }
@@ -27,8 +28,6 @@ export const Route = createFileRoute('/api/mcp')({
             })
           : mcpHandler.fetch(request);
       },
-      // A stateless server has no event stream. MCP clients expect the 405.
-      GET: () => new Response(null, {status: 405, headers: {Allow: 'POST'}}),
     },
   },
 });
