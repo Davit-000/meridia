@@ -51,3 +51,21 @@ Cancelling needs a click in the page and nothing on the server: it only affects 
 **Decision.** Other dependencies are `^` ranges. AI Connect breaks its API in patch releases (0.1.24 and 0.1.25 both did), so it is pinned and upgraded by hand with its changelog.
 
 **Revisit if:** it reaches 1.0.
+
+---
+
+## D6 — The assistant is our own, on `useAiChat`
+
+**Decided:** 2026-12-22
+
+**Decision.** AI Connect's ready-made panel is replaced by shadcn's chat components on the `useAiChat` hook, so the chat looks and behaves like the rest of the site. AI Connect's connect window stays: people should recognise it from other sites.
+
+**Consequences:** no dictation, and a conversation ends when the page is loaded again. Fixes that the SDK makes to its panel no longer reach us.
+
+---
+
+## D7 — Layers and components are kept by lint
+
+**Decided:** 2026-12-22
+
+**Decision.** Every feature has the same folders, layers import downwards only, and features use our components in place of plain HTML. The last two are lint rules, because a convention that only stands in a document wears off.

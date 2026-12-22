@@ -36,18 +36,18 @@ Then open **Under the hood** to see the connection, the model requests and the t
 
 ## How AI Connect is used
 
-| Part            | What it shows                                                                          | API                                         | Code                                                                 |
-| --------------- | -------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------- |
-| Assistant       | A chat that stays open across pages, reads photos and PDFs, and shows the shop's cards | `AiChatPanel`, `renderToolResults`          | [assistant.tsx](src/features/assistant/assistant.tsx)                |
-| Finder          | A description becomes filters the visitor sees and can remove                          | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/forms/finder/find-filters.ts) |
-| Kit planner     | An agent loop over read-only tools, then a plan the shop checks                        | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/plan-kit.ts)                      |
-| Tools           | One MCP server for the page and for connectors, joined with two tools of the open page | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)       |
-| Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                 | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/integrations/ai-connect/approval-policy.ts) |
-| Approval tokens | A one-time token for the exact call the passkey confirmed                              | `issueApprovalToken`, `verifyApprovalToken` | [approvals.server.ts](src/features/reservations/approvals.server.ts) |
-| Guards          | An answer that promises a discount is stopped                                          | `GuardPolicy`                               | [guards.ts](src/integrations/ai-connect/guards.ts)                   |
-| Late connection | A task started before connecting begins once the visitor connects                      | `answeringState`, `openPicker`              | [use-visitor-ai.ts](src/integrations/ai-connect/use-visitor-ai.ts)   |
-| Discovery       | The TensorPass app finds the shop's tools                                              | MCP Server Card, AI Catalog                 | [mcp\_.server-card.ts](src/routes/api/mcp_.server-card.ts)           |
-| Scripted wallet | The wallet's side of the protocol, for reviewers and tests                             | `WalletProvider`                            | [wallet.ts](src/integrations/scripted-wallet/wallet.ts)              |
+| Part            | What it shows                                                                                     | API                                         | Code                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| Assistant       | A chat of our own that stays open across pages, reads photos and PDFs, and shows the shop's cards | `useAiChat`, `useAttachments`               | [use-assistant-chat.ts](src/features/assistant/hooks/use-assistant-chat.ts) |
+| Finder          | A description becomes filters the visitor sees and can remove                                     | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/utils/find-filters.ts)               |
+| Kit planner     | An agent loop over read-only tools, then a plan the shop checks                                   | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
+| Tools           | One MCP server for the page and for connectors, joined with two tools of the open page            | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
+| Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                            | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
+| Approval tokens | A one-time token for the exact call the passkey confirmed                                         | `issueApprovalToken`, `verifyApprovalToken` | [approvals.server.ts](src/features/reservations/server/approvals.server.ts) |
+| Guards          | An answer that promises a discount is stopped                                                     | `GuardPolicy`                               | [guards.ts](src/features/shop-tools/utils/guards.ts)                        |
+| Late connection | A task started before connecting begins once the visitor connects                                 | `answeringState`, `openPicker`              | [use-visitor-ai.ts](src/integrations/ai-connect/use-visitor-ai.ts)          |
+| Discovery       | The TensorPass app finds the shop's tools                                                         | MCP Server Card, AI Catalog                 | [mcp\_.server-card.ts](src/routes/api/mcp_.server-card.ts)                  |
+| Scripted wallet | The wallet's side of the protocol, for reviewers and tests                                        | `WalletProvider`                            | [scripted-wallet.ts](src/features/scripted-demo/utils/scripted-wallet.ts)   |
 
 ## How a reservation is protected
 
@@ -76,6 +76,7 @@ Run one instance with a disk: PGlite serves one process, and the rate limit is k
 - The automated tests never call a real model. They prove the wiring, not how well a given model follows the prompts.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
+- The conversation goes along between pages and starts anew when the page is loaded again.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
 
 ## Notes on AI Connect 0.1.26
@@ -84,5 +85,6 @@ Found while building, and not reported upstream.
 
 - `useAiChat` and the ready-made chats do not expose token usage. `session.chat` returns it, so Under the hood shows tokens for the finder and the planner only.
 - `runConversation` takes no generation options, so a structured answer after a tool loop needs its own `session.chat`. Pass the history through `guard.forModel` to keep the tool results sealed.
-- The chat panel puts a `<header>` inside its dialog, which axe reports as a second banner.
+- The ready-made chat panel puts a `<header>` inside its dialog, which axe reports as a second banner. Our own chat does not.
+- Continuing a turn that failed after its tools ran is only in the ready-made chats. With `useAiChat`, the visitor asks again in their own words.
 - The client reads a sign-in's answer from the address when it is built, so the `signInCallback` page needs a layout without the site's own client.
