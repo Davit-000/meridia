@@ -17,3 +17,10 @@ export const setScripted = (on: boolean) => {
   else sessionStorage.removeItem(KEY);
   window.location.reload();
 };
+
+/** Puts the scripted wallet in the page. AI Connect finds it as it would any. */
+export const announceScripted = () => {
+  void import('#/features/scripted-demo/utils/scripted-wallet').then(
+    ({announceScriptedWallet}) => announceScriptedWallet(),
+  );
+};

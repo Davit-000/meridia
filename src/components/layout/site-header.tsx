@@ -1,83 +1,72 @@
 import type {FC} from 'react';
-import type {LinkProps} from '@tanstack/react-router';
 
-import {ConnectButton, useAiConnect} from '@tensorpass/aiconnect-react';
+import {MessageCircleIcon} from 'lucide-react';
 
+import {AccountStatus} from '#/components/layout/account-status';
+import {SiteMenu} from '#/components/layout/site-menu';
+import {SITE_PAGES} from '#/components/layout/site-pages';
+import {NavLink} from '#/components/router/nav-link';
 import {PlainLink} from '#/components/router/plain-link';
 import {ThemeToggle} from '#/components/theme/theme-toggle';
 import {Button} from '#/components/ui/button';
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuList,
+} from '#/components/ui/navigation-menu';
+import {Separator} from '#/components/ui/separator';
 import {useAssistant} from '#/features/assistant/assistant-provider';
-import {cn} from '#/utils/cn';
-
-const PAGES: ReadonlyArray<Readonly<{to: LinkProps['to']; name: string}>> = [
-  {to: '/', name: 'Catalog'},
-  {to: '/planner', name: 'Kit planner'},
-  {to: '/guides', name: 'Guides'},
-  {to: '/reservations', name: 'Reservations'},
-  {to: '/under-the-hood', name: 'Under the hood'},
-];
-
-const Account: FC = () => {
-  const {client, state} = useAiConnect();
-
-  if (state.status !== 'connected') {
-    return (
-      <ConnectButton className="h-11 min-h-11 rounded-lg border border-primary bg-transparent text-primary hover:bg-muted" />
-    );
-  }
-  return (
-    <p className="flex items-baseline gap-3 text-sm">
-      <span>
-        Your AI: <strong>{state.providerName}</strong>
-      </span>
-      <Button
-        variant="link"
-        className="h-auto p-0 text-sm"
-        onClick={() => void client.disconnect()}
-      >
-        {state.account ? 'Sign out' : 'Disconnect'}
-      </Button>
-    </p>
-  );
-};
 
 export const SiteHeader: FC = () => {
   const {open, toggle} = useAssistant();
 
   return (
-    <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b py-3 md:py-4">
-      <PlainLink
-        to="/"
-        className="mr-auto font-display text-xl font-bold md:mr-0"
-      >
-        Meridian
-      </PlainLink>
-      <nav
-        aria-label="Main"
-        className="order-1 -mx-1 overflow-x-auto px-1 max-md:w-full md:order-none md:mr-auto"
-      >
-        <ul className="flex gap-5 whitespace-nowrap">
-          {PAGES.map(({to, name}) => (
-            <li key={name}>
-              <PlainLink
-                to={to}
-                activeOptions={{exact: to === '/', includeSearch: false}}
-                className="inline-block border-b-3 border-transparent py-2 hover:underline aria-[current=page]:border-primary"
-              >
-                {name}
-              </PlainLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {/* The open panel shows the account itself. */}
-      <div className={cn('max-md:order-2', open && 'lg:hidden')}>
-        <Account />
+    <header>
+      <div className="flex items-center gap-3 py-3 @4xl/page:gap-6 @4xl/page:py-4">
+        <div className="@4xl/page:hidden">
+          <SiteMenu />
+        </div>
+        <PlainLink to="/" className="font-display text-xl">
+          Meridian
+        </PlainLink>
+        <NavigationMenu
+          aria-label="Main"
+          viewport={false}
+          className="hidden @4xl/page:flex"
+        >
+          <NavigationMenuList className="gap-5">
+            {SITE_PAGES.map(({to, name}) => (
+              <NavigationMenuItem key={name}>
+                <NavLink
+                  to={to}
+                  activeOptions={{exact: to === '/', includeSearch: false}}
+                >
+                  {name}
+                </NavLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
+        <div className="ml-auto flex items-center gap-2 @4xl/page:gap-4">
+          <div className="hidden @4xl/page:block @6xl/page:hidden">
+            <AccountStatus compact />
+          </div>
+          <div className="hidden @6xl/page:block">
+            <AccountStatus />
+          </div>
+          <div className="hidden @xl/page:block">
+            <ThemeToggle />
+          </div>
+          <Button aria-expanded={open} onClick={toggle}>
+            <MessageCircleIcon
+              data-icon="inline-start"
+              className="hidden @xl/page:block"
+            />
+            Ask Meridian
+          </Button>
+        </div>
       </div>
-      <ThemeToggle />
-      <Button aria-expanded={open} onClick={toggle}>
-        Ask Meridian
-      </Button>
+      <Separator />
     </header>
   );
 };

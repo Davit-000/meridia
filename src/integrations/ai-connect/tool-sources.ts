@@ -1,10 +1,8 @@
 import type {ToolSource} from '@tensorpass/aiconnect';
-import type {Surface} from '#/integrations/ai-connect/trace';
 
 import {isToolError, toolError} from '@tensorpass/aiconnect';
 
 import {traced} from '#/integrations/ai-connect/trace';
-import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 const NOT_AVAILABLE = toolError('this tool is not available');
 
@@ -43,25 +41,14 @@ export const onlyTools = (
     names.includes(name) ? source.callTool(name, args, options) : NOT_AVAILABLE,
 });
 
-const WRITES: ReadonlyArray<string> = [TOOL.reserveKit, TOOL.cancelReservation];
-const writeListeners = new Set<() => void>();
-
-/** Runs `listener` after each try to reserve or cancel, whatever came of it. */
-export const onReservationChange = (listener: () => void) => {
-  writeListeners.add(listener);
-  return () => {
-    writeListeners.delete(listener);
-  };
-};
-
 export const resultText = (
   result: Awaited<ReturnType<ToolSource['callTool']>>,
 ) => (typeof result === 'string' ? result : JSON.stringify(result));
 
-/** Records each call, and says when one may have changed the reservations. */
+/** Records each call for the Under the hood page. */
 export const tracedTools = (
   source: ToolSource,
-  surface: Surface,
+  surface: string,
 ): ToolSource => ({
   listTools: (options) => source.listTools(options),
   callTool: (name, args, options) =>
@@ -72,10 +59,5 @@ export const tracedTools = (
         const text = resultText(given);
         return isToolError(text) ? {status: 'failed', detail: text} : {};
       },
-    ).finally(() => {
-      // Also after a failure: the answer can be lost once the write is done.
-      if (WRITES.includes(name)) {
-        writeListeners.forEach((listener) => listener());
-      }
-    }),
+    ),
 });

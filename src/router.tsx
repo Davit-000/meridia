@@ -4,6 +4,7 @@ import {createIsomorphicFn} from '@tanstack/react-start';
 
 import {ErrorComponent} from '#/components/error-component';
 import {NotFoundComponent} from '#/components/not-found-component';
+import {PendingComponent} from '#/components/pending-component';
 import {routeTree} from '#/generated/router/route-tree.gen';
 import {createQueryClient} from '#/integrations/query-client';
 
@@ -20,6 +21,7 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    defaultPendingComponent: PendingComponent,
     defaultErrorComponent: ErrorComponent,
     defaultNotFoundComponent: NotFoundComponent,
   });

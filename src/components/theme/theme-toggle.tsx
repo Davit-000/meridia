@@ -17,8 +17,12 @@ const subscribe = (onChange: () => void) => {
 };
 const isDark = () => document.documentElement.classList.contains('dark');
 
+/** Whether the site is showing its dark theme now. */
+export const useIsDark = () =>
+  useSyncExternalStore(subscribe, isDark, () => false);
+
 export const ThemeToggle: FC = () => {
-  const dark = useSyncExternalStore(subscribe, isDark, () => false);
+  const dark = useIsDark();
 
   const toggle = () => {
     const root = document.documentElement;
@@ -39,7 +43,7 @@ export const ThemeToggle: FC = () => {
       onClick={toggle}
       aria-label={dark ? 'Use the light theme' : 'Use the dark theme'}
     >
-      {dark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
+      {dark ? <SunIcon /> : <MoonIcon />}
     </Button>
   );
 };

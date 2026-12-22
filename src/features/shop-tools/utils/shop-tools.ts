@@ -4,6 +4,7 @@ import type {McpToolSource} from '@tensorpass/aiconnect/mcp';
 import {WalletRequestError} from '@tensorpass/aiconnect';
 
 import {isScripted} from '#/features/scripted-demo/utils/scripted-mode';
+import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 let connection: Promise<McpToolSource> | undefined;
 
@@ -19,6 +20,17 @@ const connect = () => {
       throw error;
     });
   return connection;
+};
+
+const WRITES: ReadonlyArray<string> = [TOOL.reserveKit, TOOL.cancelReservation];
+const writeListeners = new Set<() => void>();
+
+/** Runs `listener` after each try to reserve or cancel, whatever came of it. */
+export const onShopWrite = (listener: () => void) => {
+  writeListeners.add(listener);
+  return () => {
+    writeListeners.delete(listener);
+  };
 };
 
 /** The tools of the site's own MCP server. */
@@ -40,6 +52,11 @@ export const shopTools: ToolSource = {
   },
   callTool: async (name, args, options) => {
     const source = await connect();
-    return source.callTool(name, args, options);
+    return source.callTool(name, args, options).finally(() => {
+      // Also after a failure: the answer can be lost once the write is done.
+      if (WRITES.includes(name)) {
+        writeListeners.forEach((listener) => listener());
+      }
+    });
   },
 };

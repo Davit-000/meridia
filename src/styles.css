@@ -1,9 +1,12 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 @import '@fontsource-variable/archivo/standard.css';
 @import '@fontsource-variable/archivo/standard-italic.css';
 /* In a layer, so the site's utilities can adjust AI Connect's own parts. */
 @import '@tensorpass/aiconnect-react/styles.css' layer(components);
+
+@source '../node_modules/streamdown/dist/*.js';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -29,13 +32,14 @@
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --destructive: #a32414;
+  --destructive-foreground: #ffffff;
   --border: #a9c3cf;
   --input: #6d8694;
   --ring: var(--primary);
-  --success: #17603f;
   --land: #f6e9c3;
   --contour: #c9ac62;
   --river: #4d9fbe;
+  --assistant-width: 27rem;
 
   /* AI Connect's parts follow the theme. */
   --aic-font: var(--font-sans);
@@ -63,9 +67,9 @@
   --muted: #15374a;
   --muted-foreground: #a3b9c4;
   --destructive: #ff9d8d;
+  --destructive-foreground: #2b0a05;
   --border: #34566a;
   --input: #7f9baa;
-  --success: #7fd6ab;
   --land: #4a4229;
   --contour: #8a7845;
   --river: #5db4d6;
@@ -91,10 +95,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-success: var(--success);
   --color-land: var(--land);
   --color-contour: var(--contour);
   --color-river: var(--river);
@@ -133,9 +137,10 @@
 
 /*
  * Keyboard focus, once for everything. Outside the layers on purpose: Tailwind's
- * outline-none would otherwise cancel it.
+ * outline-none would otherwise cancel it. An input group shows the focus of the
+ * field inside it.
  */
-:focus-visible {
+:focus-visible:not([data-slot='input-group-control']) {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
 }

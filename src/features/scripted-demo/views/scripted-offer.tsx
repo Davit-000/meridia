@@ -2,6 +2,7 @@ import type {FC} from 'react';
 
 import {useAiConnect} from '@tensorpass/aiconnect-react';
 
+import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {setScripted} from '#/features/scripted-demo/utils/scripted-mode';
 
@@ -12,7 +13,7 @@ export const ScriptedOffer: FC = () => {
 
   return (
     // Holds its line from the start, so the page does not jump.
-    <p className="min-h-7 text-sm text-muted-foreground">
+    <Text variant="small" className="min-h-6">
       {state.status === 'noWallet' ? (
         <>
           No AI account at hand?{' '}
@@ -26,6 +27,6 @@ export const ScriptedOffer: FC = () => {
           </Button>
         </>
       ) : null}
-    </p>
+    </Text>
   );
 };

@@ -1,19 +1,31 @@
-import type {ComponentProps, FC} from 'react';
+import type {ComponentProps, FC, ReactNode} from 'react';
 
 import {useId} from 'react';
 
 import {Field, FieldError, FieldLabel} from '#/components/ui/field';
-import {Textarea} from '#/components/ui/textarea';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupTextarea,
+} from '#/components/ui/input-group';
 import {useFieldContext} from '#/integrations/form-context';
 
 type TextareaFieldProps = Readonly<
-  {label: string} & Pick<
+  {
+    label: string;
+    /** Buttons under the text, inside its frame. */
+    actions?: ReactNode;
+  } & Pick<
     ComponentProps<'textarea'>,
-    'placeholder' | 'rows' | 'maxLength'
+    'placeholder' | 'maxLength' | 'onKeyDown'
   >
 >;
 
-export const TextareaField: FC<TextareaFieldProps> = ({label, ...props}) => {
+export const TextareaField: FC<TextareaFieldProps> = ({
+  label,
+  actions,
+  ...props
+}) => {
   const field = useFieldContext<string>();
   const id = useId();
   const errorId = `${id}-error`;
@@ -21,19 +33,24 @@ export const TextareaField: FC<TextareaFieldProps> = ({label, ...props}) => {
 
   return (
     <Field data-invalid={!isValid}>
-      <FieldLabel htmlFor={id} className="text-base font-semibold">
-        {label}
-      </FieldLabel>
-      <Textarea
-        id={id}
-        name={field.name}
-        value={field.state.value}
-        onChange={(event) => field.handleChange(event.target.value)}
-        onBlur={field.handleBlur}
-        aria-invalid={!isValid}
-        aria-describedby={isValid ? undefined : errorId}
-        {...props}
-      />
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <InputGroup>
+        <InputGroupTextarea
+          id={id}
+          name={field.name}
+          value={field.state.value}
+          onChange={(event) => field.handleChange(event.target.value)}
+          onBlur={field.handleBlur}
+          aria-invalid={!isValid}
+          aria-describedby={isValid ? undefined : errorId}
+          {...props}
+        />
+        {actions ? (
+          <InputGroupAddon align="block-end" className="flex-wrap">
+            {actions}
+          </InputGroupAddon>
+        ) : null}
+      </InputGroup>
       <FieldError id={errorId} errors={errors} />
     </Field>
   );

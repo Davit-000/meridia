@@ -1,14 +1,45 @@
 import type {FC, ReactNode} from 'react';
 
-type PageHeaderProps = Readonly<{title: string; children?: ReactNode}>;
+import {Heading} from '#/components/common/heading';
+import {Text} from '#/components/common/text';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '#/components/ui/breadcrumb';
 
-export const PageHeader: FC<PageHeaderProps> = ({title, children}) => (
+type PageHeaderProps = Readonly<{
+  title: string;
+  description?: ReactNode;
+  /** The link to the page this one belongs to. */
+  parent?: ReactNode;
+}>;
+
+export const PageHeader: FC<PageHeaderProps> = ({
+  title,
+  description,
+  parent,
+}) => (
   <div className="flex flex-col gap-3.5">
-    <h1 className="font-display text-4xl md:text-5xl">{title}</h1>
-    {children ? (
-      <p className="max-w-[62ch] text-lg leading-snug text-muted-foreground md:text-xl">
-        {children}
-      </p>
+    {parent ? (
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>{parent}</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{title}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
     ) : null}
+    <Heading level={1} size="page">
+      {title}
+    </Heading>
+    {description ? <Text variant="lead">{description}</Text> : null}
   </div>
 );

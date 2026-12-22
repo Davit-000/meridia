@@ -1,0 +1,56 @@
+import type {FC, ReactNode} from 'react';
+
+import {ConfirmDialog} from '#/components/common/confirm-dialog';
+import {SiteFooter} from '#/components/layout/site-footer';
+import {SiteHeader} from '#/components/layout/site-header';
+import {Button} from '#/components/ui/button';
+import {Toaster} from '#/components/ui/sonner';
+import {useIsDark} from '#/components/theme/theme-toggle';
+import {useAssistant} from '#/features/assistant/assistant-provider';
+import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
+import {cn} from '#/utils/cn';
+
+type SiteShellProps = Readonly<{children: ReactNode}>;
+
+/**
+ * The frame of every page. Its content measures itself against `@container/page`
+ * and not the window, since the docked assistant takes some of the width.
+ */
+export const SiteShell: FC<SiteShellProps> = ({children}) => {
+  const {open} = useAssistant();
+  const dark = useIsDark();
+
+  return (
+    <>
+      <div
+        className={cn(
+          'transition-[padding] duration-200',
+          open && 'lg:pr-(--assistant-width)',
+        )}
+      >
+        <div className="@container/page mx-auto max-w-336 px-4.5 md:px-10">
+          <div className="flex min-h-dvh flex-col">
+            <Button
+              asChild
+              className="fixed top-3 left-3 z-50 -translate-y-20 focus:translate-y-0"
+            >
+              <a href="#main">Skip to content</a>
+            </Button>
+            <SiteHeader />
+            <main
+              id="main"
+              tabIndex={-1}
+              className="flex grow flex-col gap-10 py-7 @3xl/page:py-10"
+            >
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
+        </div>
+      </div>
+      <ScriptedNotice />
+      <ConfirmDialog />
+      <Toaster theme={dark ? 'dark' : 'light'} position="bottom-center" />
+    </>
+  );
+};

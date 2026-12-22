@@ -1,10 +1,11 @@
 import type {ProviderSession, Usage} from '@tensorpass/aiconnect';
 
-export type Surface = 'Assistant' | 'Finder' | 'Kit planner' | 'Page';
+import {createAtom} from '@tanstack/react-store';
 
 export type TraceEntry = Readonly<{
   id: number;
-  surface: Surface;
+  /** The part of the site that asked. */
+  surface: string;
   name: string;
   detail?: string;
   status: 'running' | 'done' | 'failed';
@@ -13,32 +14,18 @@ export type TraceEntry = Readonly<{
 }>;
 
 const LIMIT = 100;
-const EMPTY: ReadonlyArray<TraceEntry> = [];
 
-let entries = EMPTY;
-let lastId = 0;
-const listeners = new Set<() => void>();
+/** What AI Connect did in this tab. Kept in memory and sent nowhere. */
+export const traceAtom = createAtom<ReadonlyArray<TraceEntry>>([]);
 
-const publish = (next: ReadonlyArray<TraceEntry>) => {
-  entries = next;
-  listeners.forEach((listener) => listener());
-};
+export const clearTrace = () => traceAtom.set([]);
 
 const update = (id: number, change: Partial<TraceEntry>) =>
-  publish(
+  traceAtom.set((entries) =>
     entries.map((entry) => (entry.id === id ? {...entry, ...change} : entry)),
   );
 
-/** What AI Connect did in this tab. Kept in memory and sent nowhere. */
-export const trace = {
-  subscribe: (listener: () => void) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
-  read: () => entries,
-  readOnServer: () => EMPTY,
-  clear: () => publish(EMPTY),
-};
+let lastId = 0;
 
 /** Runs `work` as one entry. `describe` reads its result for that entry. */
 export const traced = async <T>(
@@ -49,7 +36,7 @@ export const traced = async <T>(
   const id = ++lastId;
   const begun = performance.now();
   const elapsed = () => Math.round(performance.now() - begun);
-  publish(
+  traceAtom.set((entries) =>
     [{...started, id, status: 'running' as const}, ...entries].slice(0, LIMIT),
   );
   try {
@@ -66,7 +53,7 @@ export const traced = async <T>(
 /** The same session, with each request to the model recorded. */
 export const tracedSession = (
   session: ProviderSession,
-  surface: Surface,
+  surface: string,
 ): ProviderSession => ({
   providerId: session.providerId,
   model: session.model,
