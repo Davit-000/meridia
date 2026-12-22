@@ -4,8 +4,16 @@ import {test as base, expect} from '@playwright/test';
 
 export {expect};
 
-/** Fails on any page error, blocked resource or console error. */
+/**
+ * Fails on any page error, blocked resource or console error. Each test comes
+ * from an address of its own, so they do not share one rate limit.
+ */
 export const test = base.extend<{clean: void}>({
+  // Playwright wants a pattern here, even for no fixtures.
+  // eslint-disable-next-line no-empty-pattern
+  extraHTTPHeaders: async ({}, provide, {testId}) => {
+    await provide({'cf-connecting-ip': `2001:db8::${testId.slice(-4)}`});
+  },
   clean: [
     async ({page}, provide) => {
       const problems: Array<string> = [];
@@ -76,5 +84,7 @@ export const ask = async (page: Page, question: string) => {
   // There is no Send while the answer before it is still being written.
   await expect(panel.getByRole('button', {name: 'Send'})).toBeVisible();
   await panel.getByRole('textbox').fill(question);
+  // Enter does nothing while an attached file is still being read.
+  await expect(panel.getByRole('button', {name: 'Send'})).toBeEnabled();
   await panel.getByRole('textbox').press('Enter');
 };

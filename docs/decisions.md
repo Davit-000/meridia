@@ -95,3 +95,19 @@ Cancelling needs a click in the page and nothing on the server: it only affects 
 **Decided:** 2026-12-22
 
 **Decision.** `shadcn`, `codebase-design`, `correct` and `tdd` are copies pinned to a commit, listed in `.claude/skills/UPSTREAM.md`. The TanStack skills are links to the installed packages, so they always match the version in use.
+
+---
+
+## D11 — Online on Cloudflare and Neon, both free
+
+**Decided:** 2026-12-23
+
+**Decision.** Revises D2 for the site online: Cloudflare Workers keep no files, so the database there is Postgres on Neon, reached through Hyperdrive. Everywhere else the app still uses PGlite, so developing and testing need nothing installed.
+
+`src/db/hyperdrive.server.ts` takes the place of the database module in the build for Cloudflare, because a connection there belongs to one request. Hyperdrive's cache is off: it would show old stock, and hide a passkey that was just made. `pnpm run deploy` builds, brings the database up to date and uploads.
+
+Vercel was built first and dropped. Cloudflare holds our other project too, and Vercel's free plan forbids a site that earns money. The browser tests run on both builds, the one for Cloudflare in its own runtime. A Node process with a folder (D9) still works.
+
+**Consequences:** the free plan allows 10 ms of processor time a request. The home page took 15 to 20 ms and a first request up to 380 ms, and Cloudflare let all of about 850 through, but promises nothing. The rate limit is counted by each instance, so it slows a caller down but is no exact limit. New columns have to work with the code that is still online while a deploy ends.
+
+**Revisit if:** visitors see error 1102, which means the processor time ran out.

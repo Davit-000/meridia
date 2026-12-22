@@ -57,15 +57,17 @@ A feature uses the folders it needs, and no others:
 - **The shop does the arithmetic.** Prices, weights, totals and stock never come from a model's words.
 - **Writes are checked on the server.** `reserve_kit` needs an approval token for exactly its arguments. The policy in the page is for the interface, not for security.
 - **The tool contract is shared.** The server validates with the schemas in `src/features/shop-tools/schemas/tool-schemas.ts` and the interface reads with them.
+- **Two databases, one schema.** PGlite on a developer's machine and in tests, Neon online. Nothing may rely on being the only process: the lock and the one-time tokens are in the database. A connection on Cloudflare lasts for one request.
 - **The scripted wallet never passes for a model.** The page says so while it is on, it sends no site key, and its conversations never reach a real AI.
 
 ## Commands
 
 - **Set up:** `pnpm install && pnpm env:init && pnpm exec playwright install chromium`
 - **Run:** `pnpm dev` (http://localhost:5173)
-- **Before done:** `pnpm check` (what CI runs: build, format, types, lint, tests, migrations, browser tests)
-- **One test:** `pnpm vitest run <file>`, or `pnpm build && pnpm test:e2e <file>`
-- **Schema change:** edit `src/db/schema`, then `pnpm db:generate --name <change>`. The app applies migrations when it starts.
+- **Before done:** `pnpm check` (what CI runs: both builds, format, types, lint, tests, migrations, browser tests)
+- **One test:** `pnpm vitest run <file>`, or `pnpm build && pnpm build:cloudflare && pnpm test:e2e <file>`
+- **Server tests on Postgres:** `TEST_DATABASE_URL=<address> pnpm vitest run tests`. They empty that database
+- **Schema change:** edit `src/db/schema`, then `pnpm db:generate --name <change>`. PGlite applies migrations when the app starts, and `pnpm run deploy` applies them to Neon first. The code that is still online has to work with the new schema.
 
 `main` changes only through a PR. Commits follow Conventional Commits.
 

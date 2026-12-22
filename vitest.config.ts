@@ -17,7 +17,10 @@ export default defineConfig({
     // The first page a file opens compiles the whole app.
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // The tests empty the database, so they take one only under this name.
+    fileParallelism: !process.env.TEST_DATABASE_URL,
     env: {
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       DATA_DIR: 'memory://',
       APPROVAL_TOKEN_KEY: 'test-key-at-least-32-characters-long',
     },

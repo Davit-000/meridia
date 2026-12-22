@@ -1,5 +1,6 @@
-// Every check CI runs. The build goes first and alone: it writes src/generated
-// and dist, which the others read. The rest only read, so they run together.
+// Every check CI runs. The builds go first and alone: they write src/generated,
+// dist and .cloudflare, which the others read. The rest only read, so they run
+// together.
 import {spawn} from 'node:child_process';
 
 const run = (script) =>
@@ -22,7 +23,7 @@ const report = (script, started, code, output) => {
   return code === 0;
 };
 
-if (!(await run('build'))) process.exit(1);
+if (!(await run('build')) || !(await run('build:cloudflare'))) process.exit(1);
 
 const results = await Promise.all(
   ['format:check', 'typecheck', 'lint', 'test', 'db:check', 'test:e2e'].map(

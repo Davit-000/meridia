@@ -1,34 +1,47 @@
 import {defineConfig, devices} from '@playwright/test';
 
-const PORT = 5190;
-const url = `http://localhost:${PORT}`;
+const chrome = {
+  ...devices['Desktop Chrome'],
+  viewport: {width: 1440, height: 900},
+};
+const env = {
+  NODE_ENV: 'production',
+  APPROVAL_TOKEN_KEY: 'browser-test-key-at-least-32-characters',
+};
 
+const NODE = 'http://localhost:5190';
+const CLOUDFLARE = 'http://localhost:5194';
+
+// Both production builds, with the content security policy visitors get.
 export default defineConfig({
   testDir: './tests/browser',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
-  use: {baseURL: url, trace: 'retain-on-failure'},
+  use: {trace: 'retain-on-failure'},
   projects: [
     {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: {width: 1440, height: 900},
-      },
+      name: 'node',
+      use: {...chrome, baseURL: NODE},
+      testIgnore: 'cloudflare.spec.ts',
+    },
+    {
+      name: 'cloudflare',
+      use: {...chrome, baseURL: CLOUDFLARE},
+      testIgnore: 'node.spec.ts',
     },
   ],
-  // The production build, with the content security policy visitors get.
-  webServer: {
-    command: 'node server.prod.mjs',
-    url: `${url}/api/health`,
-    env: {
-      NODE_ENV: 'production',
-      PORT: String(PORT),
-      DATA_DIR: 'memory://',
-      APPROVAL_TOKEN_KEY: 'browser-test-key-at-least-32-characters',
-      RATE_LIMIT_PER_MINUTE: '5000',
+  webServer: [
+    {
+      command: 'node server.prod.mjs',
+      url: `${NODE}/api/health`,
+      env: {...env, PORT: '5190', DATA_DIR: 'memory://'},
     },
-  },
+    {
+      command: 'node tests/support/cloudflare-host.ts',
+      url: `${CLOUDFLARE}/api/health`,
+      env,
+    },
+  ],
 });

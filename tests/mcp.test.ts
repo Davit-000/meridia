@@ -123,6 +123,16 @@ describe('reserving', () => {
     expect(await listReservations(ana.id)).toHaveLength(1);
   });
 
+  it('lets one of two calls through that bring the same token at once', async () => {
+    const token = tokenFor();
+    const results = await Promise.all([reserveWith(token), reserveWith(token)]);
+
+    expect(results.find(({isError}) => isError)).toMatchObject(
+      refusal('replayed'),
+    );
+    expect(await listReservations(ana.id)).toHaveLength(1);
+  });
+
   it.each([
     ['no token', () => undefined, 'passkey'],
     ['a made-up token', () => 'v1.abc.def', 'refused'],

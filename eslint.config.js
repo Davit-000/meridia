@@ -79,6 +79,7 @@ export default [
     ignores: [
       'eslint.config.js',
       'dist/**',
+      '.cloudflare/**',
       'src/generated/**',
       'src/components/ui/**',
       '.claude/**',
