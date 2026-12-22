@@ -28,7 +28,7 @@
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:migrate": "node scripts/migrate.ts",
-    "deploy": "pnpm build:cloudflare && pnpm db:migrate && cf deploy --prebuilt"
+    "deploy": "VITE_TENSORPASS_SITE_KEY=tpk_n7JUXXg2_r6YL-sJEQpVBGAc pnpm build:cloudflare && pnpm db:migrate && cf deploy --prebuilt"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
