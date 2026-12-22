@@ -1,11 +1,8 @@
-import type {MarkState} from '#/features/catalog/views/field-chart';
-
 import {createFileRoute} from '@tanstack/react-router';
 
 import {PageHeader} from '#/components/common/page-header';
 import {PageSection} from '#/components/common/page-section';
 import {Text} from '#/components/common/text';
-import {MARKS} from '#/features/catalog/data/chart-marks';
 import {FinderForm} from '#/features/catalog/forms/finder-form/finder-form';
 import {
   stockQuery,
@@ -16,7 +13,6 @@ import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
 import {searchCatalog} from '#/features/catalog/utils/search-catalog';
 import {ActiveFilters} from '#/features/catalog/views/active-filters';
 import {CatalogList} from '#/features/catalog/views/catalog-list';
-import {FieldChart} from '#/features/catalog/views/field-chart';
 import {TripPlanner} from '#/features/planner/views/trip-planner';
 import {TourButton} from '#/features/tour/views/tour-button';
 
@@ -31,10 +27,6 @@ function HomePage() {
   const filters = withoutEmpty(Route.useSearch());
   const {data: stock} = useStockSuspenseQuery();
   const found = searchCatalog(filters, stock);
-  const matching = new Set(found.map(({slug}) => slug));
-  const filteredOut = new Map<string, MarkState>(
-    MARKS.flatMap(({slug}) => (matching.has(slug) ? [] : [[slug, 'faded']])),
-  );
 
   return (
     <>
@@ -46,7 +38,7 @@ function HomePage() {
             action={<TourButton />}
           />
         }
-        chart={<FieldChart states={filteredOut} />}
+        matching={new Set(found.map(({slug}) => slug))}
       />
 
       <PageSection

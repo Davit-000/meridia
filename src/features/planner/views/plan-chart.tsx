@@ -1,19 +1,17 @@
-import type {FC, ReactNode} from 'react';
+import type {FC} from 'react';
 import type {MarkState} from '#/features/catalog/views/field-chart';
+import type {PlanStage} from '#/features/planner/hooks/use-plan-stage';
 import type {PlanRun} from '#/features/planner/views/planner-provider';
 
 import {Text} from '#/components/common/text';
-import {useReveal} from '#/components/common/use-reveal';
 import {MARKS} from '#/features/catalog/data/chart-marks';
-import {chartRoute} from '#/features/catalog/utils/chart-route';
+import {PLAIN_SCENE} from '#/features/catalog/utils/chart-scene';
 import {FieldChart} from '#/features/catalog/views/field-chart';
-import {findingsOf} from '#/features/planner/utils/plan-findings';
+import {GuideNote} from '#/features/planner/views/guide-note';
 import {RunMeter} from '#/features/planner/views/run-meter';
+import {ShopChecks} from '#/features/planner/views/shop-checks';
 import {ReserveKitButton} from '#/features/reservations/views/reserve-kit-button';
-import {kitTotals} from '#/features/reservations/utils/kit';
 import {formatPrice, formatWeight} from '#/utils/format';
-
-const LEG_MS = 450;
 
 /** What the kit comes to, and the limit the visitor set for it. */
 const Total: FC<{amount: string; limit?: string}> = ({amount, limit}) => (
@@ -27,38 +25,42 @@ const Total: FC<{amount: string; limit?: string}> = ({amount, limit}) => (
   </span>
 );
 
-type PlanChartProps = Readonly<{run: PlanRun}>;
+type PlanChartProps = Readonly<{
+  run?: PlanRun;
+  stage: PlanStage;
+  /** Slugs that the filters of the catalog let through. */
+  matching: ReadonlySet<string>;
+}>;
 
-/** The chart while a plan is made: every state on it comes from the run. */
-export const PlanChart: FC<PlanChartProps> = ({run}) => {
-  const {trip, steps, plan} = run;
-  const items = plan?.items ?? [];
-  const route = chartRoute(
-    MARKS.filter(({slug}) => items.some((item) => item.slug === slug)),
+/** The chart, the plan on it, and what the plan comes to. */
+export const PlanChart: FC<PlanChartProps> = ({run, stage, matching}) => {
+  const {trip, plan} = run ?? {};
+  const {soFar} = stage;
+  const items = stage.plan?.items ?? [];
+  const filtered = matching.size < MARKS.length;
+  const filteredOut = new Map<string, MarkState>(
+    MARKS.flatMap(({slug}) => (matching.has(slug) ? [] : [[slug, 'faded']])),
   );
-  const joined = route.slice(0, useReveal(route.length, LEG_MS));
-  const reached = new Set(joined.map(({slug}) => slug));
-  const soFar = kitTotals(items.filter(({slug}) => reached.has(slug)));
-
-  const states = new Map<string, MarkState>(
-    plan ? MARKS.map(({slug}) => [slug, 'faded']) : [],
-  );
-  for (const {slug, state} of findingsOf(steps, trip, plan)) {
-    const waits = state === 'chosen' && !reached.has(slug);
-    states.set(slug, waits ? 'seen' : state);
-  }
 
   return (
-    <ChartFrame
-      chart={<FieldChart states={states} route={joined} />}
-      caption={
-        <>
-          {items.length > 0 ? (
-            // The card of the plan says the same to screen readers, at once.
+    <div className="flex flex-col gap-3">
+      <FieldChart
+        states={run ? stage.states : filteredOut}
+        scene={
+          run
+            ? stage.scene
+            : {...PLAIN_SCENE, fog: filtered, lit: filtered ? matching : NONE}
+        }
+        note={stage.note ? <GuideNote {...stage.note} /> : null}
+      />
+      <div className="relative flex flex-col gap-1">
+        {trip && items.length > 0 ? (
+          <>
+            {/* The card of the plan says the same to screen readers, at once. */}
             <Text
               asChild
               variant="price"
-              className="flex flex-wrap gap-x-6 text-3xl"
+              className="flex flex-wrap gap-x-6 text-4xl"
             >
               <div aria-hidden="true" data-testid="kit-total">
                 <Total
@@ -77,32 +79,37 @@ export const PlanChart: FC<PlanChartProps> = ({run}) => {
                 />
               </div>
             </Text>
-          ) : null}
-          {items.length > 0 ? (
-            <div className="py-3">
-              <ReserveKitButton
-                items={items.map(({slug, quantity}) => ({slug, quantity}))}
-                label="Reserve this kit"
-              />
-            </div>
-          ) : null}
-          <RunMeter run={run} />
-          {items.length > 1 ? (
-            <Text variant="small">
-              The line joins the kit. It is not a way to walk.
-            </Text>
-          ) : null}
-        </>
-      }
-    />
+            {stage.arrived ? <ShopChecks trip={trip} /> : null}
+            {stage.arrived ? (
+              <div className="py-3">
+                <ReserveKitButton
+                  items={items.map(({slug, quantity}) => ({slug, quantity}))}
+                  label="Reserve this kit"
+                />
+              </div>
+            ) : null}
+          </>
+        ) : null}
+        {run ? (
+          <RunMeter
+            key={run.id}
+            run={run}
+            playing={Boolean(plan) && !stage.arrived}
+          />
+        ) : (
+          <Text variant="small">
+            Each instrument stands where it is used. Plan a trip and follow the
+            AI’s light across the island.
+          </Text>
+        )}
+        {plan && items.length > 1 ? (
+          <Text variant="small">
+            The line joins the kit. It is not a way to walk.
+          </Text>
+        ) : null}
+      </div>
+    </div>
   );
 };
 
-type ChartFrameProps = Readonly<{chart: ReactNode; caption: ReactNode}>;
-
-export const ChartFrame: FC<ChartFrameProps> = ({chart, caption}) => (
-  <div className="flex flex-col gap-3">
-    {chart}
-    <div className="flex flex-col gap-1">{caption}</div>
-  </div>
-);
+const NONE: ReadonlySet<string> = new Set();

@@ -22,10 +22,14 @@ const useElapsed = ({startedAt, endedAt}: PlanRun) => {
   return Math.max(0, (endedAt ?? now) - startedAt);
 };
 
-type RunMeterProps = Readonly<{run: PlanRun}>;
+type RunMeterProps = Readonly<{
+  run: PlanRun;
+  /** The chart still plays what the run did. */
+  playing: boolean;
+}>;
 
 /** What the run took. It leaves out what the provider does not report. */
-export const RunMeter: FC<RunMeterProps> = ({run}) => {
+export const RunMeter: FC<RunMeterProps> = ({run, playing}) => {
   const elapsed = useElapsed(run);
   const {cost, requests: names} = ANSWERER_WORDS[run.answerer];
   const {requests, tokens} = modelUse(run.requests);
@@ -39,7 +43,8 @@ export const RunMeter: FC<RunMeterProps> = ({run}) => {
       {requests} {names[requests === 1 ? 0 : 1]}
       {ended && tokens
         ? `, ${tokens.toLocaleString('en-US')} tokens`
-        : null}, {(elapsed / 1000).toFixed(1)} s. {ended ? cost : null}
+        : null}, {(elapsed / 1000).toFixed(1)} s.{' '}
+      {ended && !playing ? cost : null}
     </Text>
   );
 };
