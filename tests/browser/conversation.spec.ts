@@ -177,3 +177,24 @@ test('does not pass scripted answers on to a real AI', async ({page}) => {
   await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
   await expect(panel).toContainText('What are you looking for?');
 });
+
+testWithAi(
+  'keeps the next question when an answer is stopped',
+  async ({page}) => {
+    await page.route('**/api/mcp', async (route) => {
+      // Holds the answer back at its first lookup.
+      if (route.request().postData()?.includes('tools/call')) return;
+      await route.continue();
+    });
+    await page.goto('/', {waitUntil: 'networkidle'});
+    await ask(page, 'Compare instruments for a river');
+    const panel = assistant(page);
+    const stop = panel.getByRole('button', {name: 'Stop'});
+    await expect(stop).toBeVisible();
+    await panel.getByRole('textbox').fill('Half a question');
+
+    await stop.click();
+    await expect(panel.getByRole('button', {name: 'Send'})).toBeVisible();
+    await expect(panel.getByRole('textbox')).toHaveValue('Half a question');
+  },
+);
