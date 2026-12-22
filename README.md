@@ -1,6 +1,6 @@
-# Meridian Instruments
+# meridia
 
-A small catalog and docs site whose chat answers on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), TensorPass's open source SDK.
+[meridia](https://github.com/Davit-000/meridia) is Meridian Instruments, a small catalog and docs site whose chat answers on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), TensorPass's open source SDK.
 
 The shop holds no model key. A visitor connects ChatGPT, Claude, Gemini, OpenRouter, or another account in AI Wallet. The page then streams the answer, shows each tool call, and draws the catalog and docs the tools returned as cards.
 
@@ -44,6 +44,8 @@ Live answers need AI Wallet, or an OpenRouter sign-in, in the browser that opens
 You need Node.js 20 or later.
 
 ```bash
+git clone https://github.com/Davit-000/meridia.git
+cd meridia
 npm install
 npm run dev
 ```
