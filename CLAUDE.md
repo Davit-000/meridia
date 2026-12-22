@@ -1,0 +1,66 @@
+# Meridian
+
+Demonstration shop for field measuring instruments. It exists to show AI Connect (`@tensorpass/aiconnect`) used in depth: every AI feature runs on the visitor's own account. Read before deciding anything non-trivial:
+
+- decisions (authoritative): `docs/decisions.md`
+- vocabulary: `docs/glossary.md`
+
+## Stack
+
+One TanStack Start app, shaped like manzelia. Server functions are the API; routes under `src/routes/api` are only for callers that need a real URL.
+
+| Path                          | Role                                                                  |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `src/routes`                  | File routes: search, loader, head, and the page put together          |
+| `src/features/<domain>`       | Everything of one domain, in the folders below                        |
+| `src/components/ui`           | shadcn/ui, added with the CLI                                         |
+| `src/components/common`       | Our building blocks on shadcn: headings, cards with a title, alerts   |
+| `src/components/layout`       | The site's frame. The only part of components that shows features     |
+| `src/components/router`       | `TextLink`, `ButtonLink`, `PlainLink` for `asChild`, `NavLink`        |
+| `src/integrations/ai-connect` | What any site could use with AI Connect. It knows nothing of the shop |
+| `src/db`                      | Drizzle schema and client; migrations in `drizzle/`                   |
+| `src/generated`               | Generated and not committed: route tree                               |
+
+A feature uses the folders it needs, and no others:
+
+| Folder                 | Holds                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `data`                 | Fixed content, such as the instruments                                       |
+| `schemas`              | Zod schemas                                                                  |
+| `server`               | `*.server.ts` modules, and the server functions that call them               |
+| `queries`, `mutations` | One TanStack Query hook per file                                             |
+| `hooks`                | Other hooks                                                                  |
+| `forms/<name>-form`    | The form, its `.schema.ts`, and its `.setup.ts` with defaults and validators |
+| `utils`                | Functions without React, with their tests                                    |
+| `views`                | Components                                                                   |
+
+## Interface
+
+- **Components first.** Features and routes use `components/ui`, `common` and `router`. Lint rejects plain HTML that a component covers (`p`, `h2`, `ul`, `button`, `table`, …). `div` and `section` are for layout.
+- **New building blocks** go to `common`, made from shadcn parts, `cva` variants and `Slot`. Edit `components/ui` only for a deliberate design change.
+- **`className` is for layout.** Looks come from variants and from the theme in `src/styles.css`.
+- **Widths** follow the page and not the window, since the open assistant takes some of it: use `@3xl/page:` and not `md:`.
+- **Layers** import downwards only: routes, features, components, then integrations and utils. Lint checks this.
+
+## Invariants
+
+- **The visitor's AI answers.** No model key and no model call on the server.
+- **The shop does the arithmetic.** Prices, weights, totals and stock never come from a model's words.
+- **Writes are checked on the server.** `reserve_kit` needs an approval token for exactly its arguments. The policy in the page is for the interface, not for security.
+- **The tool contract is shared.** The server validates with the schemas in `src/features/shop-tools/schemas/tool-schemas.ts` and the interface reads with them.
+- **The scripted wallet never passes for a model.** The page says so while it is on, and it sends no site key.
+
+## Commands
+
+- **Set up:** `pnpm install && pnpm env:init && pnpm exec playwright install chromium`
+- **Run:** `pnpm dev` (http://localhost:5173)
+- **Before done:** `pnpm check` (what CI runs: build, format, types, lint, tests, migrations, browser tests)
+- **One test:** `pnpm vitest run <file>`, or `pnpm build && pnpm test:e2e <file>`
+- **Schema change:** edit `src/db/schema`, then `pnpm db:generate --name <change>`. The app applies migrations when it starts.
+
+`main` changes only through a PR. Commits follow Conventional Commits.
+
+## Definition of done
+
+- `pnpm check` passes, and a changed screen was looked at on a phone and a desktop, in both themes.
+- New terms are in `docs/glossary.md`; new decisions are appended to `docs/decisions.md`.

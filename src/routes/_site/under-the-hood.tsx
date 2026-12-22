@@ -1,0 +1,27 @@
+import {createFileRoute} from '@tanstack/react-router';
+
+import {PageHeader} from '#/components/common/page-header';
+import {ActivityCard} from '#/features/inspector/views/activity-card';
+import {AiConnectUsesCard} from '#/features/inspector/views/ai-connect-uses-card';
+import {ConnectionCard} from '#/features/inspector/views/connection-card';
+import {ServerToolsCard} from '#/features/inspector/views/server-tools-card';
+
+export const Route = createFileRoute('/_site/under-the-hood')({
+  head: () => ({meta: [{title: 'Under the hood | Meridian'}]}),
+  component: UnderTheHoodPage,
+});
+
+function UnderTheHoodPage() {
+  return (
+    <>
+      <PageHeader
+        title="Under the hood"
+        description="Every AI feature here runs in your browser, on your account, through AI Connect. This page shows it working."
+      />
+      <ConnectionCard />
+      <ActivityCard />
+      <ServerToolsCard />
+      <AiConnectUsesCard />
+    </>
+  );
+}

@@ -1,0 +1,72 @@
+import type {FC} from 'react';
+
+import {MessageCircleIcon} from 'lucide-react';
+
+import {AccountStatus} from '#/components/layout/account-status';
+import {SiteMenu} from '#/components/layout/site-menu';
+import {SITE_PAGES} from '#/components/layout/site-pages';
+import {NavLink} from '#/components/router/nav-link';
+import {PlainLink} from '#/components/router/plain-link';
+import {ThemeToggle} from '#/components/theme/theme-toggle';
+import {Button} from '#/components/ui/button';
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuList,
+} from '#/components/ui/navigation-menu';
+import {Separator} from '#/components/ui/separator';
+import {useAssistant} from '#/features/assistant/assistant-provider';
+
+export const SiteHeader: FC = () => {
+  const {open, toggle} = useAssistant();
+
+  return (
+    <header>
+      <div className="flex items-center gap-3 py-3 @4xl/page:gap-6 @4xl/page:py-4">
+        <div className="@4xl/page:hidden">
+          <SiteMenu />
+        </div>
+        <PlainLink to="/" className="font-display text-xl">
+          Meridian
+        </PlainLink>
+        <NavigationMenu
+          aria-label="Main"
+          viewport={false}
+          className="hidden @4xl/page:flex"
+        >
+          <NavigationMenuList className="gap-5">
+            {SITE_PAGES.map(({to, name}) => (
+              <NavigationMenuItem key={name}>
+                <NavLink
+                  to={to}
+                  activeOptions={{exact: to === '/', includeSearch: false}}
+                >
+                  {name}
+                </NavLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
+        <div className="ml-auto flex items-center gap-2 @4xl/page:gap-4">
+          <div className="hidden @4xl/page:block @6xl/page:hidden">
+            <AccountStatus compact />
+          </div>
+          <div className="hidden @6xl/page:block">
+            <AccountStatus />
+          </div>
+          <div className="hidden @xl/page:block">
+            <ThemeToggle />
+          </div>
+          <Button aria-expanded={open} onClick={toggle}>
+            <MessageCircleIcon
+              data-icon="inline-start"
+              className="hidden @xl/page:block"
+            />
+            Ask Meridian
+          </Button>
+        </div>
+      </div>
+      <Separator />
+    </header>
+  );
+};

@@ -1,0 +1,19 @@
+# Single app, not a monorepo: this file only holds pnpm settings.
+packages:
+  - .
+
+# Releases younger than a day are not installed.
+minimumReleaseAge: 1440
+
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+
+# No agent skills are linked into this repository.
+permissions:
+  '@tanstack/devtools-vite':
+    skills: false
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-start':
+    skills: false

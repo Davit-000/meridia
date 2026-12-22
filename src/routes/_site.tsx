@@ -1,0 +1,29 @@
+import {Outlet, createFileRoute} from '@tanstack/react-router';
+
+import {SiteShell} from '#/components/layout/site-shell';
+import {AssistantProvider} from '#/features/assistant/assistant-provider';
+import {useShopRefresh} from '#/features/reservations/hooks/use-shop-refresh';
+import {
+  announceScripted,
+  isScripted,
+} from '#/features/scripted-demo/utils/scripted-mode';
+import {AiProvider} from '#/integrations/ai-connect/ai-provider';
+
+/** Every page but the sign-in's return page, which must have no AI client. */
+export const Route = createFileRoute('/_site')({
+  component: SiteLayout,
+});
+
+function SiteLayout() {
+  useShopRefresh();
+
+  return (
+    <AiProvider announceWallet={isScripted() ? announceScripted : undefined}>
+      <AssistantProvider>
+        <SiteShell>
+          <Outlet />
+        </SiteShell>
+      </AssistantProvider>
+    </AiProvider>
+  );
+}

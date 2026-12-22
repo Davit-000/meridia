@@ -1,7 +1,24 @@
-node_modules
-dist
-coverage
-*.tsbuildinfo
+node_modules/
+dist/
+.tanstack/
+
+# Generated code (pnpm generate)
+src/generated/
+
+# The demo's database
+.data/
+
+# Environment
 .env
-.env.local
+.env.*
+!.env.example
+
+# Browser tests
+playwright-report/
+test-results/
+
 .DS_Store
+.idea/
+*.log
+.claude/settings.local.json
+.claude/worktrees/

@@ -1,109 +1,90 @@
-# meridia
+# Meridian
 
-[meridia](https://github.com/Davit-000/meridia) is Meridian Instruments, a small catalog and docs site whose chat answers on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), TensorPass's open source SDK.
+A demonstration shop for field measuring instruments. Its search, kit planner and assistant run on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), so the shop holds no model key and pays for no tokens.
 
-The shop holds no model key. A visitor connects ChatGPT, Claude, Gemini, OpenRouter, or another account in AI Wallet. The page then streams the answer, shows each tool call, and draws the catalog and docs the tools returned as cards.
+TanStack Start, shadcn/ui, Drizzle on PGlite, MCP.
 
-This demo was built against `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` **0.1.26**, from the published packages, the [docs](https://tensorpass.app/docs), and the SDK source.
+![The catalog, with each instrument on a chart where it is used](docs/screenshots/catalog.png)
 
-## What it shows
+## Set up
 
-- A React chat built with `useAiChat`, not only a drop-in module, so the site owns the layout.
-- The SDK connect window (`ConnectButton` / `AiConnectProvider`) for the not-connected, waiting, error, and connected states.
-- Streaming answers, a Stop button, and a retry for a failed turn.
-- Five read-only site tools, served by an MCP server at `/api/mcp` and read in the page by `McpToolSource`.
-- Structured tool results rendered as instrument and doc cards.
-- The connected account name and model in the header. The wallet chooses the model; the site displays it.
-
-| Tool | What the model uses it for |
-| --- | --- |
-| `list_filters` | Categories, environments, and the price ceiling `search_catalog` accepts |
-| `search_catalog` | Instruments matching the filters the visitor named |
-| `get_instrument` | One instrument, by the slug a search returned |
-| `search_docs` | Calibration, batteries, shipping, and how to read an instrument |
-| `get_doc` | The full text of one doc |
-
-## Screenshots
-
-The catalog and the chat before a visitor connects:
-
-![Catalog and the Ask Meridian panel before connecting](docs/screenshots/catalog.png)
-
-The connect window, which offers AI Wallet and, without the extension, OpenRouter:
-
-![AI Connect window on a browser without AI Wallet](docs/screenshots/connect.png)
-
-A narrow layout, with Ask Meridian in the header so the button does not cover the catalog:
-
-![Catalog on a narrow screen](docs/screenshots/mobile.png)
-
-Live answers need AI Wallet, or an OpenRouter sign-in, in the browser that opens the page. This environment has neither, so the screenshots stop at the real connect flow.
-
-## Run it
-
-You need Node.js 20 or later.
+Needs Node 26 and pnpm. The database runs inside the app, so there is nothing else to install.
 
 ```bash
-git clone https://github.com/Davit-000/meridia.git
-cd meridia
-npm install
-npm run dev
+pnpm install
+pnpm env:init
+pnpm dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). AI Wallet serves `localhost` and `127.0.0.1`.
+The site runs at http://localhost:5173. Use `localhost`, because browsers refuse passkeys on a bare IP address. `pnpm exec playwright install chromium` once, then `pnpm check`, runs everything CI does.
 
-1. Install [AI Wallet](https://tensorpass.app/wallet) and connect an AI account in the wallet.
-2. Click **Connect your AI** and approve this site.
-3. Ask a question, such as “A navigation instrument for an alpine ridge under $250”.
+Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md](docs/decisions.md). Terms: [docs/glossary.md](docs/glossary.md).
 
-Without the extension, the same window offers **Sign in with OpenRouter**. A TensorPass site key is optional for that path. To offer **Sign in with TensorPass** and the free answers, copy `.env.example` to `.env.local` and set `VITE_TENSORPASS_SITE_KEY`. Create a key with `npx @tensorpass/aiconnect site-key localhost`.
+## Try it
+
+**With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window.
+
+**Without an AI account:** press **Try it with a scripted stand-in** under the search box. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
+
+Ask the assistant to:
+
+- _Compare instruments for a river survey_
+- _Reserve the Night Compass_, then confirm with a passkey
+- _Cancel my reservation_
+
+Then open **Under the hood** to see the connection, the model requests and the tool calls of the tab.
+
+## How AI Connect is used
+
+| Part            | What it shows                                                                                     | API                                         | Code                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| Assistant       | A chat of our own that stays open across pages, reads photos and PDFs, and shows the shop's cards | `useAiChat`, `useAttachments`               | [use-assistant-chat.ts](src/features/assistant/hooks/use-assistant-chat.ts) |
+| Finder          | A description becomes filters the visitor sees and can remove                                     | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/utils/find-filters.ts)               |
+| Kit planner     | An agent loop over read-only tools, then a plan the shop checks                                   | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
+| Tools           | One MCP server for the page and for connectors, joined with two tools of the open page            | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
+| Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                            | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
+| Approval tokens | A one-time token for the exact call the passkey confirmed                                         | `issueApprovalToken`, `verifyApprovalToken` | [approvals.server.ts](src/features/reservations/server/approvals.server.ts) |
+| Guards          | An answer that promises a discount is stopped                                                     | `GuardPolicy`                               | [guards.ts](src/features/shop-tools/utils/guards.ts)                        |
+| Late connection | A task started before connecting begins once the visitor connects                                 | `answeringState`, `openPicker`              | [use-visitor-ai.ts](src/integrations/ai-connect/use-visitor-ai.ts)          |
+| Discovery       | The TensorPass app finds the shop's tools                                                         | MCP Server Card, AI Catalog                 | [mcp\_.server-card.ts](src/routes/api/mcp_.server-card.ts)                  |
+| Scripted wallet | The wallet's side of the protocol, for reviewers and tests                                        | `WalletProvider`                            | [scripted-wallet.ts](src/features/scripted-demo/utils/scripted-wallet.ts)   |
+
+## How a reservation is protected
+
+1. The model calls `reserve_kit`. The page holds the call and shows what it would reserve, with prices the shop worked out.
+2. The visitor confirms, and the server asks their passkey about that call with exactly those arguments.
+3. The server checks the passkey's signature and signs an approval token that lasts two minutes.
+4. The tool checks the token, spends it, and reserves in one transaction.
+
+A model that was talked into reserving cannot get past step 2. The token works once, for one visitor and one set of arguments; [tests/mcp.test.ts](tests/mcp.test.ts) covers each case. A caller without the visitor's cookie, such as a connector in Claude or ChatGPT, gets only the five reading tools.
+
+![The assistant asking for a passkey before it reserves](docs/screenshots/approval.png)
+
+## Deploy
 
 ```bash
-npm test
-npm run lint
-npm run typecheck
-npm run build
+docker build -t meridian .
+docker run -p 5173:5173 -v meridian-data:/data -e APPROVAL_TOKEN_KEY="$(openssl rand -base64 32)" meridian
 ```
 
-`npm run preview` serves the production build, including the MCP route.
+Keep the same `APPROVAL_TOKEN_KEY` between runs. Behind a reverse proxy, set `PUBLIC_ORIGIN` to the address visitors use and `TRUST_PROXY` to the proxy's own address, so the rate limit counts visitors and not the proxy. Every setting is in [.env.example](.env.example).
 
-## Architecture
+Run one instance with a disk: PGlite serves one process, and the rate limit is kept in memory.
 
-```
-Browser
-  Chat panel  --useAiChat-->  AI Wallet  -->  visitor's provider
-       |                         ^
-       | McpToolSource           | streamed text and tool calls
-       v
-  POST /api/mcp   (Vite dev and preview middleware)
-       |
-       +-- list_filters, search_catalog, get_instrument, search_docs, get_doc
-              |
-              +-- src/catalog, src/docs   (the same functions the unit tests call)
-```
+## Limits
 
-- `src/main.tsx` creates one `AiConnect` client and wraps the app in `AiConnectProvider`.
-- `src/ui/ChatPanel.tsx` runs the conversation. `McpToolSource` is created once, outside render, as the docs ask.
-- `server/mcpServer.ts` answers MCP over Streamable HTTP, one server per POST, and returns 405 for GET. The docs say a 405 on GET is expected: the client opens a stream, and a stateless server declines it.
-- Tool arguments are checked in `src/tools/args.ts`. A bad category or a non-numeric price becomes an error the model can correct, instead of a silent empty search.
-- `src/tools/parseResults.ts` turns the raw tool text on each turn into cards. A `Tool error:` result, or JSON that is not an instrument or a doc, draws no card.
+- The automated tests never call a real model. They prove the wiring, not how well a given model follows the prompts.
+- A visitor is a cookie, not an account. Clearing it loses their reservations.
+- Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
+- The conversation goes along between pages and starts anew when the page is loaded again.
+- Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
 
-The chat uses `answering`, not only `connected`. With a site key, TensorPass can answer a visitor who has neither the wallet nor a signed-in account, and `connected` stays false in that state.
+## Notes on AI Connect 0.1.26
 
-## What I learned about the SDK
+Found while building, and not reported upstream.
 
-- The useful React surface for a custom UI is `AiConnectProvider`, `useAiConnect`, `ConnectButton`, and `useAiChat`. The ready-made modules (`AiChatPanel`, `AiChatPopup`, and the rest) already stream, show tool calls, and take `mcp` or `tools`. A site that wants its own cards can stay on the hook and read `turn.tools`.
-- `useAiChat` does not take a response format. Structured answers in this demo come from tool results, which is the path the MCP guide documents.
-- The wallet ignores a `model` field on requests that arrive through an AI SDK. Model choice lives in the wallet. The site can show `providerName` and `model` from the connected state.
-- Any object with `listTools` and `callTool` is a tool source. MCP is the path that also serves the same catalog to a connector. This demo uses MCP in the page and keeps the in-memory source for tests.
-- `send` does nothing until `answering` is true. A question asked before the connection has to be held and sent after the visitor connects. The built-in modules already do that; a custom chat has to do it itself.
-- Answers are Markdown. `linkAllowed` says which links the guard will let the page draw.
-
-## Notes from reading the SDK
-
-These are observations from building against 0.1.26. They are not filed upstream.
-
-- The repository's only runnable example is `examples/web-components`. The React path is documented, and `apps/demo` is a full playground, but there is no small React + Vite starter.
-- The React quickstart's custom chat sample gates the form on `connected`. Free answers set `answering` while `connected` is still false, so that sample would hide the chat the free answers are meant to serve.
-- `McpToolSource` reports tool progress to itself and does not surface it. A custom UI can show that a call is running, and not how far it has got.
-- Creating a site key needs a TensorPass sign-in. A local demo can run without one; the console then warns that free answers and Sign in with TensorPass stay off.
+- `useAiChat` and the ready-made chats do not expose token usage. `session.chat` returns it, so Under the hood shows tokens for the finder and the planner only.
+- `runConversation` takes no generation options, so a structured answer after a tool loop needs its own `session.chat`. Pass the history through `guard.forModel` to keep the tool results sealed.
+- The ready-made chat panel puts a `<header>` inside its dialog, which axe reports as a second banner. Our own chat does not.
+- Continuing a turn that failed after its tools ran is only in the ready-made chats. With `useAiChat`, the visitor asks again in their own words.
+- The client reads a sign-in's answer from the address when it is built, so the `signInCallback` page needs a layout without the site's own client.

@@ -1,0 +1,51 @@
+import type {FC} from 'react';
+import type {KitItem} from '#/features/reservations/utils/kit';
+
+import {KeyRoundIcon} from 'lucide-react';
+import {useRouter} from '@tanstack/react-router';
+import {toast} from 'sonner';
+
+import {ErrorAlert} from '#/components/common/error-alert';
+import {LoadingButton} from '#/components/common/loading-button';
+import {Text} from '#/components/common/text';
+import {useReserveKitMutation} from '#/features/reservations/mutations/use-reserve-kit-mutation';
+import {problemOf} from '#/features/shop-tools/utils/call-shop';
+
+type ReserveKitButtonProps = Readonly<{
+  items: ReadonlyArray<KitItem>;
+  label: string;
+}>;
+
+export const ReserveKitButton: FC<ReserveKitButtonProps> = ({items, label}) => {
+  const router = useRouter();
+  const {mutate, error, isPending} = useReserveKitMutation();
+
+  const reserve = () =>
+    mutate(items, {
+      onSuccess: ({id}) =>
+        toast.success(`Reserved as ${id}`, {
+          description: 'Held for 48 hours.',
+          action: {
+            label: 'View',
+            onClick: () => void router.navigate({to: '/reservations'}),
+          },
+        }),
+    });
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <LoadingButton
+        loading={isPending}
+        loadingLabel="Waiting for your passkey"
+        onClick={reserve}
+      >
+        <KeyRoundIcon data-icon="inline-start" />
+        {label}
+      </LoadingButton>
+      <Text variant="small">
+        Your passkey confirms it. Held for 48 hours, paid when you collect.
+      </Text>
+      {error ? <ErrorAlert>{problemOf(error)}</ErrorAlert> : null}
+    </div>
+  );
+};

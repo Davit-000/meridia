@@ -1,0 +1,251 @@
+import {randomUUID} from 'node:crypto';
+import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+} from '@simplewebauthn/server';
+import {
+  ApprovalTokenError,
+  issueApprovalToken,
+  verifyApprovalToken,
+} from '@tensorpass/aiconnect/approval-token';
+import {and, eq, lte} from 'drizzle-orm';
+
+import type {
+  AuthenticationResponseJSON,
+  AuthenticatorTransport,
+  RegistrationResponseJSON,
+} from '@simplewebauthn/server';
+import type {ApprovalTokenStore} from '@tensorpass/aiconnect/approval-token';
+import {db} from '#/db/client.server';
+import {approvalChallenge, passkey, spentToken} from '#/db/schema/approvals';
+import {env} from '#/env.server';
+import {Refusal} from '#/utils/refusal';
+
+const CHALLENGE_MS = 5 * 60 * 1000;
+const TOKEN_MS = 2 * 60 * 1000;
+
+export type ApprovedCall = Readonly<{
+  toolName: string;
+  arguments: Record<string, unknown>;
+}>;
+
+const passkeysOf = (visitorId: string) =>
+  db.select().from(passkey).where(eq(passkey.visitorId, visitorId));
+
+const describePasskey = ({id, transports}: typeof passkey.$inferSelect) => ({
+  id,
+  transports: transports as Array<AuthenticatorTransport>,
+});
+
+/**
+ * Asks the visitor's passkey about one call. A visitor without a passkey, or who
+ * lost theirs, makes one, and making it already proves they are there.
+ */
+export const beginApproval = async (
+  visitorId: string,
+  call: ApprovedCall,
+  origin: string,
+  newPasskey = false,
+) => {
+  const rpID = new URL(origin).hostname;
+  const passkeys = await passkeysOf(visitorId);
+  const question =
+    passkeys.length && !newPasskey
+      ? {
+          kind: 'authenticate' as const,
+          options: await generateAuthenticationOptions({
+            rpID,
+            userVerification: 'required',
+            allowCredentials: passkeys.map(describePasskey),
+          }),
+        }
+      : {
+          kind: 'register' as const,
+          options: await generateRegistrationOptions({
+            rpID,
+            rpName: 'Meridian Instruments',
+            userName: 'Meridian reservations',
+            // A device that still has the passkey refuses to make a second one.
+            excludeCredentials: passkeys.map(describePasskey),
+            authenticatorSelection: {
+              userVerification: 'required',
+              residentKey: 'discouraged',
+            },
+          }),
+        };
+
+  const approvalId = randomUUID();
+  await db
+    .delete(approvalChallenge)
+    .where(lte(approvalChallenge.expiresAt, new Date()));
+  await db.insert(approvalChallenge).values({
+    ...call,
+    id: approvalId,
+    visitorId,
+    kind: question.kind,
+    challenge: question.options.challenge,
+    expiresAt: new Date(Date.now() + CHALLENGE_MS),
+  });
+  // No extension is used, and their types hold values JSON cannot carry.
+  return question.kind === 'register'
+    ? {
+        approvalId,
+        kind: question.kind,
+        options: {...question.options, extensions: undefined},
+      }
+    : {
+        approvalId,
+        kind: question.kind,
+        options: {...question.options, extensions: undefined},
+      };
+};
+
+type Expected = Readonly<{
+  expectedChallenge: string;
+  expectedOrigin: string;
+  expectedRPID: string;
+  requireUserVerification: true;
+}>;
+
+const register = async (
+  visitorId: string,
+  response: RegistrationResponseJSON,
+  expected: Expected,
+) => {
+  const {verified, registrationInfo} = await verifyRegistrationResponse({
+    response,
+    ...expected,
+  });
+  if (!verified) return false;
+
+  const {id, publicKey, counter} = registrationInfo.credential;
+  await db.insert(passkey).values({
+    id,
+    visitorId,
+    publicKey: Buffer.from(publicKey).toString('base64url'),
+    counter,
+    transports: response.response.transports ?? [],
+  });
+  return true;
+};
+
+const authenticate = async (
+  visitorId: string,
+  response: AuthenticationResponseJSON,
+  expected: Expected,
+) => {
+  const known = (await passkeysOf(visitorId)).find(
+    ({id}) => id === response.id,
+  );
+  if (!known) return false;
+
+  const {verified, authenticationInfo} = await verifyAuthenticationResponse({
+    response,
+    ...expected,
+    credential: {
+      ...describePasskey(known),
+      publicKey: new Uint8Array(Buffer.from(known.publicKey, 'base64url')),
+      counter: known.counter,
+    },
+  });
+  if (!verified) return false;
+
+  await db
+    .update(passkey)
+    .set({counter: authenticationInfo.newCounter})
+    .where(eq(passkey.id, known.id));
+  return true;
+};
+
+/** Checks the passkey's answer and signs a one-time token for that one call. */
+export const finishApproval = async (
+  visitorId: string,
+  approvalId: string,
+  response: unknown,
+  origin: string,
+) => {
+  // Taken before anything is checked, so each question is answered once.
+  const [asked] = await db
+    .delete(approvalChallenge)
+    .where(
+      and(
+        eq(approvalChallenge.id, approvalId),
+        eq(approvalChallenge.visitorId, visitorId),
+      ),
+    )
+    .returning();
+  if (!asked || asked.expiresAt <= new Date()) {
+    throw new Refusal('This check has expired. Ask for the reservation again.');
+  }
+
+  const expected: Expected = {
+    expectedChallenge: asked.challenge,
+    expectedOrigin: origin,
+    expectedRPID: new URL(origin).hostname,
+    requireUserVerification: true,
+  };
+  const check =
+    asked.kind === 'register'
+      ? register(visitorId, response as RegistrationResponseJSON, expected)
+      : authenticate(
+          visitorId,
+          response as AuthenticationResponseJSON,
+          expected,
+        );
+  // The library throws on a mismatch, with words for a developer.
+  const verified = await check.catch((error: unknown) => {
+    console.warn('Passkey check failed:', error);
+    return false;
+  });
+  if (!verified) throw new Refusal('The passkey could not be verified.');
+
+  return issueApprovalToken(
+    {
+      toolName: asked.toolName,
+      arguments: asked.arguments,
+      visitorId,
+      expiresAt: Date.now() + TOKEN_MS,
+    },
+    env.APPROVAL_TOKEN_KEY,
+  );
+};
+
+/** Remembers used tokens in the database, so a restart does not revive them. */
+const tokenStore: ApprovalTokenStore = {
+  consume: async (id, expiresAt) => {
+    await db.delete(spentToken).where(lte(spentToken.expiresAt, new Date()));
+    const taken = await db
+      .insert(spentToken)
+      .values({id, expiresAt: new Date(expiresAt)})
+      .onConflictDoNothing()
+      .returning();
+    return taken.length === 1;
+  },
+};
+
+/** Lets the call go on only with an unused token for exactly this call. */
+export const requireApproval = async (
+  visitorId: string,
+  token: unknown,
+  call: ApprovedCall,
+) => {
+  if (typeof token !== 'string') {
+    throw new Refusal(
+      'The visitor has to confirm this with a passkey on the Meridian site.',
+    );
+  }
+  try {
+    await verifyApprovalToken(
+      token,
+      {...call, visitorId},
+      {key: env.APPROVAL_TOKEN_KEY, store: tokenStore},
+    );
+  } catch (error) {
+    if (!(error instanceof ApprovalTokenError)) throw error;
+    throw new Refusal(
+      `The approval was refused (${error.reason}). Nothing was reserved.`,
+    );
+  }
+};
