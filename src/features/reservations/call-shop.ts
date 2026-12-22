@@ -23,4 +23,4 @@ export const callShop = async (
 export const problemOf = (error: unknown) =>
   error instanceof NotConfirmed
     ? error.message
-    : 'The shop did not answer. Nothing was changed.';
+    : 'The shop did not answer, so this may have gone through. Check your reservations before you try again.';

@@ -1,5 +1,5 @@
 import {randomInt} from 'node:crypto';
-import {and, desc, eq, sql} from 'drizzle-orm';
+import {and, desc, eq, gt, isNull, sql} from 'drizzle-orm';
 
 import type {KitItem} from '#/features/reservations/kit';
 import {db} from '#/db/client.server';
@@ -35,14 +35,22 @@ const present = (row: Row) => ({
 
 export type Reservation = ReturnType<typeof present>;
 
-/** The visitor's own reservations, newest first. */
+/**
+ * The visitor's own reservations: active ones first, then the newest. The limit
+ * can so never hide an active one, which the callers below rely on.
+ */
 export const listReservations = async (
   visitorId: string,
   reader: Pick<typeof db, 'query'> = db,
 ): Promise<Array<Reservation>> => {
   const rows = await reader.query.reservation.findMany({
     where: eq(reservation.visitorId, visitorId),
-    orderBy: desc(reservation.createdAt),
+    orderBy: [
+      desc(
+        sql`${and(isNull(reservation.cancelledAt), gt(reservation.expiresAt, new Date()))}`,
+      ),
+      desc(reservation.createdAt),
+    ],
     limit: 20,
     with: {items: {orderBy: reservationItem.position}},
   });

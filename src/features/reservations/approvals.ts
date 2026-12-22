@@ -31,12 +31,13 @@ const orProblem = async <T extends object>(work: () => Promise<T>) => {
 
 export const beginApproval = createServerFn({method: 'POST'})
   .middleware([visitorOnly])
-  .validator(ToolInputs.reserveKit)
-  .handler(({data, context}) =>
+  .validator(ToolInputs.reserveKit.extend({newPasskey: z.boolean()}))
+  .handler(({data: {newPasskey, ...kit}, context}) =>
     approvals.beginApproval(
       context.visitorId,
-      {toolName: TOOL.reserveKit, arguments: data},
+      {toolName: TOOL.reserveKit, arguments: kit},
       context.origin,
+      newPasskey,
     ),
   );
 

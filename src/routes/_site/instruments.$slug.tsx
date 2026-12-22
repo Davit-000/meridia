@@ -74,7 +74,9 @@ function InstrumentPage() {
             <StockLine left={left} />
           </p>
           {left > 0 ? (
-            <ReserveKit items={[{slug, quantity: 1}]}>Reserve one</ReserveKit>
+            <ReserveKit key={slug} items={[{slug, quantity: 1}]}>
+              Reserve one
+            </ReserveKit>
           ) : null}
           <AskButton
             question={`Is the ${name} right for me? Tell me what it does well and what it cannot do.`}

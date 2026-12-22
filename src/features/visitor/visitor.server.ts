@@ -27,7 +27,9 @@ export const welcomeVisitor = (request: Request) => {
   if (visitorIdOf()) return;
   setCookie(COOKIE, randomBytes(32).toString('hex'), {
     httpOnly: true,
-    sameSite: 'strict',
+    // Strict would hide it from a visit through a link on another site, which
+    // would then look new. Writes from other sites are refused by their origin.
+    sameSite: 'lax',
     secure: siteOrigin(request).startsWith('https:'),
     path: '/',
     maxAge: YEAR_SECONDS,

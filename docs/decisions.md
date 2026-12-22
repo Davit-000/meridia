@@ -30,6 +30,8 @@ Append-only. `D<n>` is product or architecture.
 
 **Decision.** AI Connect's `verify` effect with a passkey, and its one-time approval tokens. The server signs a token only for the arguments the passkey confirmed, so a prompt injection can ask for a reservation but cannot make one. The first reservation creates the passkey, since there are no accounts.
 
+The passkey proves that someone is there, not who they are. A visitor who lost theirs can make a new one with the cookie alone, since there is no account to recover it through.
+
 Cancelling needs a click in the page and nothing on the server: it only affects the visitor's own reservation, and they can reserve again.
 
 ---

@@ -14,6 +14,9 @@ export default defineConfig({
     // Start learns about server functions while compiling them. A cached module
     // is not compiled again, and its functions would be unknown.
     fsModuleCache: false,
+    // The first page a file opens compiles the whole app.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     env: {
       DATA_DIR: 'memory://',
       APPROVAL_TOKEN_KEY: 'test-key-at-least-32-characters-long',

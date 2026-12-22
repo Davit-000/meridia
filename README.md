@@ -67,7 +67,7 @@ docker build -t meridian .
 docker run -p 5173:5173 -v meridian-data:/data -e APPROVAL_TOKEN_KEY="$(openssl rand -base64 32)" meridian
 ```
 
-Keep the same `APPROVAL_TOKEN_KEY` between runs. Behind a reverse proxy, set `PUBLIC_ORIGIN` to the address visitors use. Every setting is in [.env.example](.env.example).
+Keep the same `APPROVAL_TOKEN_KEY` between runs. Behind a reverse proxy, set `PUBLIC_ORIGIN` to the address visitors use and `TRUST_PROXY` to the proxy's own address, so the rate limit counts visitors and not the proxy. Every setting is in [.env.example](.env.example).
 
 Run one instance with a disk: PGlite serves one process, and the rate limit is kept in memory.
 

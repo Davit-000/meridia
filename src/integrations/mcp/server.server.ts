@@ -205,7 +205,7 @@ const addReservationTools = (server: McpServer, visitorId: string) => {
     {
       title: TOOL_TITLES[TOOL.listReservations],
       description:
-        'The reservations of this visitor, newest first, with their codes.',
+        'The reservations of this visitor, active ones first, with their codes.',
       annotations: READS,
       inputSchema: ToolInputs.listReservations,
       outputSchema: ToolResults.listReservations,

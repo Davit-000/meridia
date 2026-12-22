@@ -38,19 +38,25 @@ export const testWithAi = test.extend<{ready: void}>({
 });
 
 /** A passkey device that recognises its owner without asking. */
-const addPasskeyDevice = async (page: Page) => {
+export const addPasskeyDevice = async (page: Page) => {
   const devtools = await page.context().newCDPSession(page);
   await devtools.send('WebAuthn.enable');
-  await devtools.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
+  const {authenticatorId} = await devtools.send(
+    'WebAuthn.addVirtualAuthenticator',
+    {
+      options: {
+        protocol: 'ctap2',
+        transport: 'internal',
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
     },
-  });
+  );
+  return {
+    forget: () => devtools.send('WebAuthn.clearCredentials', {authenticatorId}),
+  };
 };
 
 export const header = (page: Page) => page.getByRole('banner').first();

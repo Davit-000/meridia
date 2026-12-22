@@ -40,37 +40,41 @@ const describePasskey = ({id, transports}: typeof passkey.$inferSelect) => ({
 });
 
 /**
- * Asks the visitor's passkey about one call. A visitor without a passkey makes
- * one, and making it already proves they are there.
+ * Asks the visitor's passkey about one call. A visitor without a passkey, or who
+ * lost theirs, makes one, and making it already proves they are there.
  */
 export const beginApproval = async (
   visitorId: string,
   call: ApprovedCall,
   origin: string,
+  newPasskey = false,
 ) => {
   const rpID = new URL(origin).hostname;
   const passkeys = await passkeysOf(visitorId);
-  const question = passkeys.length
-    ? {
-        kind: 'authenticate' as const,
-        options: await generateAuthenticationOptions({
-          rpID,
-          userVerification: 'required',
-          allowCredentials: passkeys.map(describePasskey),
-        }),
-      }
-    : {
-        kind: 'register' as const,
-        options: await generateRegistrationOptions({
-          rpID,
-          rpName: 'Meridian Instruments',
-          userName: 'Meridian reservations',
-          authenticatorSelection: {
+  const question =
+    passkeys.length && !newPasskey
+      ? {
+          kind: 'authenticate' as const,
+          options: await generateAuthenticationOptions({
+            rpID,
             userVerification: 'required',
-            residentKey: 'discouraged',
-          },
-        }),
-      };
+            allowCredentials: passkeys.map(describePasskey),
+          }),
+        }
+      : {
+          kind: 'register' as const,
+          options: await generateRegistrationOptions({
+            rpID,
+            rpName: 'Meridian Instruments',
+            userName: 'Meridian reservations',
+            // A device that still has the passkey refuses to make a second one.
+            excludeCredentials: passkeys.map(describePasskey),
+            authenticatorSelection: {
+              userVerification: 'required',
+              residentKey: 'discouraged',
+            },
+          }),
+        };
 
   const approvalId = randomUUID();
   await db

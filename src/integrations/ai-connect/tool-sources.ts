@@ -46,7 +46,7 @@ export const onlyTools = (
 const WRITES: ReadonlyArray<string> = [TOOL.reserveKit, TOOL.cancelReservation];
 const writeListeners = new Set<() => void>();
 
-/** Runs `listener` after a reservation was made or cancelled. */
+/** Runs `listener` after each try to reserve or cancel, whatever came of it. */
 export const onReservationChange = (listener: () => void) => {
   writeListeners.add(listener);
   return () => {
@@ -58,24 +58,24 @@ export const resultText = (
   result: Awaited<ReturnType<ToolSource['callTool']>>,
 ) => (typeof result === 'string' ? result : JSON.stringify(result));
 
-/** Records each call, and says when one changed the reservations. */
+/** Records each call, and says when one may have changed the reservations. */
 export const tracedTools = (
   source: ToolSource,
   surface: Surface,
 ): ToolSource => ({
   listTools: (options) => source.listTools(options),
-  callTool: async (name, args, options) => {
-    const result = await traced(
+  callTool: (name, args, options) =>
+    traced(
       {surface, name, detail: JSON.stringify(args)},
       () => source.callTool(name, args, options),
       (given) => {
         const text = resultText(given);
         return isToolError(text) ? {status: 'failed', detail: text} : {};
       },
-    );
-    if (WRITES.includes(name) && !isToolError(resultText(result))) {
-      writeListeners.forEach((listener) => listener());
-    }
-    return result;
-  },
+    ).finally(() => {
+      // Also after a failure: the answer can be lost once the write is done.
+      if (WRITES.includes(name)) {
+        writeListeners.forEach((listener) => listener());
+      }
+    }),
 });

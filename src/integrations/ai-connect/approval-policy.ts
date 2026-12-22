@@ -8,6 +8,13 @@ import {TOOL, ToolInputs} from '#/integrations/mcp/tools';
 export const approvalPolicy: ApprovalPolicy = {
   mode: 'ask',
   rules: [
+    // A kit the shop does not allow goes to the server without a card. It has no
+    // token there, and the refusal tells the model what to correct.
+    {
+      tool: TOOL.reserveKit,
+      when: (args) => !ToolInputs.reserveKit.safeParse(args).success,
+      effect: 'allow',
+    },
     {tool: TOOL.reserveKit, effect: 'verify'},
     // Named here, the card offers no "Always approve in this chat".
     {tool: TOOL.cancelReservation, effect: 'ask'},

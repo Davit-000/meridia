@@ -67,6 +67,18 @@ describe('reserving', () => {
     await expect(reserve('ana', compass)).rejects.toThrow('5 reservations');
   });
 
+  it('keeps an old active one in reach behind many cancelled ones', async () => {
+    const compass = [{slug: 'night-compass', quantity: 1}];
+    const old = await reserve('ana', seismographs(1));
+    for (let count = 0; count < 20; count += 1) {
+      const {id} = await reserve('ana', compass);
+      await cancelReservation('ana', id);
+    }
+
+    expect((await listReservations('ana'))[0]?.id).toBe(old.id);
+    expect((await cancelReservation('ana', old.id)).status).toBe('cancelled');
+  });
+
   it('puts the units back when the hold ends', async () => {
     await reserve('ana', seismographs(3));
     expect(await seismographsLeft()).toBe(0);
