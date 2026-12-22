@@ -14,6 +14,9 @@ import {
   SheetTitle,
 } from '#/components/ui/sheet';
 import {useAssistantChat} from '#/features/assistant/hooks/use-assistant-chat';
+import {useAssistantDraft} from '#/features/assistant/hooks/use-assistant-draft';
+import {useKeptFocus} from '#/features/assistant/hooks/use-kept-focus';
+import {useUncoveredPage} from '#/features/assistant/hooks/use-uncovered-page';
 import {AssistantComposer} from '#/features/assistant/views/assistant-composer';
 import {AssistantConversation} from '#/features/assistant/views/assistant-conversation';
 
@@ -23,10 +26,13 @@ type AssistantProps = Readonly<{
   onOpenChange: (open: boolean) => void;
 }>;
 
-/** The conversation lives here and not in the sheet, which closes. */
+/** The conversation and the draft live here and not in the sheet, which closes. */
 export const Assistant: FC<AssistantProps> = ({ref, open, onOpenChange}) => {
-  const {state, isPickerOpen} = useAiConnect();
+  const {state, isPickerOpen, closePicker} = useAiConnect();
   const chat = useAssistantChat();
+  const draft = useAssistantDraft(() => onOpenChange(true));
+  const keptFocus = useKeptFocus();
+  useUncoveredPage(open, () => onOpenChange(false));
   const field = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => ({ask: (question) => chat.ask(question)}));
 
@@ -34,6 +40,8 @@ export const Assistant: FC<AssistantProps> = ({ref, open, onOpenChange}) => {
     // Not modal: the page beside it stays usable.
     <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
       <SheetContent
+        {...keptFocus}
+        {...draft.dropTarget}
         className="w-full gap-0 sm:w-(--assistant-width) sm:max-w-none"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -41,8 +49,11 @@ export const Assistant: FC<AssistantProps> = ({ref, open, onOpenChange}) => {
         }}
         onInteractOutside={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
-          // The connect window over it closes first, and alone.
-          if (isPickerOpen) event.preventDefault();
+          if (!isPickerOpen) return;
+          // The connect window over it closes first, and alone. Keeping the key
+          // from the sheet keeps it from that window too.
+          event.preventDefault();
+          closePicker();
         }}
       >
         <SheetHeader className="border-b pr-24">
@@ -65,7 +76,7 @@ export const Assistant: FC<AssistantProps> = ({ref, open, onOpenChange}) => {
           ) : null}
         </SheetHeader>
         <AssistantConversation chat={chat} />
-        <AssistantComposer chat={chat} fieldRef={field} />
+        <AssistantComposer chat={chat} draft={draft} fieldRef={field} />
       </SheetContent>
     </Sheet>
   );

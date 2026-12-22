@@ -30,5 +30,15 @@ export const useKitPlanner = () => {
     });
   };
 
-  return {plan, steps, status, problem, makePlan, stop};
+  // A run that was stopped or failed never reports on the lookup it was in.
+  const settledSteps =
+    status === 'running'
+      ? steps
+      : steps.map((step) =>
+          step.status === 'running'
+            ? {...step, status: 'failed' as const}
+            : step,
+        );
+
+  return {plan, steps: settledSteps, status, problem, makePlan, stop};
 };

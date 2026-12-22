@@ -9,11 +9,21 @@ import {Button} from '#/components/ui/button';
 type AccountStatusProps = Readonly<{
   /** For a header with little room. */
   compact?: boolean;
+  /** Runs before the connect window opens. */
+  onConnect?: () => void;
 }>;
 
 /** Whose AI answers on this page, or the way to connect one. */
-export const AccountStatus: FC<AccountStatusProps> = ({compact = false}) => {
+export const AccountStatus: FC<AccountStatusProps> = ({
+  compact = false,
+  onConnect,
+}) => {
   const {client, state, openPicker} = useAiConnect();
+
+  const connect = () => {
+    onConnect?.();
+    openPicker();
+  };
 
   if (state.status !== 'connected') {
     return compact ? (
@@ -21,12 +31,12 @@ export const AccountStatus: FC<AccountStatusProps> = ({compact = false}) => {
         variant="outline"
         size="icon"
         aria-label="Connect your AI"
-        onClick={openPicker}
+        onClick={connect}
       >
         <SparklesIcon />
       </Button>
     ) : (
-      <Button variant="outline" onClick={openPicker}>
+      <Button variant="outline" onClick={connect}>
         <SparklesIcon data-icon="inline-start" />
         Connect your AI
       </Button>

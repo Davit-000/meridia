@@ -1,9 +1,9 @@
 import type {AssistantChat} from '#/features/assistant/hooks/use-assistant-chat';
+import type {AssistantDraft} from '#/features/assistant/hooks/use-assistant-draft';
 import type {FC, KeyboardEvent, RefObject} from 'react';
 
-import {useRef, useState} from 'react';
+import {useRef} from 'react';
 import {ArrowUpIcon, PaperclipIcon, SquareIcon} from 'lucide-react';
-import {useAttachments} from '@tensorpass/aiconnect-react/parts';
 
 import {ExternalLink} from '#/components/common/external-link';
 import {Text} from '#/components/common/text';
@@ -18,22 +18,20 @@ import {
 import {SheetFooter} from '#/components/ui/sheet';
 import {FileChip} from '#/features/assistant/views/file-chip';
 
-const ATTACHMENTS = {maxFiles: 3, voice: false};
-
 /** A phone's keyboard has no other way to start a new line. */
 const typesOnGlass = () => window.matchMedia('(pointer: coarse)').matches;
 
 type AssistantComposerProps = Readonly<{
   chat: AssistantChat;
+  draft: AssistantDraft;
   fieldRef: RefObject<HTMLTextAreaElement | null>;
 }>;
 
 export const AssistantComposer: FC<AssistantComposerProps> = ({
   chat,
+  draft: {text, setText, files},
   fieldRef,
 }) => {
-  const [text, setText] = useState('');
-  const files = useAttachments(ATTACHMENTS);
   const picker = useRef<HTMLInputElement>(null);
   const empty = !text.trim() && files.items.length === 0;
   const free = chat.free?.left;

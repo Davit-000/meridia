@@ -89,3 +89,22 @@ testWithAi('says what a trip is missing', async ({page}) => {
 
   await expect(page.getByText('Say where you are going')).toBeVisible();
 });
+
+testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
+  // Holds the first lookup back until the plan is stopped.
+  let release = () => {};
+  const stopped = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/mcp', async (route) => {
+    if (route.request().postData()?.includes('tools/call')) await stopped;
+    await route.continue().catch(() => {});
+  });
+  await page.goto('/planner', {waitUntil: 'networkidle'});
+  await page.getByLabel(/Where are you going/).fill('Tide pools on a coast');
+  await page.getByRole('button', {name: 'Plan my kit'}).click();
+  const running = page.getByRole('main').getByLabel('Running');
+  await expect(running.first()).toBeVisible();
+
+  await page.getByRole('button', {name: 'Stop'}).click();
+  await expect(running).toHaveCount(0);
+  release();
+});

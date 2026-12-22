@@ -46,15 +46,21 @@ export const useAssistantChat = () => {
   const ask = (text: string, attachments: Array<PreparedAttachment> = []) => {
     const question = {text: text.trim(), attachments};
     const empty = !question.text && attachments.length === 0;
-    if (empty || chat.busy) return;
+    if (empty) return;
     owesConnection.current = true;
     setWaiting(question);
   };
+
+  // A hand-over to another browser takes the waiting question along.
+  useEffect(() => {
+    client.carryQuestion(waiting?.text ?? '');
+  }, [client, waiting]);
 
   useEffect(() => {
     if (!waiting) return;
     if (chat.answering) {
       setWaiting(undefined);
+      // Stops an answer that still runs, or that waits for an approval.
       void chat.send(waiting);
       return;
     }

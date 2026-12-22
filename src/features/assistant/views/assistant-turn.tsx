@@ -27,7 +27,11 @@ export const AssistantTurn: FC<AssistantTurnProps> = ({
 
   return (
     <MessageGroup className="gap-4">
-      <QuestionMessage text={turn.question} attachments={turn.attachments} />
+      <QuestionMessage
+        text={turn.question}
+        attachments={turn.attachments}
+        unread={turn.unread}
+      />
       <Message>
         <MessageContent>
           {shown.map((activity) => (

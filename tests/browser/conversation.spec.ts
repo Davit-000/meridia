@@ -5,10 +5,10 @@ test('keeps a question until the visitor connected an AI', async ({page}) => {
   await page.goto('/');
   await ask(page, 'Which compass works at night?');
 
-  await expect(
-    page.getByRole('dialog', {name: 'Connect your AI'}),
-  ).toBeVisible();
+  const connect = page.getByRole('dialog', {name: 'Connect your AI'});
+  await expect(connect).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(connect).toBeHidden();
   // The connect window closes alone, and the question is still there.
   await expect(panel).toContainText('Which compass works at night?');
   await expect(
@@ -69,4 +69,66 @@ testWithAi('sends a file along, or lets it go', async ({page}) => {
   await ask(page, 'Wind under $150');
   await expect(panel.getByRole('log')).toContainText('route.txt');
   await expect(panel).toContainText('These fit what you describe');
+});
+
+testWithAi('keeps a draft and its files when closed', async ({page}) => {
+  const panel = assistant(page);
+  const openChat = () =>
+    header(page).getByRole('button', {name: 'Ask Meridian'}).click();
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await openChat();
+  await panel.getByRole('textbox').fill('Half a question');
+  const files = await page.evaluateHandle(() => {
+    const dropped = new DataTransfer();
+    dropped.items.add(new File(['Wind'], 'dropped.txt', {type: 'text/plain'}));
+    return dropped;
+  });
+  await panel.getByRole('textbox').dispatchEvent('drop', {dataTransfer: files});
+  await expect(panel).toContainText('dropped.txt');
+
+  await panel.getByRole('button', {name: 'Close'}).click();
+  await expect(panel).toBeHidden();
+  await openChat();
+  await expect(panel.getByRole('textbox')).toHaveValue('Half a question');
+  await expect(panel).toContainText('dropped.txt');
+});
+
+testWithAi('says when the AI cannot read a picture', async ({page}) => {
+  const panel = assistant(page);
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
+  await panel.locator('input[type=file]').setInputFiles({
+    name: 'ridge.png',
+    mimeType: 'image/png',
+    buffer: await page.screenshot(),
+  });
+  await ask(page, 'Wind under $150');
+  await expect(panel.getByRole('log')).toContainText(
+    'did not get one image or page',
+  );
+});
+
+testWithAi(
+  'takes a question from the page over an approval',
+  async ({page}) => {
+    const panel = assistant(page);
+    await page.goto('/instruments/clarity-tube');
+    await ask(page, 'Reserve the Night Compass');
+    await expect(panel.getByRole('button', {name: 'Decline'})).toBeVisible();
+
+    await page.getByRole('button', {name: 'Ask about it'}).click();
+    await expect(panel).toContainText('Is the Clarity Tube right for me?');
+    await expect(panel).toContainText('This was left without an answer');
+  },
+);
+
+testWithAi('keeps the focus in the chat after an approval', async ({page}) => {
+  const panel = assistant(page);
+  await page.goto('/');
+  for (const name of ['Decline', 'Confirm with a passkey']) {
+    await ask(page, 'Reserve the Night Compass');
+    await panel.getByRole('button', {name}).press('Enter');
+    await expect(panel.getByRole('button', {name})).toBeHidden();
+    await expect(panel).toBeFocused();
+  }
 });

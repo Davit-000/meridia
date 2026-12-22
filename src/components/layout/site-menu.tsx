@@ -54,7 +54,8 @@ export const SiteMenu: FC = () => {
         </nav>
         <SheetFooter className="items-start">
           <ThemeToggle />
-          <AccountStatus />
+          {/* An open menu would keep the connect window from being clicked. */}
+          <AccountStatus onConnect={() => setOpen(false)} />
         </SheetFooter>
       </SheetContent>
     </Sheet>
