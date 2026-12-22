@@ -1,12 +1,20 @@
 import type {ChatTurn} from '@tensorpass/aiconnect-react';
 import type {FC} from 'react';
 
+import {Suspense, lazy} from 'react';
+
 import {Marker, MarkerContent} from '#/components/ui/marker';
 import {Message, MessageContent, MessageGroup} from '#/components/ui/message';
 import {AnswerResults} from '#/features/assistant/views/answer-results';
-import {AnswerText} from '#/features/assistant/views/answer-text';
 import {QuestionMessage} from '#/features/assistant/views/question-message';
 import {ToolActivityItem} from '#/features/assistant/views/tool-activity-item';
+
+/** Markdown is most of the assistant's code, and a page without a chat needs none. */
+export const loadAnswerText = async () => {
+  const module = await import('#/features/assistant/views/answer-text');
+  return {default: module.AnswerText};
+};
+const AnswerText = lazy(loadAnswerText);
 
 type AssistantTurnProps = Readonly<{
   turn: ChatTurn;
@@ -47,11 +55,13 @@ export const AssistantTurn: FC<AssistantTurnProps> = ({
             </Marker>
           ) : null}
           {turn.answer ? (
-            <AnswerText
-              text={turn.answer}
-              streaming={live}
-              linkAllowed={linkAllowed}
-            />
+            <Suspense>
+              <AnswerText
+                text={turn.answer}
+                streaming={live}
+                linkAllowed={linkAllowed}
+              />
+            </Suspense>
           ) : null}
           {turn.stopped ? (
             <Marker>

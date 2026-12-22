@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-start';
 
 import {
+  keepFromCaches,
   siteOrigin,
   welcomeVisitor,
 } from '#/features/visitor/server/visitor.server';
@@ -19,15 +20,19 @@ const sameSiteOnly = createCsrfMiddleware({
   origin: (origin, {request}) => isOwnOrigin(origin, request),
 });
 
-/** Pages give a new visitor their cookie. The API never does. */
-const visitorCookie = createMiddleware().server(
+/** Addresses that programs read, which are the same for everyone. */
+const FOR_PROGRAMS = /^\/(?:api|\.well-known)\//;
+
+/** Pages give a new visitor their cookie. What programs read never does. */
+const forOneVisitor = createMiddleware().server(
   ({next, request, pathname, handlerType}) => {
-    const isPage = handlerType === 'router' && !pathname.startsWith('/api/');
-    if (isPage) welcomeVisitor(request);
+    if (FOR_PROGRAMS.test(pathname)) return next();
+    keepFromCaches();
+    if (handlerType === 'router') welcomeVisitor(request);
     return next();
   },
 );
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [sameSiteOnly, visitorCookie],
+  requestMiddleware: [sameSiteOnly, forOneVisitor],
 }));

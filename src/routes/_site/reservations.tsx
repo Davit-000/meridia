@@ -8,7 +8,8 @@ import {
 import {ReservationList} from '#/features/reservations/views/reservation-list';
 
 export const Route = createFileRoute('/_site/reservations')({
-  loader: ({context}) => context.queryClient.ensureQueryData(reservationsQuery),
+  loader: ({context}) =>
+    context.queryClient.query({...reservationsQuery, staleTime: 'static'}),
   head: () => ({meta: [{title: 'Reservations | Meridian'}]}),
   component: ReservationsPage,
 });

@@ -69,3 +69,29 @@ Cancelling needs a click in the page and nothing on the server: it only affects 
 **Decided:** 2026-12-22
 
 **Decision.** Every feature has the same folders, layers import downwards only, and features use our components in place of plain HTML. The last two are lint rules, because a convention that only stands in a document wears off.
+
+---
+
+## D8 — A conversation lasts as long as the tab
+
+**Decided:** 2026-12-22
+
+**Decision.** Corrects a consequence of D6, which says that a conversation ends when the page is loaded again. AI Connect 0.1.26 keeps it in the tab's storage and takes it back, and we leave that on: a reload loses nothing.
+
+**Consequences:** the scripted demo has instructions of its own. AI Connect files a conversation under them, and a real AI would otherwise go on with what the rules said.
+
+---
+
+## D9 — No Docker, one Node process
+
+**Decided:** 2026-12-22
+
+**Decision.** The server runs as `node server.prod.mjs` with a folder on a disk. The database is inside the process, so an image had nothing to bring along but Node.
+
+---
+
+## D10 — Agent skills are in the repository
+
+**Decided:** 2026-12-22
+
+**Decision.** `shadcn`, `codebase-design`, `correct` and `tdd` are copies pinned to a commit, listed in `.claude/skills/UPSTREAM.md`. The TanStack skills are links to the installed packages, so they always match the version in use.

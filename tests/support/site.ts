@@ -5,7 +5,7 @@ import {
   StreamableHTTPClientTransport,
 } from '@modelcontextprotocol/client';
 
-export const ORIGIN = 'http://localhost:5173';
+const ORIGIN = 'http://localhost:5173';
 
 /** Sends a request to the whole app, as a browser holding this cookie would. */
 export const send = async (

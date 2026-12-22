@@ -15,6 +15,8 @@ One TanStack Start app, shaped like manzelia. Server functions are the API; rout
 | `src/features/<domain>`       | Everything of one domain, in the folders below                        |
 | `src/components/ui`           | shadcn/ui, added with the CLI                                         |
 | `src/components/common`       | Our building blocks on shadcn: headings, cards with a title, alerts   |
+| `src/components/fields`       | The fields of TanStack Form, registered in `src/integrations/form.ts` |
+| `src/components/theme`        | The light and the dark theme                                          |
 | `src/components/layout`       | The site's frame. The only part of components that shows features     |
 | `src/components/router`       | `TextLink`, `ButtonLink`, `PlainLink` for `asChild`, `NavLink`        |
 | `src/integrations/ai-connect` | What any site could use with AI Connect. It knows nothing of the shop |
@@ -42,13 +44,20 @@ A feature uses the folders it needs, and no others:
 - **Widths** follow the page and not the window, since the open assistant takes some of it: use `@3xl/page:` and not `md:`.
 - **Layers** import downwards only: routes, features, components, then integrations and utils. Lint checks this.
 
+## Library guidance
+
+- **TanStack:** load `react-start`, `react-router` or `router-query` before using one of their APIs. They ship with the installed packages.
+- **Interface:** load `shadcn` before adding or composing components.
+- **Tests and design:** `tdd` for a bug or new logic, `codebase-design` for the interface of a module.
+- **Other libraries:** look up the docs of the installed version. For AI Connect, read the package itself.
+
 ## Invariants
 
 - **The visitor's AI answers.** No model key and no model call on the server.
 - **The shop does the arithmetic.** Prices, weights, totals and stock never come from a model's words.
 - **Writes are checked on the server.** `reserve_kit` needs an approval token for exactly its arguments. The policy in the page is for the interface, not for security.
 - **The tool contract is shared.** The server validates with the schemas in `src/features/shop-tools/schemas/tool-schemas.ts` and the interface reads with them.
-- **The scripted wallet never passes for a model.** The page says so while it is on, and it sends no site key.
+- **The scripted wallet never passes for a model.** The page says so while it is on, it sends no site key, and its conversations never reach a real AI.
 
 ## Commands
 

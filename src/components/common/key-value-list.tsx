@@ -2,7 +2,7 @@ import type {FC, ReactNode} from 'react';
 
 import {cn} from '#/utils/cn';
 
-export type KeyValueItem = Readonly<{label: string; value: ReactNode}>;
+type KeyValueItem = Readonly<{label: string; value: ReactNode}>;
 
 type KeyValueListProps = Readonly<{
   items: ReadonlyArray<KeyValueItem>;

@@ -1,4 +1,4 @@
-import type {AssistantHandle} from '#/features/assistant/assistant-provider';
+import type {AssistantHandle} from '#/features/assistant/views/assistant-provider';
 import type {FC, Ref} from 'react';
 
 import {useImperativeHandle, useRef} from 'react';

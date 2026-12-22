@@ -17,7 +17,8 @@ import {FieldChart} from '#/features/catalog/views/field-chart';
 
 export const Route = createFileRoute('/_site/')({
   validateSearch: CatalogSearchSchema,
-  loader: ({context}) => context.queryClient.ensureQueryData(stockQuery),
+  loader: ({context}) =>
+    context.queryClient.query({...stockQuery, staleTime: 'static'}),
   component: CatalogPage,
 });
 

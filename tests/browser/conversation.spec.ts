@@ -132,3 +132,48 @@ testWithAi('keeps the focus in the chat after an approval', async ({page}) => {
     await expect(panel).toBeFocused();
   }
 });
+
+testWithAi(
+  'keeps the conversation when the page loads again',
+  async ({page}) => {
+    const panel = assistant(page);
+    await page.goto('/');
+    await ask(page, 'Compare instruments for a river');
+    await expect(panel).toContainText('is the lightest');
+    // Back once the answer is complete. One cut off would be kept as stopped.
+    await expect(panel.getByRole('button', {name: 'Send'})).toBeVisible();
+
+    await page.reload({waitUntil: 'networkidle'});
+    await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
+    await expect(panel).toContainText('is the lightest');
+  },
+);
+
+test('does not pass scripted answers on to a real AI', async ({page}) => {
+  const panel = assistant(page);
+  await page.goto('/');
+  await page
+    .getByRole('button', {name: 'Try it with a scripted stand-in'})
+    .click();
+  await expect(header(page)).toContainText('Your AI: Scripted demo');
+  await ask(page, 'Compare instruments for a river');
+  await expect(panel).toContainText('is the lightest');
+  await panel.getByRole('button', {name: 'Close'}).click();
+
+  // The page that loads next finds the visitor's own wallet.
+  await page.addInitScript(() => {
+    const detail = {
+      isAIWallet: true,
+      host: 'extension',
+      onLink: () => () => {},
+      request: async () => ({connected: true, providerName: 'Own account'}),
+    };
+    window.addEventListener('aiwallet:request', () =>
+      window.dispatchEvent(new CustomEvent('aiwallet:announce', {detail})),
+    );
+  });
+  await page.getByRole('button', {name: 'Leave the demo'}).click();
+  await expect(header(page)).toContainText('Your AI: Own account');
+  await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
+  await expect(panel).toContainText('What are you looking for?');
+});

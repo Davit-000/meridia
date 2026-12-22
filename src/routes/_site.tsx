@@ -1,7 +1,7 @@
 import {Outlet, createFileRoute} from '@tanstack/react-router';
 
 import {SiteShell} from '#/components/layout/site-shell';
-import {AssistantProvider} from '#/features/assistant/assistant-provider';
+import {AssistantProvider} from '#/features/assistant/views/assistant-provider';
 import {useShopRefresh} from '#/features/reservations/hooks/use-shop-refresh';
 import {
   announceScripted,

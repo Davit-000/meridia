@@ -9,11 +9,11 @@ allowBuilds:
   esbuild: true
   lightningcss: true
 
-# No agent skills are linked into this repository.
+# Agent skills shipped inside packages, linked into .claude/skills.
 permissions:
   '@tanstack/devtools-vite':
     skills: false
   '@tanstack/react-router':
-    skills: false
+    skills: [react-router, router-query]
   '@tanstack/react-start':
-    skills: false
+    skills: [react-start]
