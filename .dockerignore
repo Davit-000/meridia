@@ -1,9 +1,0 @@
-.data
-.env
-.env.*
-.git
-.tanstack
-dist
-node_modules
-playwright-report
-test-results
