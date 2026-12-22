@@ -1,5 +1,10 @@
 import {createHash, randomBytes} from 'node:crypto';
-import {getCookie, getRequestIP, setCookie} from '@tanstack/react-start/server';
+import {
+  getCookie,
+  getRequestIP,
+  setCookie,
+  setResponseHeader,
+} from '@tanstack/react-start/server';
 
 import {env} from '#/env.server';
 import {RateLimiter} from '#/features/visitor/utils/rate-limiter';
@@ -22,6 +27,10 @@ export const visitorIdOf = () => {
     ? createHash('sha256').update(token).digest('hex')
     : null;
 };
+
+/** A shared cache would hand one visitor's cookie and reservations to the next. */
+export const keepFromCaches = () =>
+  setResponseHeader('Cache-Control', 'no-store');
 
 export const welcomeVisitor = (request: Request) => {
   if (visitorIdOf()) return;

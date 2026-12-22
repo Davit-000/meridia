@@ -18,6 +18,9 @@ it('keeps the identity of someone it knows', async () => {
   expect(await cookiesOf(cookie)).toEqual([]);
 });
 
-it('gives no identity to a caller of the API', async () => {
-  expect(await cookiesOf('', '/api/health')).toEqual([]);
-});
+it.each(['/api/health', '/.well-known/ai-catalog.json'])(
+  'gives no identity to a program that reads %s',
+  async (path) => {
+    expect(await cookiesOf('', path)).toEqual([]);
+  },
+);
