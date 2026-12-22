@@ -1,0 +1,44 @@
+import type {FC} from 'react';
+import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
+
+import {TicketIcon} from 'lucide-react';
+
+import {ButtonLink} from '#/components/router/button-link';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '#/components/ui/empty';
+import {ReservationCard} from '#/features/reservations/views/reservation-card';
+
+type ReservationListProps = Readonly<{
+  reservations: ReadonlyArray<Reservation>;
+}>;
+
+export const ReservationList: FC<ReservationListProps> = ({reservations}) =>
+  reservations.length > 0 ? (
+    <div className="flex max-w-2xl flex-col gap-6">
+      {reservations.map((reservation) => (
+        <ReservationCard key={reservation.id} reservation={reservation} />
+      ))}
+    </div>
+  ) : (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <TicketIcon />
+        </EmptyMedia>
+        <EmptyTitle>You have none yet</EmptyTitle>
+        <EmptyDescription>
+          Reserve from an instrument’s page or the kit planner, or ask the
+          assistant to do it.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <ButtonLink to="/planner">Plan a kit</ButtonLink>
+      </EmptyContent>
+    </Empty>
+  );

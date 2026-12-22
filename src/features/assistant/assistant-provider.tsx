@@ -1,13 +1,15 @@
-import type {AiModuleHandle} from '@tensorpass/aiconnect-react';
 import type {FC, ReactNode} from 'react';
 
 import {Suspense, createContext, lazy, use, useRef, useState} from 'react';
 import {ClientOnly} from '@tanstack/react-router';
 
 const Assistant = lazy(async () => {
-  const module = await import('#/features/assistant/views/assistant-sheet');
+  const module = await import('#/features/assistant/views/assistant');
   return {default: module.Assistant};
 });
+
+/** What the page can ask of the assistant. */
+export type AssistantHandle = Readonly<{ask: (question: string) => void}>;
 
 type AssistantControls = Readonly<{
   open: boolean;
@@ -29,11 +31,11 @@ type AssistantProviderProps = Readonly<{children: ReactNode}>;
 /** Holds one assistant for all pages, so the conversation goes along. */
 export const AssistantProvider: FC<AssistantProviderProps> = ({children}) => {
   const [open, setOpen] = useState(false);
-  const panel = useRef<AiModuleHandle>(null);
+  const assistant = useRef<AssistantHandle>(null);
   const early = useRef<string>(undefined);
 
-  const attach = (handle: AiModuleHandle | null) => {
-    panel.current = handle;
+  const attach = (handle: AssistantHandle | null) => {
+    assistant.current = handle;
     if (!handle || early.current === undefined) return;
     // Asked while the assistant's code was still on its way.
     handle.ask(early.current);
@@ -41,7 +43,8 @@ export const AssistantProvider: FC<AssistantProviderProps> = ({children}) => {
   };
 
   const ask = (question: string) => {
-    if (panel.current) panel.current.ask(question);
+    setOpen(true);
+    if (assistant.current) assistant.current.ask(question);
     else early.current = question;
   };
 

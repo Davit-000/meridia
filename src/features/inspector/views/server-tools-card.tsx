@@ -1,39 +1,56 @@
 import type {FC} from 'react';
 
-import {useQuery} from '@tanstack/react-query';
+import {ErrorAlert} from '#/components/common/error-alert';
+import {SectionCard} from '#/components/common/section-card';
+import {Badge} from '#/components/ui/badge';
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from '#/components/ui/item';
+import {Skeleton} from '#/components/ui/skeleton';
+import {useServerToolsQuery} from '#/features/inspector/queries/use-server-tools-query';
 
-import {Section} from '#/components/common/page-section';
-import {shopTools} from '#/features/shop-tools/utils/shop-tools';
-
-export const ServerTools: FC = () => {
-  const {data: tools, isError} = useQuery({
-    queryKey: ['server-tools'],
-    queryFn: ({signal}) => shopTools.listTools({signal}),
-    // The tools connect from the page, not while it renders on the server.
-    enabled: typeof window !== 'undefined',
-  });
+export const ServerToolsCard: FC = () => {
+  const {data: tools, isError} = useServerToolsQuery();
 
   return (
-    <Section title="Tools on the MCP server">
-      {isError ? (
-        <p role="alert" className="text-destructive">
-          The MCP server did not answer.
-        </p>
+    <SectionCard title="Tools on the MCP server">
+      {isError ? <ErrorAlert>The MCP server did not answer.</ErrorAlert> : null}
+      {!tools && !isError ? (
+        <div
+          role="status"
+          aria-label="Reading the tool list"
+          className="flex flex-col gap-3"
+        >
+          {Array.from({length: 5}, (_, index) => (
+            <Skeleton key={index} className="h-14" />
+          ))}
+        </div>
       ) : null}
-      {!tools && !isError ? <p role="status">Reading the tool list</p> : null}
-      <dl className="flex max-w-3xl flex-col gap-4">
-        {tools?.map(({name, description, annotations}) => (
-          <div key={name}>
-            <dt>
-              <code className="font-semibold">{name}</code>{' '}
-              <span className="text-muted-foreground">
-                {annotations?.readOnlyHint ? 'reads' : 'writes'}
-              </span>
-            </dt>
-            <dd>{description}</dd>
-          </div>
-        ))}
-      </dl>
-    </Section>
+      {tools ? (
+        <ItemGroup className="gap-3">
+          {tools.map(({name, description, annotations}) => (
+            <Item key={name} role="listitem" variant="outline" size="sm">
+              <ItemContent>
+                <ItemTitle className="font-mono">
+                  {name}
+                  <Badge
+                    variant={annotations?.readOnlyHint ? 'outline' : 'default'}
+                  >
+                    {annotations?.readOnlyHint ? 'Reads' : 'Writes'}
+                  </Badge>
+                </ItemTitle>
+                <ItemDescription className="line-clamp-none">
+                  {description}
+                </ItemDescription>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      ) : null}
+    </SectionCard>
   );
 };

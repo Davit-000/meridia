@@ -3,8 +3,7 @@ import type {CatalogFilters} from '#/features/catalog/utils/catalog-filters';
 
 import {XIcon} from 'lucide-react';
 
-import {PlainLink} from '#/components/router/plain-link';
-import {TextLink} from '#/components/router/text-link';
+import {ButtonLink} from '#/components/router/button-link';
 import {capitalize, formatPrice, formatWeight} from '#/utils/format';
 
 const nameOf = (key: string, value: string | number | boolean) => {
@@ -32,32 +31,31 @@ export const ActiveFilters: FC<ActiveFiltersProps> = ({filters}) => {
   if (entries.length === 0) return null;
 
   return (
-    <ul
+    <div
+      role="group"
       aria-label="Active filters"
-      className="flex flex-wrap items-center gap-2 pb-5"
+      className="flex flex-wrap items-center gap-2"
     >
       {entries.map(([key, value]) => {
         const name = nameOf(key, value);
         return (
-          <li key={key}>
-            <PlainLink
-              to="/"
-              search={{...filters, [key]: undefined}}
-              resetScroll={false}
-              aria-label={`Remove filter: ${name}`}
-              className="flex items-center gap-1.5 rounded-full bg-muted px-3.5 py-1.5 hover:bg-secondary"
-            >
-              {name}
-              <XIcon className="size-4" aria-hidden="true" />
-            </PlainLink>
-          </li>
+          <ButtonLink
+            key={key}
+            to="/"
+            search={{...filters, [key]: undefined}}
+            resetScroll={false}
+            variant="secondary"
+            size="sm"
+            aria-label={`Remove filter: ${name}`}
+          >
+            {name}
+            <XIcon data-icon="inline-end" />
+          </ButtonLink>
         );
       })}
-      <li>
-        <TextLink to="/" resetScroll={false} className="px-2">
-          Clear all
-        </TextLink>
-      </li>
-    </ul>
+      <ButtonLink to="/" resetScroll={false} variant="ghost" size="sm">
+        Clear all
+      </ButtonLink>
+    </div>
   );
 };

@@ -64,7 +64,7 @@ export const FieldChart: FC<FieldChartProps> = ({matching}) => (
   // Too small to read on a phone, where the catalog below lists the same.
   <nav
     aria-label="Instruments by where they are used"
-    className="max-md:hidden"
+    className="hidden @2xl/page:block"
   >
     <svg viewBox="0 0 720 540" className="block h-auto w-full overflow-visible">
       <g aria-hidden="true" strokeLinejoin="round">

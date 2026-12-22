@@ -2,55 +2,54 @@ import type {FC} from 'react';
 import type {Instrument} from '#/features/catalog/data/instruments';
 import type {Stock} from '#/features/catalog/utils/search-catalog';
 
-import {PlainLink} from '#/components/router/plain-link';
-import {Scale} from '#/features/catalog/views/measure-scale';
-import {formatBattery, formatPrice, formatWeight} from '#/utils/format';
+import {Fragment} from 'react';
+import {SearchXIcon} from 'lucide-react';
 
-type StockLineProps = Readonly<{left: number}>;
-
-export const StockLine: FC<StockLineProps> = ({left}) =>
-  left > 0 ? (
-    <span>{left} in stock</span>
-  ) : (
-    <span className="text-destructive">Out of stock</span>
-  );
+import {ButtonLink} from '#/components/router/button-link';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '#/components/ui/empty';
+import {ItemGroup, ItemSeparator} from '#/components/ui/item';
+import {CatalogItem} from '#/features/catalog/views/catalog-item';
 
 type CatalogListProps = Readonly<{
   instruments: ReadonlyArray<Instrument>;
   stock: Stock;
 }>;
 
-export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) => (
-  <ul className="border-t">
-    {instruments.map((item) => (
-      <li
-        key={item.slug}
-        className="grid items-center gap-x-10 gap-y-4 border-b py-5 sm:grid-cols-2 lg:grid-cols-[5fr_4fr_2.4fr]"
-      >
-        <div className="sm:max-lg:col-span-2">
-          <h3 className="text-lg font-semibold">
-            <PlainLink
-              to="/instruments/$slug"
-              params={{slug: item.slug}}
-              className="underline decoration-1 underline-offset-4 hover:decoration-2"
-            >
-              {item.name}
-            </PlainLink>
-          </h3>
-          <p className="max-w-[46ch] text-muted-foreground">{item.summary}</p>
-        </div>
-        <Scale measure={item.measure} />
-        <p className="text-sm text-muted-foreground tabular-nums">
-          <strong className="block text-xl text-foreground">
-            {formatPrice(item.priceUsd)}
-          </strong>
-          <span className="block">
-            {formatWeight(item.weightGrams)},{' '}
-            {formatBattery(item.batteryHours).toLowerCase()}
-          </span>
-          <StockLine left={stock[item.slug] ?? 0} />
-        </p>
-      </li>
-    ))}
-  </ul>
-);
+export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) =>
+  instruments.length > 0 ? (
+    <ItemGroup>
+      {instruments.map((instrument) => (
+        <Fragment key={instrument.slug}>
+          <ItemSeparator />
+          <CatalogItem
+            instrument={instrument}
+            left={stock[instrument.slug] ?? 0}
+          />
+        </Fragment>
+      ))}
+    </ItemGroup>
+  ) : (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <SearchXIcon />
+        </EmptyMedia>
+        <EmptyTitle>Nothing matches all of these</EmptyTitle>
+        <EmptyDescription>
+          Remove a filter to widen the search.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <ButtonLink to="/" variant="outline" resetScroll={false}>
+          Clear all filters
+        </ButtonLink>
+      </EmptyContent>
+    </Empty>
+  );

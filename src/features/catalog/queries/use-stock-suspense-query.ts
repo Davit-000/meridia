@@ -1,11 +1,10 @@
-import {queryOptions} from '@tanstack/react-query';
-import {createServerFn} from '@tanstack/react-start';
+import {queryOptions, useSuspenseQuery} from '@tanstack/react-query';
 
-import {readStock} from '#/features/catalog/server/stock.server';
-
-const getStock = createServerFn({method: 'GET'}).handler(() => readStock());
+import {getStock} from '#/features/catalog/server/get-stock';
 
 export const stockQuery = queryOptions({
   queryKey: ['stock'],
   queryFn: () => getStock(),
 });
+
+export const useStockSuspenseQuery = () => useSuspenseQuery(stockQuery);

@@ -26,6 +26,5 @@ export const securityHeaders = (nonce: string) => ({
   ].join('; '),
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  // The microphone is for dictating a question.
-  'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)',
+  'Permissions-Policy': 'camera=(), geolocation=(), microphone=()',
 });

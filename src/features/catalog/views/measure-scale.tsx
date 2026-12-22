@@ -4,10 +4,10 @@ import type {Measure} from '#/features/catalog/data/instruments';
 const INSET = 14;
 const TICKS_PER_STEP = 5;
 
-type ScaleProps = Readonly<{measure: Measure; width?: number}>;
+type MeasureScaleProps = Readonly<{measure: Measure; width?: number}>;
 
 /** The measuring range, drawn the way it is printed on the instrument. */
-export const Scale: FC<ScaleProps> = ({measure, width = 280}) => {
+export const MeasureScale: FC<MeasureScaleProps> = ({measure, width = 280}) => {
   const {quantity, unit, min, max, majorStep} = measure;
   const x = (value: number) =>
     INSET + ((value - min) / (max - min)) * (width - 2 * INSET);

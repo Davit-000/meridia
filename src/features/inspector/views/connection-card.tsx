@@ -3,7 +3,9 @@ import type {FC} from 'react';
 
 import {useAiConnect} from '@tensorpass/aiconnect-react';
 
-import {Facts} from '#/components/common/key-value-list';
+import {KeyValueList} from '#/components/common/key-value-list';
+import {SectionCard} from '#/components/common/section-card';
+import {Badge} from '#/components/ui/badge';
 import {useIsScripted} from '#/features/scripted-demo/views/scripted-notice';
 import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
 
@@ -17,24 +19,38 @@ const STATES: Record<ConnectionState['status'], string> = {
   error: 'The connection failed',
 };
 
-export const Connection: FC = () => {
+export const ConnectionCard: FC = () => {
   const {client, state} = useAiConnect();
   const scripted = useIsScripted();
   const connected = state.status === 'connected' ? state : undefined;
-  const wallet = scripted ? 'this page, as a stand-in' : client.walletHost;
+  const wallet = scripted ? 'This page, as a stand-in' : client.walletHost;
 
   return (
-    <>
-      <Facts
-        facts={{
-          State: STATES[state.status],
-          'Answered by': connected?.providerName ?? 'Nobody yet',
-          Model: connected?.model ?? 'Chosen in the wallet',
-          'Wallet runs in':
-            state.status === 'checking' ? 'Checking' : (wallet ?? 'None found'),
-        }}
+    <SectionCard
+      title="Connection"
+      action={
+        <Badge variant={connected ? 'default' : 'outline'}>
+          {STATES[state.status]}
+        </Badge>
+      }
+      footer={connected ? null : <ScriptedOffer />}
+    >
+      <KeyValueList
+        items={[
+          {
+            label: 'Answered by',
+            value: connected?.providerName ?? 'Nobody yet',
+          },
+          {label: 'Model', value: connected?.model ?? 'Chosen in the wallet'},
+          {
+            label: 'Wallet runs in',
+            value:
+              state.status === 'checking'
+                ? 'Checking'
+                : (wallet ?? 'None found'),
+          },
+        ]}
       />
-      <ScriptedOffer />
-    </>
+    </SectionCard>
   );
 };

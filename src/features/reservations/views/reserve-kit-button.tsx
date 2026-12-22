@@ -1,49 +1,51 @@
 import type {FC} from 'react';
 import type {KitItem} from '#/features/reservations/utils/kit';
 
-import {useMutation} from '@tanstack/react-query';
+import {KeyRoundIcon} from 'lucide-react';
+import {useRouter} from '@tanstack/react-router';
+import {toast} from 'sonner';
 
-import {TextLink} from '#/components/router/text-link';
-import {Button} from '#/components/ui/button';
-import {callShop, problemOf} from '#/features/shop-tools/utils/call-shop';
-import {confirmWithPasskey} from '#/features/reservations/utils/confirm-with-passkey';
-import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
+import {ErrorAlert} from '#/components/common/error-alert';
+import {LoadingButton} from '#/components/common/loading-button';
+import {Text} from '#/components/common/text';
+import {useReserveKitMutation} from '#/features/reservations/mutations/use-reserve-kit-mutation';
+import {problemOf} from '#/features/shop-tools/utils/call-shop';
 
-const reserve = async (items: ReadonlyArray<KitItem>) => {
-  const token = await confirmWithPasskey(items);
-  const result = await callShop(TOOL.reserveKit, {items}, token);
-  return ToolResults.reserveKit.parse(result).reservation;
-};
-
-type ReserveKitProps = Readonly<{
+type ReserveKitButtonProps = Readonly<{
   items: ReadonlyArray<KitItem>;
-  children: string;
+  label: string;
 }>;
 
-export const ReserveKit: FC<ReserveKitProps> = ({items, children}) => {
-  const {mutate, data, error, isPending} = useMutation({mutationFn: reserve});
+export const ReserveKitButton: FC<ReserveKitButtonProps> = ({items, label}) => {
+  const router = useRouter();
+  const {mutate, error, isPending} = useReserveKitMutation();
 
-  if (data) {
-    return (
-      <p role="status" className="text-success">
-        Reserved as <strong>{data.id}</strong>.{' '}
-        <TextLink to="/reservations">See your reservations</TextLink>
-      </p>
-    );
-  }
+  const reserve = () =>
+    mutate(items, {
+      onSuccess: ({id}) =>
+        toast.success(`Reserved as ${id}`, {
+          description: 'Held for 48 hours.',
+          action: {
+            label: 'View',
+            onClick: () => void router.navigate({to: '/reservations'}),
+          },
+        }),
+    });
+
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button disabled={isPending} onClick={() => mutate(items)}>
-        {isPending ? 'Waiting for your passkey' : children}
-      </Button>
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col items-start gap-3">
+      <LoadingButton
+        loading={isPending}
+        loadingLabel="Waiting for your passkey"
+        onClick={reserve}
+      >
+        <KeyRoundIcon data-icon="inline-start" />
+        {label}
+      </LoadingButton>
+      <Text variant="small">
         Your passkey confirms it. Held for 48 hours, paid when you collect.
-      </p>
-      {error ? (
-        <p role="alert" className="text-destructive">
-          {problemOf(error)}
-        </p>
-      ) : null}
+      </Text>
+      {error ? <ErrorAlert>{problemOf(error)}</ErrorAlert> : null}
     </div>
   );
 };

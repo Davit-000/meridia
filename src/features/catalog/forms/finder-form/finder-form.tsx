@@ -1,18 +1,20 @@
-import type {FC} from 'react';
+import type {FC, KeyboardEvent} from 'react';
 import type {CatalogFilters} from '#/features/catalog/utils/catalog-filters';
 
+import {SearchIcon, SparklesIcon, SquareIcon} from 'lucide-react';
 import {useNavigate} from '@tanstack/react-router';
 
-import {Button} from '#/components/ui/button';
+import {AiTaskStatus} from '#/components/common/ai-task-status';
+import {InputGroupButton} from '#/components/ui/input-group';
 import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
+import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 import {useAppForm} from '#/integrations/form';
-import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
 
-type FinderProps = Readonly<{query?: string}>;
+type FinderFormProps = Readonly<{query?: string}>;
 
 /** Keywords need nothing. A description is turned into filters by the visitor's AI. */
-export const Finder: FC<FinderProps> = ({query = ''}) => {
+export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
   const navigate = useNavigate();
   const {start, stop, status, problem} = useVisitorAi();
 
@@ -24,12 +26,44 @@ export const Finder: FC<FinderProps> = ({query = ''}) => {
     onSubmit: ({value}) => show({query: value.description.trim()}),
   });
 
-  const findWithAi = (description: string) =>
+  const findWithAi = () =>
     start(async (session, signal) => {
       const {findFilters} =
         await import('#/features/catalog/utils/find-filters');
-      await show(await findFilters(session, description, signal));
+      const {description} = form.state.values;
+      const filters = await findFilters(session, description.trim(), signal);
+      signal.throwIfAborted();
+      await show(filters);
     });
+
+  const submitOnEnter = (event: KeyboardEvent) => {
+    const writing = event.shiftKey || event.nativeEvent.isComposing;
+    if (event.key !== 'Enter' || writing) return;
+    event.preventDefault();
+    void form.handleSubmit();
+  };
+
+  const aiButton =
+    status === 'idle' ? (
+      <form.Subscribe selector={({values}) => !values.description.trim()}>
+        {(empty) => (
+          <InputGroupButton
+            variant="default"
+            size="sm"
+            disabled={empty}
+            onClick={findWithAi}
+          >
+            <SparklesIcon data-icon="inline-start" />
+            Find with my AI
+          </InputGroupButton>
+        )}
+      </form.Subscribe>
+    ) : (
+      <InputGroupButton variant="default" size="sm" onClick={stop}>
+        <SquareIcon data-icon="inline-start" />
+        Stop
+      </InputGroupButton>
+    );
 
   return (
     <form
@@ -39,55 +73,31 @@ export const Finder: FC<FinderProps> = ({query = ''}) => {
         event.preventDefault();
         void form.handleSubmit();
       }}
-      onKeyDown={(event) => {
-        const typing = event.target instanceof HTMLTextAreaElement;
-        if (!typing || event.key !== 'Enter' || event.shiftKey) return;
-        if (event.nativeEvent.isComposing) return;
-        event.preventDefault();
-        void form.handleSubmit();
-      }}
     >
       <form.AppField name="description">
         {(field) => (
           <field.TextareaField
             label="Name a reading, or describe the job"
             placeholder="Wind on a ridge, under $150, nothing that needs charging"
-            rows={2}
             maxLength={400}
+            onKeyDown={submitOnEnter}
+            actions={
+              <>
+                {aiButton}
+                <InputGroupButton type="submit" variant="outline" size="sm">
+                  <SearchIcon data-icon="inline-start" />
+                  Search keywords
+                </InputGroupButton>
+              </>
+            }
           />
         )}
       </form.AppField>
-      <div className="flex flex-wrap gap-3">
-        <form.Subscribe selector={(state) => state.values.description.trim()}>
-          {(description) =>
-            status === 'idle' ? (
-              <Button
-                type="button"
-                disabled={!description}
-                onClick={() => findWithAi(description)}
-              >
-                Find with my AI
-              </Button>
-            ) : (
-              <Button type="button" onClick={stop}>
-                Stop
-              </Button>
-            )
-          }
-        </form.Subscribe>
-        <Button type="submit" variant="outline">
-          Search keywords
-        </Button>
-      </div>
-      <p role="status" className="empty:hidden">
-        {status === 'running' ? 'Your AI is choosing filters' : null}
-        {status === 'waiting' ? 'Connect your AI to continue' : null}
-      </p>
-      {problem ? (
-        <p role="alert" className="text-destructive">
-          {problem}
-        </p>
-      ) : null}
+      <AiTaskStatus
+        status={status}
+        running="Your AI is choosing filters"
+        problem={problem}
+      />
       <ScriptedOffer />
     </form>
   );

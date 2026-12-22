@@ -1,10 +1,17 @@
 import type {FC} from 'react';
 import type {KitItem} from '#/features/reservations/utils/kit';
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '#/components/ui/table';
 import {kitLines, kitTotals} from '#/features/reservations/utils/kit';
 import {formatPrice, formatWeight} from '#/utils/format';
-
-const CELL = 'py-2 pl-4 text-right align-top';
 
 type KitTableProps = Readonly<{items: ReadonlyArray<KitItem>}>;
 
@@ -12,44 +19,42 @@ export const KitTable: FC<KitTableProps> = ({items}) => {
   const totals = kitTotals(items);
 
   return (
-    <table className="w-full text-sm tabular-nums">
-      <thead className="border-b text-muted-foreground">
-        <tr>
-          <th scope="col" className="py-2 text-left font-normal">
-            Instrument
-          </th>
-          {['Units', 'Weight', 'Price'].map((name) => (
-            <th key={name} scope="col" className={`${CELL} font-normal`}>
-              {name}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
+    <Table className="tabular-nums">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Instrument</TableHead>
+          <TableHead className="text-right">Units</TableHead>
+          <TableHead className="text-right">Weight</TableHead>
+          <TableHead className="text-right">Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {kitLines(items).map(({instrument, quantity}) => (
-          <tr key={instrument.slug} className="border-b">
-            <th scope="row" className="py-2 text-left font-normal">
+          <TableRow key={instrument.slug}>
+            <TableCell className="whitespace-normal">
               {instrument.name}
-            </th>
-            <td className={CELL}>{quantity}</td>
-            <td className={CELL}>
+            </TableCell>
+            <TableCell className="text-right">{quantity}</TableCell>
+            <TableCell className="text-right">
               {formatWeight(instrument.weightGrams * quantity)}
-            </td>
-            <td className={CELL}>
+            </TableCell>
+            <TableCell className="text-right">
               {formatPrice(instrument.priceUsd * quantity)}
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         ))}
-      </tbody>
-      <tfoot className="font-semibold">
-        <tr>
-          <th scope="row" colSpan={2} className="py-2 text-left">
-            Total
-          </th>
-          <td className={CELL}>{formatWeight(totals.weightGrams)}</td>
-          <td className={CELL}>{formatPrice(totals.priceUsd)}</td>
-        </tr>
-      </tfoot>
-    </table>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={2}>Total</TableCell>
+          <TableCell className="text-right">
+            {formatWeight(totals.weightGrams)}
+          </TableCell>
+          <TableCell className="text-right">
+            {formatPrice(totals.priceUsd)}
+          </TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
   );
 };

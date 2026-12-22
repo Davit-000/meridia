@@ -1,10 +1,19 @@
 import type {FC} from 'react';
 import type {TraceEntry} from '#/integrations/ai-connect/trace';
 
-import {useSyncExternalStore} from 'react';
+import {ActivityIcon} from 'lucide-react';
+import {useSelector} from '@tanstack/react-store';
 
-import {Section} from '#/components/common/page-section';
+import {SectionCard} from '#/components/common/section-card';
+import {Badge} from '#/components/ui/badge';
 import {Button} from '#/components/ui/button';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '#/components/ui/empty';
 import {
   Table,
   TableBody,
@@ -13,26 +22,30 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table';
-import {trace} from '#/integrations/ai-connect/trace';
-
-const COLUMNS = ['Part', 'Step', 'Detail', 'Tokens', 'Time'];
+import {clearTrace, traceAtom} from '#/integrations/ai-connect/trace';
 
 const tokensOf = ({usage}: TraceEntry) =>
   usage ? `${usage.inputTokens} in, ${usage.outputTokens} out` : null;
 
-export const Activity: FC = () => {
-  const entries = useSyncExternalStore(
-    trace.subscribe,
-    trace.read,
-    trace.readOnServer,
+const timeOf = ({status, ms}: TraceEntry) =>
+  status === 'running' ? (
+    <Badge variant="secondary">Running</Badge>
+  ) : (
+    <Badge variant={status === 'failed' ? 'destructive' : 'outline'}>
+      {status === 'failed' ? `Failed, ${ms} ms` : `${ms} ms`}
+    </Badge>
   );
 
+export const ActivityCard: FC = () => {
+  const entries = useSelector(traceAtom);
+
   return (
-    <Section
+    <SectionCard
       title="Activity in this tab"
-      aside={
+      description="The assistant keeps its model requests to itself, so only its tool calls and approvals show here."
+      action={
         entries.length > 0 ? (
-          <Button variant="link" className="h-auto p-0" onClick={trace.clear}>
+          <Button variant="outline" size="sm" onClick={clearTrace}>
             Clear
           </Button>
         ) : null
@@ -42,41 +55,41 @@ export const Activity: FC = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              {COLUMNS.map((name) => (
-                <TableHead key={name}>{name}</TableHead>
-              ))}
+              <TableHead>Part</TableHead>
+              <TableHead>Step</TableHead>
+              <TableHead>Detail</TableHead>
+              <TableHead>Tokens</TableHead>
+              <TableHead>Time</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {entries.map((entry) => (
-              <TableRow
-                key={entry.id}
-                data-status={entry.status}
-                className="align-top data-[status=failed]:text-destructive"
-              >
+              <TableRow key={entry.id}>
                 <TableCell>{entry.surface}</TableCell>
                 <TableCell>{entry.name}</TableCell>
                 <TableCell className="min-w-64 whitespace-normal wrap-anywhere">
                   {entry.detail}
                 </TableCell>
                 <TableCell>{tokensOf(entry)}</TableCell>
-                <TableCell>
-                  {entry.ms === undefined ? 'Running' : `${entry.ms} ms`}
-                </TableCell>
+                <TableCell>{timeOf(entry)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       ) : (
-        <p className="text-muted-foreground">
-          Nothing yet. Ask the assistant, use the finder or plan a kit, then
-          come back here.
-        </p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <ActivityIcon />
+            </EmptyMedia>
+            <EmptyTitle>Nothing yet</EmptyTitle>
+            <EmptyDescription>
+              Ask the assistant, use the finder or plan a kit, then come back
+              here.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
-      <p className="text-sm text-muted-foreground">
-        The assistant keeps its model requests to itself, so only its tool calls
-        and approvals show here.
-      </p>
-    </Section>
+    </SectionCard>
   );
 };

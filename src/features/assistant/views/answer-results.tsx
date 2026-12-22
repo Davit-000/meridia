@@ -1,59 +1,65 @@
 import type {ChatTurn} from '@tensorpass/aiconnect-react';
 import type {FC} from 'react';
 
+import {SectionCard} from '#/components/common/section-card';
+import {ButtonLink} from '#/components/router/button-link';
 import {PlainLink} from '#/components/router/plain-link';
-import {TextLink} from '#/components/router/text-link';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from '#/components/ui/item';
 import {
   mentionedInstruments,
   reservationMade,
 } from '#/features/assistant/utils/turn-facts';
+import {StockBadge} from '#/features/catalog/views/stock-badge';
 import {KitTable} from '#/features/reservations/views/kit-table';
 import {formatPrice, formatWeight} from '#/utils/format';
 
-type TurnResultsProps = Readonly<{turn: ChatTurn}>;
+type AnswerResultsProps = Readonly<{turn: ChatTurn}>;
 
 /** The shop's cards under an answer, from tool results and not from its words. */
-export const TurnResults: FC<TurnResultsProps> = ({turn}) => {
+export const AnswerResults: FC<AnswerResultsProps> = ({turn}) => {
   const reservation = reservationMade(turn);
   if (reservation) {
     return (
-      <section
-        aria-label={`Reservation ${reservation.id}`}
-        className="flex flex-col items-start gap-3 rounded-lg border p-3.5"
+      <SectionCard
+        title={`Reservation ${reservation.id}`}
+        footer={
+          <ButtonLink to="/reservations" variant="outline" size="sm">
+            See your reservations
+          </ButtonLink>
+        }
       >
-        <h3 className="text-lg font-semibold">Reservation {reservation.id}</h3>
         <KitTable items={reservation.items} />
-        <TextLink to="/reservations">See your reservations</TextLink>
-      </section>
+      </SectionCard>
     );
   }
 
   const instruments = mentionedInstruments(turn);
   return instruments.length > 0 ? (
-    <ul aria-label="Instruments in this answer" className="border-t text-sm">
+    <ItemGroup aria-label="Instruments in this answer" className="w-full gap-2">
       {instruments.map((item) => (
-        <li key={item.slug} className="border-b">
-          <PlainLink
-            to="/instruments/$slug"
-            params={{slug: item.slug}}
-            className="group flex justify-between gap-4 py-2.5"
-          >
-            <span>
-              <strong className="block group-hover:underline">
-                {item.name}
-              </strong>
-              <span className="text-muted-foreground">
-                {formatPrice(item.priceUsd)}, {formatWeight(item.weightGrams)}
-              </span>
-            </span>
-            <span className="text-muted-foreground">
-              {item.available > 0
-                ? `${item.available} in stock`
-                : 'Out of stock'}
-            </span>
-          </PlainLink>
-        </li>
+        <div key={item.slug} role="listitem">
+          <Item asChild variant="outline" size="sm">
+            <PlainLink to="/instruments/$slug" params={{slug: item.slug}}>
+              <ItemContent>
+                <ItemTitle>{item.name}</ItemTitle>
+                <ItemDescription>
+                  {formatPrice(item.priceUsd)}, {formatWeight(item.weightGrams)}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <StockBadge left={item.available} />
+              </ItemActions>
+            </PlainLink>
+          </Item>
+        </div>
       ))}
-    </ul>
+    </ItemGroup>
   ) : null;
 };

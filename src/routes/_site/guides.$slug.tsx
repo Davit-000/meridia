@@ -1,8 +1,10 @@
 import {createFileRoute, notFound} from '@tanstack/react-router';
 
+import {BulletList} from '#/components/common/bullet-list';
 import {PageHeader} from '#/components/common/page-header';
-import {Section} from '#/components/common/page-section';
-import {TextLink} from '#/components/router/text-link';
+import {PageSection} from '#/components/common/page-section';
+import {ButtonLink} from '#/components/router/button-link';
+import {PlainLink} from '#/components/router/plain-link';
 import {AskButton} from '#/features/assistant/views/ask-button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {guideBySlug} from '#/features/guides/data/guides';
@@ -29,12 +31,12 @@ function GuidePage() {
 
   return (
     <>
-      <PageHeader title={title}>{summary}</PageHeader>
-      <ul className="flex max-w-[62ch] list-disc flex-col gap-2.5 pl-5">
-        {steps.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ul>
+      <PageHeader
+        title={title}
+        description={summary}
+        parent={<PlainLink to="/guides">Guides</PlainLink>}
+      />
+      <BulletList items={steps} />
       <div>
         <AskButton
           question={`I have read the guide "${title}". What should I check first?`}
@@ -43,17 +45,21 @@ function GuidePage() {
         </AskButton>
       </div>
       {instruments.length > 0 ? (
-        <Section title="Instruments in this guide">
-          <ul className="flex flex-col gap-2">
+        <PageSection title="Instruments in this guide">
+          <div className="flex flex-wrap gap-2">
             {instruments.map((slug) => (
-              <li key={slug}>
-                <TextLink to="/instruments/$slug" params={{slug}}>
-                  {instrumentBySlug(slug)?.name}
-                </TextLink>
-              </li>
+              <ButtonLink
+                key={slug}
+                to="/instruments/$slug"
+                params={{slug}}
+                variant="secondary"
+                size="sm"
+              >
+                {instrumentBySlug(slug)?.name}
+              </ButtonLink>
             ))}
-          </ul>
-        </Section>
+          </div>
+        </PageSection>
       ) : null}
     </>
   );
