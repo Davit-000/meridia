@@ -1,12 +1,12 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. Its search, kit planner and assistant run on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), so the shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. Describe a trip, and watch an AI plan the kit for it on a chart. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
 TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
 
-![The catalog, with each instrument on a chart where it is used](docs/screenshots/catalog.png)
+![A planned kit: a line on the chart joins its three instruments, with the price and the weight below](docs/screenshots/plan.png)
 
 ## Set up
 
@@ -26,15 +26,17 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 **With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window.
 
-**Without an AI account:** press **Try it with a scripted stand-in** under the search box. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
+**With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours, enough for one plan.
 
-Ask the assistant to:
+**Without a model:** press **Try it with a scripted stand-in** under the trip. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
+
+Take an example trip, press **Plan my kit**, and reserve the kit with a passkey. **Take the one-minute tour** leads through it. Then ask the assistant to:
 
 - _Compare instruments for a river survey_
 - _Reserve the Night Compass_, then confirm with a passkey
 - _Cancel my reservation_
 
-Then open **Under the hood** to see the connection, the model requests and the tool calls of the tab.
+Open **Under the hood** to see the connection, the model requests and the tool calls of the tab.
 
 ## How AI Connect is used
 
@@ -42,7 +44,8 @@ Then open **Under the hood** to see the connection, the model requests and the t
 | --------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
 | Assistant       | A chat of our own that stays open across pages, reads photos and PDFs, and shows the shop's cards | `useAiChat`, `useAttachments`               | [use-assistant-chat.ts](src/features/assistant/hooks/use-assistant-chat.ts) |
 | Finder          | A description becomes filters the visitor sees and can remove                                     | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/utils/find-filters.ts)               |
-| Kit planner     | An agent loop over read-only tools, then a plan the shop checks                                   | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
+| Kit planner     | An agent loop over read-only tools, shown on the chart as it runs, then a plan the shop checks    | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
+| Free answers    | A visitor with no account gets a plan that fits into 3 requests                                   | `ConnectionState`, `answeringState`         | [connection-for.ts](src/integrations/ai-connect/connection-for.ts)          |
 | Tools           | One MCP server for the page and for connectors, joined with two tools of the open page            | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
 | Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                            | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
 | Approval tokens | A one-time token for the exact call the passkey confirmed                                         | `issueApprovalToken`, `verifyApprovalToken` | [approvals.server.ts](src/features/reservations/server/approvals.server.ts) |
@@ -118,6 +121,8 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
+- Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
+- The picture of a shared link, `public/share.png`, is a screenshot of the chart. It does not follow changes to it.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
 
 ## Notes on AI Connect 0.1.26
@@ -125,7 +130,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 Found while building, and not reported upstream.
 
 - `useAiChat` and the ready-made chats do not expose token usage. `session.chat` returns it, so Under the hood shows tokens for the finder and the planner only.
-- `runConversation` takes no generation options, so a structured answer after a tool loop needs its own `session.chat`. Pass the history through `guard.forModel` to keep the tool results sealed.
+- `runConversation` takes no generation options, so a structured answer after a tool loop needs its own `session.chat`, or a session that adds them to the step without tools. Pass the history through `guard.forModel` to keep the tool results sealed.
 - The ready-made chat panel puts a `<header>` inside its dialog, which axe reports as a second banner. Our own chat does not.
 - Continuing a turn that failed after its tools ran is only in the ready-made chats. With `useAiChat`, the visitor asks again in their own words.
 - `useAiChat` files a kept conversation under its instructions, and tells apart signed-in accounts but not wallets. The scripted demo has instructions of its own, so a real wallet never goes on with what the rules said.
