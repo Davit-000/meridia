@@ -6,7 +6,7 @@ import {SiteHeader} from '#/components/layout/site-header';
 import {Button} from '#/components/ui/button';
 import {Toaster} from '#/components/ui/sonner';
 import {useIsDark} from '#/components/theme/theme-toggle';
-import {useAssistant} from '#/features/assistant/assistant-provider';
+import {useAssistant} from '#/features/assistant/views/assistant-provider';
 import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
 import {cn} from '#/utils/cn';
 

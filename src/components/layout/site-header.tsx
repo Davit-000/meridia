@@ -15,7 +15,7 @@ import {
   NavigationMenuList,
 } from '#/components/ui/navigation-menu';
 import {Separator} from '#/components/ui/separator';
-import {useAssistant} from '#/features/assistant/assistant-provider';
+import {useAssistant} from '#/features/assistant/views/assistant-provider';
 
 export const SiteHeader: FC = () => {
   const {open, toggle} = useAssistant();

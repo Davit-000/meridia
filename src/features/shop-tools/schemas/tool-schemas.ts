@@ -31,7 +31,7 @@ export const TOOL_TITLES: Record<string, string> = {
   [TOOL.openPage]: 'Open a page',
 };
 
-export const MAX_RESULTS = 8;
+const MAX_RESULTS = 8;
 
 const slug = z.string().min(1).max(80);
 

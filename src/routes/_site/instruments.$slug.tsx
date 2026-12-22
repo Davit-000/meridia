@@ -30,7 +30,7 @@ export const Route = createFileRoute('/_site/instruments/$slug')({
   loader: async ({context, params}) => {
     const instrument = instrumentBySlug(params.slug);
     if (!instrument) throw notFound();
-    await context.queryClient.ensureQueryData(stockQuery);
+    await context.queryClient.query({...stockQuery, staleTime: 'static'});
     return instrument;
   },
   head: ({loaderData}) => ({

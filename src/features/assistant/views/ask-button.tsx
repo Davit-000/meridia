@@ -1,7 +1,7 @@
 import type {FC} from 'react';
 
 import {Button} from '#/components/ui/button';
-import {useAssistant} from '#/features/assistant/assistant-provider';
+import {useAssistant} from '#/features/assistant/views/assistant-provider';
 
 type AskButtonProps = Readonly<{question: string; children: string}>;
 

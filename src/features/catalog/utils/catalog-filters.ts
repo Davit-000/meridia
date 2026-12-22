@@ -1,15 +1,7 @@
-import type {Category, Environment} from '#/features/catalog/data/instruments';
+import type {z} from 'zod';
+import type {CatalogFiltersSchema} from '#/features/catalog/schemas/catalog-filters-schema';
 
-/** Kept apart from its Zod schema, so the page can use it without loading Zod. */
-export type CatalogFilters = Readonly<{
-  query?: string;
-  category?: Category;
-  environment?: Environment;
-  maxPriceUsd?: number;
-  maxWeightGrams?: number;
-  batteryFree?: boolean;
-  inStock?: boolean;
-}>;
+export type CatalogFilters = Readonly<z.infer<typeof CatalogFiltersSchema>>;
 
 /** Drops filters that filter nothing: undefined, false and empty text. */
 export const withoutEmpty = (filters: CatalogFilters): CatalogFilters =>
