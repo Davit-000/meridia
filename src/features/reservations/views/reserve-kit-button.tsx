@@ -14,9 +14,15 @@ import {problemOf} from '#/features/shop-tools/utils/call-shop';
 type ReserveKitButtonProps = Readonly<{
   items: ReadonlyArray<KitItem>;
   label: string;
+  /** Takes the offer away, but not the reason the last try was refused. */
+  outOfStock?: boolean;
 }>;
 
-export const ReserveKitButton: FC<ReserveKitButtonProps> = ({items, label}) => {
+export const ReserveKitButton: FC<ReserveKitButtonProps> = ({
+  items,
+  label,
+  outOfStock = false,
+}) => {
   const router = useRouter();
   const {mutate, error, isPending} = useReserveKitMutation();
 
@@ -32,19 +38,25 @@ export const ReserveKitButton: FC<ReserveKitButtonProps> = ({items, label}) => {
         }),
     });
 
+  if (outOfStock && !error) return null;
+
   return (
     <div className="flex flex-col items-start gap-3">
-      <LoadingButton
-        loading={isPending}
-        loadingLabel="Waiting for your passkey"
-        onClick={reserve}
-      >
-        <KeyRoundIcon data-icon="inline-start" />
-        {label}
-      </LoadingButton>
-      <Text variant="small">
-        Your passkey confirms it. Held for 48 hours, paid when you collect.
-      </Text>
+      {outOfStock ? null : (
+        <>
+          <LoadingButton
+            loading={isPending}
+            loadingLabel="Waiting for your passkey"
+            onClick={reserve}
+          >
+            <KeyRoundIcon data-icon="inline-start" />
+            {label}
+          </LoadingButton>
+          <Text variant="small">
+            Your passkey confirms it. Held for 48 hours, paid when you collect.
+          </Text>
+        </>
+      )}
       {error ? <ErrorAlert>{problemOf(error)}</ErrorAlert> : null}
     </div>
   );

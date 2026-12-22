@@ -40,3 +40,33 @@ test('forgets a problem on the next instrument', async ({page}) => {
   );
   await expect(problem).toBeHidden();
 });
+
+test('says why when someone else took the last unit', async ({
+  page,
+  browser,
+}) => {
+  const path = '/instruments/pocket-seismograph';
+  const badge = (visitor: Page, text: string) =>
+    visitor.getByRole('main').getByText(text, {exact: true});
+  const rival = await (await browser.newContext()).newPage();
+  await addPasskeyDevice(rival);
+  await addPasskeyDevice(page);
+
+  await rival.goto(path, {waitUntil: 'networkidle'});
+  for (const left of ['2 in stock', '1 in stock']) {
+    await reserve(rival).click();
+    await expect(badge(rival, left)).toBeVisible();
+  }
+  await page.goto(path, {waitUntil: 'networkidle'});
+  await expect(badge(page, '1 in stock')).toBeVisible();
+  await reserve(rival).click();
+  await expect(badge(rival, 'Out of stock')).toBeVisible();
+
+  await reserve(page).click();
+  // The problem has to outlast the stock that is read again after it.
+  await expect(badge(page, 'Out of stock')).toBeVisible();
+  await expect(reserve(page)).toBeHidden();
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+    'The Pocket Seismograph is out of stock.',
+  );
+});

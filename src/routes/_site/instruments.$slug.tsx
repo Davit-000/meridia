@@ -72,16 +72,15 @@ function InstrumentPage() {
               <StockBadge left={left} />
             </CardAction>
           </CardHeader>
-          {left > 0 ? (
-            <CardContent>
-              {/* Another instrument's page starts afresh. */}
-              <ReserveKitButton
-                key={slug}
-                items={[{slug, quantity: 1}]}
-                label="Reserve one"
-              />
-            </CardContent>
-          ) : null}
+          <CardContent className="empty:hidden">
+            {/* Another instrument's page starts afresh. */}
+            <ReserveKitButton
+              key={slug}
+              items={[{slug, quantity: 1}]}
+              label="Reserve one"
+              outOfStock={left === 0}
+            />
+          </CardContent>
           <CardFooter>
             <AskButton
               question={`Is the ${name} right for me? Tell me what it does well and what it cannot do.`}
