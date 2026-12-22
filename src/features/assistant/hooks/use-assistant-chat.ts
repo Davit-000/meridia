@@ -5,7 +5,7 @@ import {useRouter} from '@tanstack/react-router';
 import {useAiChat, useAiConnect} from '@tensorpass/aiconnect-react';
 
 import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
-import {ASSISTANT_PROMPT} from '#/features/assistant/utils/assistant-prompt';
+import {assistantPrompt} from '#/features/assistant/utils/assistant-prompt';
 import {pageTools} from '#/features/assistant/utils/page-tools';
 import {guards} from '#/features/shop-tools/utils/guards';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
@@ -34,7 +34,7 @@ export const useAssistantChat = () => {
     tracedTools(combineTools(shopTools, pageTools(router)), 'Assistant'),
   );
   const chat = useAiChat({
-    system: ASSISTANT_PROMPT,
+    system: assistantPrompt(),
     tools,
     guards,
     approval: approvalPolicy,

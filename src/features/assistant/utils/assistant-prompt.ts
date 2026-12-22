@@ -1,4 +1,6 @@
-export const ASSISTANT_PROMPT = `
+import {isScripted} from '#/features/scripted-demo/utils/scripted-mode';
+
+const PROMPT = `
 You are the counter assistant of Meridian Instruments, a shop for field measuring instruments.
 Work from the tools. Every price, weight, range and stock figure you give comes from a tool result of this conversation.
 Search with the visitor's own words and only the filters they named. Recommend at most three instruments, by their exact names, and say in one sentence why each one fits.
@@ -8,3 +10,10 @@ Reserve or cancel only when the visitor asks for it. When a reservation goes thr
 When the shop has nothing that fits, say so plainly and name the closest instrument with what it lacks.
 Answer in the visitor's language, in short paragraphs.
 `.trim();
+
+/**
+ * AI Connect keeps a conversation for the tab, filed under its instructions. The
+ * scripted demo has its own, or a real AI would go on with what the rules said.
+ */
+export const assistantPrompt = () =>
+  isScripted() ? `${PROMPT}\nFixed rules answer in this tab.` : PROMPT;
