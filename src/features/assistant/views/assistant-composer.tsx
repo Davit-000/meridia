@@ -112,7 +112,12 @@ export const AssistantComposer: FC<AssistantComposerProps> = ({
                 variant="default"
                 size="sm"
                 className="ml-auto"
-                onClick={() => void chat.stop()}
+                onClick={(event) => {
+                  // React turns this into the Send button before the click is
+                  // over, which would then send the next question.
+                  event.preventDefault();
+                  void chat.stop();
+                }}
               >
                 <SquareIcon data-icon="inline-start" />
                 Stop
