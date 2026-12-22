@@ -1,6 +1,6 @@
 node_modules/
 dist/
-.vercel/
+.cloudflare/
 .tanstack/
 
 # Generated code (pnpm generate)

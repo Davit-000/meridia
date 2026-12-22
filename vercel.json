@@ -1,6 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "tanstack-start",
-  "buildCommand": "pnpm build && pnpm db:migrate",
-  "regions": ["fra1"]
-}

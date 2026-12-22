@@ -1,4 +1,3 @@
-import {attachDatabasePool} from '@vercel/functions';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import {Pool} from 'pg';
 
@@ -10,10 +9,7 @@ const pool = new Pool({
   connectionTimeoutMillis: 10_000,
   idleTimeoutMillis: 5_000,
 });
-// Neon closes idle connections when it goes to sleep. Without a listener that
-// would end the process.
+// Without a listener, an idle connection the server closes ends the process.
 pool.on('error', (error) => console.warn('Lost a connection:', error.message));
-// Closes them before Vercel suspends the function. Elsewhere it does nothing.
-attachDatabasePool(pool);
 
 export const db = drizzle(pool, {schema});

@@ -1,5 +1,5 @@
 // Every check CI runs. The builds go first and alone: they write src/generated,
-// dist and .vercel, which the others read. The rest only read, so they run
+// dist and .cloudflare, which the others read. The rest only read, so they run
 // together.
 import {spawn} from 'node:child_process';
 
@@ -23,7 +23,7 @@ const report = (script, started, code, output) => {
   return code === 0;
 };
 
-if (!(await run('build')) || !(await run('build:vercel'))) process.exit(1);
+if (!(await run('build')) || !(await run('build:cloudflare'))) process.exit(1);
 
 const results = await Promise.all(
   ['format:check', 'typecheck', 'lint', 'test', 'db:check', 'test:e2e'].map(

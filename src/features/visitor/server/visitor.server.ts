@@ -1,6 +1,7 @@
 import {createHash, randomBytes} from 'node:crypto';
 import {
   getCookie,
+  getRequestHeader,
   getRequestIP,
   setCookie,
   setResponseHeader,
@@ -47,5 +48,8 @@ export const welcomeVisitor = (request: Request) => {
 
 const limiter = new RateLimiter(env.RATE_LIMIT_PER_MINUTE, 60_000);
 
+const callerAddress = () =>
+  env.ADDRESS_HEADER ? getRequestHeader(env.ADDRESS_HEADER) : getRequestIP();
+
 /** Seconds to wait before the next request, or 0 when this one may go on. */
-export const secondsToWait = () => limiter.take(getRequestIP() ?? 'unknown');
+export const secondsToWait = () => limiter.take(callerAddress() ?? 'unknown');

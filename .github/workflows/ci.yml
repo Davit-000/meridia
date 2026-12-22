@@ -66,6 +66,5 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
         run: |
-          APPROVAL_TOKEN_KEY=only-for-the-migration-of-the-test-database \
-            DATABASE_URL_UNPOOLED="$TEST_DATABASE_URL" pnpm db:migrate
+          MIGRATION_DATABASE_URL="$TEST_DATABASE_URL" pnpm db:migrate
           pnpm vitest run tests

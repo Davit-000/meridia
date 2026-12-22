@@ -16,5 +16,5 @@ test('lets no cache share a page, and keeps hashed files for good', async ({
   );
 
   const icon = await request.get('/favicon.svg');
-  expect(icon.headers()['cache-control']).toBeUndefined();
+  expect(icon.headers()['cache-control'] ?? '').not.toContain('immutable');
 });

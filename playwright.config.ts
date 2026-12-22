@@ -7,11 +7,10 @@ const chrome = {
 const env = {
   NODE_ENV: 'production',
   APPROVAL_TOKEN_KEY: 'browser-test-key-at-least-32-characters',
-  RATE_LIMIT_PER_MINUTE: '5000',
 };
 
 const NODE = 'http://localhost:5190';
-const VERCEL = 'http://localhost:5194';
+const CLOUDFLARE = 'http://localhost:5194';
 
 // Both production builds, with the content security policy visitors get.
 export default defineConfig({
@@ -25,11 +24,11 @@ export default defineConfig({
     {
       name: 'node',
       use: {...chrome, baseURL: NODE},
-      testIgnore: 'vercel.spec.ts',
+      testIgnore: 'cloudflare.spec.ts',
     },
     {
-      name: 'vercel',
-      use: {...chrome, baseURL: VERCEL},
+      name: 'cloudflare',
+      use: {...chrome, baseURL: CLOUDFLARE},
       testIgnore: 'node.spec.ts',
     },
   ],
@@ -40,9 +39,9 @@ export default defineConfig({
       env: {...env, PORT: '5190', DATA_DIR: 'memory://'},
     },
     {
-      command: 'node tests/support/vercel-host.ts',
-      url: `${VERCEL}/api/health`,
-      env: {...env, PORT: '5194', VERCEL: '1', VERCEL_ENV: 'production'},
+      command: 'node tests/support/cloudflare-host.ts',
+      url: `${CLOUDFLARE}/api/health`,
+      env,
     },
   ],
 });
