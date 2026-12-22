@@ -1,5 +1,6 @@
 node_modules
 dist
+.vercel
 .tanstack
 pnpm-lock.yaml
 src/generated

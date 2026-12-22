@@ -76,5 +76,7 @@ export const ask = async (page: Page, question: string) => {
   // There is no Send while the answer before it is still being written.
   await expect(panel.getByRole('button', {name: 'Send'})).toBeVisible();
   await panel.getByRole('textbox').fill(question);
+  // Enter does nothing while an attached file is still being read.
+  await expect(panel.getByRole('button', {name: 'Send'})).toBeEnabled();
   await panel.getByRole('textbox').press('Enter');
 };
