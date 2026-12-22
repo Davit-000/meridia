@@ -1,11 +1,11 @@
 import {createFileRoute, notFound} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/layout/page-header';
-import {Section} from '#/components/layout/section';
+import {PageHeader} from '#/components/common/page-header';
+import {Section} from '#/components/common/page-section';
 import {TextLink} from '#/components/router/text-link';
-import {AskButton} from '#/features/assistant/ask-button';
-import {instrumentBySlug} from '#/features/catalog/instruments';
-import {guideBySlug} from '#/features/guides/guides';
+import {AskButton} from '#/features/assistant/views/ask-button';
+import {instrumentBySlug} from '#/features/catalog/data/instruments';
+import {guideBySlug} from '#/features/guides/data/guides';
 
 export const Route = createFileRoute('/_site/guides/$slug')({
   loader: ({params}) => {

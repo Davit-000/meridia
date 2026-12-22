@@ -1,7 +1,10 @@
 import {createFileRoute} from '@tanstack/react-router';
 
-import {secondsToWait, siteOrigin} from '#/features/visitor/visitor.server';
-import {mcpHandler} from '#/integrations/mcp/server.server';
+import {
+  secondsToWait,
+  siteOrigin,
+} from '#/features/visitor/server/visitor.server';
+import {mcpHandler} from '#/features/shop-tools/server/mcp-handler.server';
 
 /** Browsers send Origin with a cross-site POST. Other MCP clients send none. */
 const isForeignPage = (request: Request) => {

@@ -1,17 +1,17 @@
 import {useSuspenseQuery} from '@tanstack/react-query';
 import {createFileRoute, notFound} from '@tanstack/react-router';
 
-import {Facts} from '#/components/layout/facts';
-import {PageHeader} from '#/components/layout/page-header';
-import {Section} from '#/components/layout/section';
-import {AskButton} from '#/features/assistant/ask-button';
-import {StockLine} from '#/features/catalog/catalog-list';
-import {instrumentBySlug} from '#/features/catalog/instruments';
-import {Scale} from '#/features/catalog/scale';
-import {stockQuery} from '#/features/catalog/stock';
-import {GuideList} from '#/features/guides/guide-list';
-import {guidesFor} from '#/features/guides/guides';
-import {ReserveKit} from '#/features/reservations/reserve-kit';
+import {Facts} from '#/components/common/key-value-list';
+import {PageHeader} from '#/components/common/page-header';
+import {Section} from '#/components/common/page-section';
+import {AskButton} from '#/features/assistant/views/ask-button';
+import {StockLine} from '#/features/catalog/views/catalog-list';
+import {instrumentBySlug} from '#/features/catalog/data/instruments';
+import {Scale} from '#/features/catalog/views/measure-scale';
+import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {GuideList} from '#/features/guides/views/guide-list';
+import {guidesFor} from '#/features/guides/data/guides';
+import {ReserveKit} from '#/features/reservations/views/reserve-kit-button';
 import {
   capitalize,
   formatBattery,

@@ -1,11 +1,11 @@
 import {useSuspenseQuery} from '@tanstack/react-query';
 import {createFileRoute} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/layout/page-header';
+import {PageHeader} from '#/components/common/page-header';
 import {TextLink} from '#/components/router/text-link';
-import {CancelReservation} from '#/features/reservations/cancel-reservation';
-import {KitTable} from '#/features/reservations/kit-table';
-import {reservationsQuery} from '#/features/reservations/reservations';
+import {CancelReservation} from '#/features/reservations/views/cancel-reservation-button';
+import {KitTable} from '#/features/reservations/views/kit-table';
+import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
 import {capitalize, formatMoment} from '#/utils/format';
 
 export const Route = createFileRoute('/_site/reservations')({

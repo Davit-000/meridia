@@ -5,8 +5,8 @@ import {
 import {beforeEach, describe, expect, it} from 'vitest';
 
 import {env} from '#/env.server';
-import {listReservations} from '#/features/reservations/reservations.server';
-import {TOOL} from '#/integrations/mcp/tools';
+import {listReservations} from '#/features/reservations/server/reservations.server';
+import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 import {emptyDb} from './support/db';
 import {connectMcp, newVisitor, send} from './support/site';

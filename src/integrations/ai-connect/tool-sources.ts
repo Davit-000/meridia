@@ -4,7 +4,7 @@ import type {Surface} from '#/integrations/ai-connect/trace';
 import {isToolError, toolError} from '@tensorpass/aiconnect';
 
 import {traced} from '#/integrations/ai-connect/trace';
-import {TOOL} from '#/integrations/mcp/tools';
+import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 const NOT_AVAILABLE = toolError('this tool is not available');
 

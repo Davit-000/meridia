@@ -6,7 +6,7 @@ import {
   builtInModuleMessages,
 } from '@tensorpass/aiconnect-react';
 
-import {createClient} from '#/integrations/ai-connect/client';
+import {createClient} from '#/integrations/ai-connect/create-client';
 
 const moduleMessages = {
   ...builtInModuleMessages.en,

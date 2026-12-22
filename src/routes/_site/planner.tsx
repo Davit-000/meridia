@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/layout/page-header';
-import {Planner} from '#/features/planner/planner';
+import {PageHeader} from '#/components/common/page-header';
+import {Planner} from '#/features/planner/views/kit-planner';
 
 export const Route = createFileRoute('/_site/planner')({
   head: () => ({meta: [{title: 'Kit planner | Meridian'}]}),

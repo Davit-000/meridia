@@ -3,10 +3,10 @@ import type {LinkProps} from '@tanstack/react-router';
 
 import {ConnectButton, useAiConnect} from '@tensorpass/aiconnect-react';
 
-import {BareLink} from '#/components/router/bare-link';
+import {PlainLink} from '#/components/router/plain-link';
 import {ThemeToggle} from '#/components/theme/theme-toggle';
 import {Button} from '#/components/ui/button';
-import {useAssistant} from '#/features/assistant/assistant-context';
+import {useAssistant} from '#/features/assistant/assistant-provider';
 import {cn} from '#/utils/cn';
 
 const PAGES: ReadonlyArray<Readonly<{to: LinkProps['to']; name: string}>> = [
@@ -46,12 +46,12 @@ export const SiteHeader: FC = () => {
 
   return (
     <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b py-3 md:py-4">
-      <BareLink
+      <PlainLink
         to="/"
         className="mr-auto font-display text-xl font-bold md:mr-0"
       >
         Meridian
-      </BareLink>
+      </PlainLink>
       <nav
         aria-label="Main"
         className="order-1 -mx-1 overflow-x-auto px-1 max-md:w-full md:order-none md:mr-auto"
@@ -59,13 +59,13 @@ export const SiteHeader: FC = () => {
         <ul className="flex gap-5 whitespace-nowrap">
           {PAGES.map(({to, name}) => (
             <li key={name}>
-              <BareLink
+              <PlainLink
                 to={to}
                 activeOptions={{exact: to === '/', includeSearch: false}}
                 className="inline-block border-b-3 border-transparent py-2 hover:underline aria-[current=page]:border-primary"
               >
                 {name}
-              </BareLink>
+              </PlainLink>
             </li>
           ))}
         </ul>

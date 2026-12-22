@@ -5,7 +5,7 @@ import {
   createStart,
 } from '@tanstack/react-start';
 
-import {siteOrigin, welcomeVisitor} from '#/features/visitor/visitor.server';
+import {siteOrigin, welcomeVisitor} from '#/features/visitor/server/visitor.server';
 
 const isOwnOrigin = createServerOnlyFn(
   (origin: string, request: Request) => origin === siteOrigin(request),

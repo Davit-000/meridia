@@ -1,8 +1,8 @@
 import {createFileRoute} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/layout/page-header';
-import {GuideList} from '#/features/guides/guide-list';
-import {GUIDES} from '#/features/guides/guides';
+import {PageHeader} from '#/components/common/page-header';
+import {GuideList} from '#/features/guides/views/guide-list';
+import {GUIDES} from '#/features/guides/data/guides';
 
 export const Route = createFileRoute('/_site/guides/')({
   head: () => ({meta: [{title: 'Guides | Meridian'}]}),

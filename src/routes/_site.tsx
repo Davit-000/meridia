@@ -6,12 +6,12 @@ import {SiteHeader} from '#/components/layout/site-header';
 import {
   AssistantProvider,
   useAssistant,
-} from '#/features/assistant/assistant-context';
-import {stockQuery} from '#/features/catalog/stock';
-import {reservationsQuery} from '#/features/reservations/reservations';
+} from '#/features/assistant/assistant-provider';
+import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
 import {AiProvider} from '#/integrations/ai-connect/ai-provider';
 import {onReservationChange} from '#/integrations/ai-connect/tool-sources';
-import {ScriptedNotice} from '#/integrations/scripted-wallet/scripted-notice';
+import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
 import {cn} from '#/utils/cn';
 
 /** Every page but the sign-in's return page, which must have no AI client. */

@@ -1,11 +1,11 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {readStock} from '#/features/catalog/stock.server';
+import {readStock} from '#/features/catalog/server/stock.server';
 import {
   cancelReservation,
   listReservations,
   reserve,
-} from '#/features/reservations/reservations.server';
+} from '#/features/reservations/server/reservations.server';
 
 import {emptyDb} from './support/db';
 

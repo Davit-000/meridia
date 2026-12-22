@@ -1,17 +1,17 @@
 import {useSuspenseQuery} from '@tanstack/react-query';
 import {createFileRoute} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/layout/page-header';
-import {Section} from '#/components/layout/section';
-import {ActiveFilters} from '#/features/catalog/active-filters';
-import {withoutEmpty} from '#/features/catalog/catalog-filters';
-import {CatalogSearchSchema} from '#/features/catalog/catalog-filters.schema';
-import {CatalogList} from '#/features/catalog/catalog-list';
-import {FieldChart} from '#/features/catalog/field-chart';
-import {Finder} from '#/features/catalog/forms/finder/finder';
-import {searchCatalog} from '#/features/catalog/search-catalog';
-import {stockQuery} from '#/features/catalog/stock';
-import {useAssistant} from '#/features/assistant/assistant-context';
+import {PageHeader} from '#/components/common/page-header';
+import {Section} from '#/components/common/page-section';
+import {ActiveFilters} from '#/features/catalog/views/active-filters';
+import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
+import {CatalogSearchSchema} from '#/features/catalog/schemas/catalog-filters-schema';
+import {CatalogList} from '#/features/catalog/views/catalog-list';
+import {FieldChart} from '#/features/catalog/views/field-chart';
+import {Finder} from '#/features/catalog/forms/finder-form/finder-form';
+import {searchCatalog} from '#/features/catalog/utils/search-catalog';
+import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {useAssistant} from '#/features/assistant/assistant-provider';
 import {cn} from '#/utils/cn';
 
 export const Route = createFileRoute('/_site/')({

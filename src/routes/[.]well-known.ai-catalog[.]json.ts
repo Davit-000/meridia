@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router';
 
-import {siteOrigin} from '#/features/visitor/visitor.server';
+import {siteOrigin} from '#/features/visitor/server/visitor.server';
 
 export const Route = createFileRoute('/.well-known/ai-catalog.json')({
   server: {
