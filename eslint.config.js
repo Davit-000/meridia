@@ -1,22 +1,51 @@
-import js from '@eslint/js';
-import globals from 'globals';
-import reactHooks from 'eslint-plugin-react-hooks';
-import tseslint from 'typescript-eslint';
+//  @ts-check
 
-export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules'] },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
+import {tanstackConfig} from '@tanstack/eslint-config';
+
+export default [
+  ...tanstackConfig,
   {
-    files: ['**/*.{ts,tsx}'],
-    plugins: { 'react-hooks': reactHooks },
-    languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
-    },
     rules: {
-      ...reactHooks.configs.recommended.rules,
-      eqeqeq: ['error', 'always'],
-      curly: ['error', 'all'],
+      'import/no-cycle': 'off',
+      'import/order': 'off',
+      'sort-imports': 'off',
+      '@typescript-eslint/array-type': 'off',
+      '@typescript-eslint/require-await': 'off',
+      'pnpm/json-enforce-catalog': 'off',
     },
   },
-);
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/components/router/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@tanstack/react-router',
+              importNames: ['Link'],
+              message:
+                'Use TextLink or ButtonLink from #/components/router instead.',
+            },
+          ],
+          patterns: [
+            {group: ['./*', '../*'], message: 'Use absolute #/ imports.'},
+          ],
+        },
+      ],
+    },
+  },
+  {
+    ignores: [
+      'eslint.config.js',
+      'dist/**',
+      'src/generated/**',
+      'src/components/ui/**',
+      '.claude/**',
+      // Written by the browser tests while the linter runs.
+      'playwright-report/**',
+      'test-results/**',
+    ],
+  },
+];
