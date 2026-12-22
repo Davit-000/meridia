@@ -107,4 +107,9 @@ testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
   await page.getByRole('button', {name: 'Stop'}).click();
   await expect(running).toHaveCount(0);
   release();
+
+  // A plan that starts over would ask the visitor's AI a second time.
+  await page.getByRole('link', {name: 'Under the hood'}).click();
+  const activity = page.getByRole('region', {name: 'Activity in this tab'});
+  await expect(activity.getByText('Model step')).toHaveCount(1);
 });

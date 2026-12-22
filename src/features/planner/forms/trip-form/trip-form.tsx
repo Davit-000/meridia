@@ -64,7 +64,15 @@ export const TripForm: FC<TripFormProps> = ({planning, onPlan, onStop}) => {
         </div>
         <div>
           {planning ? (
-            <Button type="button" onClick={onStop}>
+            <Button
+              type="button"
+              onClick={(event) => {
+                // React turns this into the submit button before the click is
+                // over, which would then plan again.
+                event.preventDefault();
+                onStop();
+              }}
+            >
               <SquareIcon data-icon="inline-start" />
               Stop
             </Button>
