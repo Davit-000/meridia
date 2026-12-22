@@ -3,6 +3,18 @@ import {promisify} from 'node:util';
 
 import {expect, test} from '@playwright/test';
 
+test('sends a visitor who comes without encryption on to HTTPS', async ({
+  request,
+}) => {
+  const response = await request.get('/guides?a=1', {
+    headers: {host: '127.0.0.1'},
+    maxRedirects: 0,
+  });
+
+  expect(response.status()).toBe(308);
+  expect(response.headers()['location']).toBe('https://127.0.0.1/guides?a=1');
+});
+
 test('counts the calls of each visitor, whatever else they send', async ({
   request,
 }) => {
