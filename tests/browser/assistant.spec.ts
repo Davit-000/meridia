@@ -28,15 +28,14 @@ test('reserves with a passkey, then cancels with a click', async ({page}) => {
   const panel = assistant(page);
   const reservations = page
     .getByRole('main')
-    .getByRole('list', {name: 'Reservations'})
-    .locator('> li');
+    .getByRole('region', {name: /^MR-/});
   await page.goto('/reservations');
   await expect(page.getByText('You have none yet')).toBeVisible();
 
   // The first reservation makes the passkey, the second one uses it.
   for (const [count, name] of ['Night Compass', 'Clarity Tube'].entries()) {
     await ask(page, `Reserve the ${name}`);
-    const card = panel.getByRole('group', {name: /Reserve instruments/});
+    const card = panel.getByRole('region', {name: 'Reserve instruments'});
     await expect(card).toContainText(name);
     await expect(reservations).toHaveCount(count);
 
@@ -45,7 +44,7 @@ test('reserves with a passkey, then cancels with a click', async ({page}) => {
   }
 
   await ask(page, 'Cancel my reservation');
-  const card = panel.getByRole('group', {name: /Cancel a reservation/});
+  const card = panel.getByRole('region', {name: 'Cancel a reservation'});
   await expect(card.getByRole('button')).toHaveText(['Approve', 'Decline']);
   await card.getByRole('button', {name: 'Approve'}).click();
   // Active ones come first.
@@ -57,10 +56,10 @@ test('reserves nothing when the visitor declines', async ({page}) => {
   await page.goto('/reservations');
   await ask(page, 'Reserve the Night Compass');
   await assistant(page)
-    .getByRole('group', {name: /Reserve instruments/})
+    .getByRole('region', {name: 'Reserve instruments'})
     .getByRole('button', {name: 'Decline'})
     .click();
-  await expect(assistant(page)).toContainText('Nothing was reserved');
+  await expect(assistant(page)).toContainText('You declined this');
 
   await page.reload();
   await expect(page.getByText('You have none yet')).toBeVisible();
@@ -80,5 +79,5 @@ test('stops a takeover before it reaches the model or a tool', async ({
 
   // A link keeps the page loaded, and the record of its calls with it.
   await page.getByRole('link', {name: 'Under the hood'}).click();
-  await expect(page.getByText('Nothing yet.')).toBeVisible();
+  await expect(page.getByText('Nothing yet')).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test';
 
-import {addPasskeyDevice, ask, expect, test, testWithAi} from './site';
+import {addPasskeyDevice, expect, test} from './site';
 
 const reserve = (page: Page) => page.getByRole('button', {name: 'Reserve one'});
 const done = (page: Page) => page.getByText(/^Reserved as MR-/);
@@ -21,14 +21,22 @@ test('makes a new passkey for a visitor who deleted theirs', async ({page}) => {
   await expect(done(page)).toBeVisible();
 });
 
-testWithAi('starts afresh on the next instrument', async ({page}) => {
+test('forgets a problem on the next instrument', async ({page}) => {
+  const device = await addPasskeyDevice(page);
   await page.goto('/instruments/night-compass', {waitUntil: 'networkidle'});
   await reserve(page).click();
   await expect(done(page)).toBeVisible();
+  await device.forget();
+  await reserve(page).click();
+  const problem = page.getByRole('main').getByRole('alert');
+  await expect(problem).toBeVisible();
 
   // Straight from one instrument to another, the page stays mounted.
-  await ask(page, 'Open the stream thermometer');
-  await expect(page).toHaveURL(/stream-thermometer/);
-  await expect(reserve(page)).toBeVisible();
-  await expect(done(page)).toBeHidden();
+  await page.evaluate(() => {
+    history.pushState({}, '', '/instruments/clarity-tube');
+  });
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(
+    'Clarity Tube',
+  );
+  await expect(problem).toBeHidden();
 });

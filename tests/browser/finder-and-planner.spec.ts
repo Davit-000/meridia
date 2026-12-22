@@ -36,7 +36,7 @@ test('offers to connect, and a demo to those who have no AI', async ({
   await expect(
     page.getByRole('complementary', {name: 'Scripted demo'}),
   ).toBeVisible();
-  await expect(header(page)).toContainText('Scripted demo');
+  await expect(header(page)).toContainText('Your AI: Scripted demo');
 
   await page.getByRole('button', {name: 'Leave the demo'}).click();
   await expect(
@@ -45,7 +45,7 @@ test('offers to connect, and a demo to those who have no AI', async ({
 });
 
 testWithAi('turns a description into filters to take off', async ({page}) => {
-  const filters = page.getByRole('list', {name: 'Active filters'});
+  const filters = page.getByRole('group', {name: 'Active filters'});
   await page.goto('/');
   await expect(header(page)).toContainText('Your AI');
   await page.getByLabel(DESCRIPTION).fill('Wind on a ridge, under $150');
@@ -65,7 +65,7 @@ testWithAi('plans a kit inside the budget and reserves it', async ({page}) => {
   await page
     .getByLabel(/Where are you going/)
     .fill('Surveying tide pools on a rocky coast');
-  await page.getByLabel('Budget, $').fill('250');
+  await page.getByLabel('Budget').fill('250');
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 
   const plan = page.getByRole('region', {name: 'Scripted field kit'});
@@ -74,7 +74,7 @@ testWithAi('plans a kit inside the budget and reserves it', async ({page}) => {
   expect(Number(total?.replace('$', ''))).toBeLessThanOrEqual(250);
 
   await plan.getByRole('button', {name: 'Reserve this kit'}).click();
-  await expect(plan.getByText(/Reserved as MR-/)).toBeVisible();
+  await expect(page.getByText(/Reserved as MR-/)).toBeVisible();
 
   await page.getByRole('link', {name: 'Under the hood'}).click();
   const activity = page.getByRole('region', {name: 'Activity in this tab'});

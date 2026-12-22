@@ -33,11 +33,7 @@ testWithAi('is accessible with a conversation open', async ({page}) => {
   await page.goto('/');
   await ask(page, 'Compare instruments for a river');
   await expect(assistant(page)).toContainText('is the lightest');
-  const {violations} = await new AxeBuilder({page})
-    // AI Connect 0.1.26 puts a <header> in the panel's dialog, which counts as
-    // a second banner.
-    .disableRules(['landmark-no-duplicate-banner', 'landmark-unique'])
-    .analyze();
+  const {violations} = await new AxeBuilder({page}).analyze();
 
   expect(violations.map(({id, nodes}) => `${id}: ${nodes[0]?.html}`)).toEqual(
     [],
