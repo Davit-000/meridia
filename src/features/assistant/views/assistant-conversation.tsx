@@ -1,6 +1,7 @@
 import type {AssistantChat} from '#/features/assistant/hooks/use-assistant-chat';
 import type {FC} from 'react';
 
+import {useEffect} from 'react';
 import {useAiConnect} from '@tensorpass/aiconnect-react';
 
 import {ErrorAlert} from '#/components/common/error-alert';
@@ -14,7 +15,10 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from '#/components/ui/message-scroller';
-import {AssistantTurn} from '#/features/assistant/views/assistant-turn';
+import {
+  AssistantTurn,
+  loadAnswerText,
+} from '#/features/assistant/views/assistant-turn';
 import {AssistantWelcome} from '#/features/assistant/views/assistant-welcome';
 import {QuestionMessage} from '#/features/assistant/views/question-message';
 
@@ -25,6 +29,11 @@ export const AssistantConversation: FC<AssistantConversationProps> = ({
 }) => {
   const {openPicker} = useAiConnect();
   const {turns, busy, waiting, error, retry} = chat;
+
+  // An open chat is about to need it.
+  useEffect(() => {
+    void loadAnswerText();
+  }, []);
 
   if (turns.length === 0 && !waiting) {
     return <AssistantWelcome onAsk={chat.ask} />;
