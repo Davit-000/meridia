@@ -50,10 +50,16 @@ export const traced = async <T>(
   }
 };
 
+/** One request to the model, reported when it goes out and when it is answered. */
+export type ModelRequest = Readonly<{id: number; usage?: Usage}>;
+
+let lastRequest = 0;
+
 /** The same session, with each request to the model recorded. */
 export const tracedSession = (
   session: ProviderSession,
   surface: string,
+  onRequest?: (request: ModelRequest) => void,
 ): ProviderSession => ({
   providerId: session.providerId,
   model: session.model,
@@ -65,10 +71,31 @@ export const tracedSession = (
           ? 'Structured answer'
           : 'Model step',
       },
-      () => session.chat(request),
+      async () => {
+        const id = ++lastRequest;
+        onRequest?.({id});
+        const answer = await session.chat(request);
+        onRequest?.({id, usage: answer.usage});
+        return answer;
+      },
       ({model, usage, message}) => {
         const asked = message.toolCalls?.map(({name}) => name).join(', ');
         return {usage, detail: asked ? `${model} asked for ${asked}` : model};
       },
     ),
 });
+
+/** What a run asked of the model. Tokens only when every request reports them. */
+export const modelUse = (requests: ReadonlyArray<ModelRequest>) => {
+  const used = requests.flatMap(({usage}) => usage ?? []);
+  if (used.length === 0 || used.length < requests.length) {
+    return {requests: requests.length};
+  }
+  return {
+    requests: requests.length,
+    tokens: used.reduce(
+      (sum, {inputTokens, outputTokens}) => sum + inputTokens + outputTokens,
+      0,
+    ),
+  };
+};

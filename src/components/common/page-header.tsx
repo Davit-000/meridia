@@ -16,12 +16,14 @@ type PageHeaderProps = Readonly<{
   description?: ReactNode;
   /** The link to the page this one belongs to. */
   parent?: ReactNode;
+  action?: ReactNode;
 }>;
 
 export const PageHeader: FC<PageHeaderProps> = ({
   title,
   description,
   parent,
+  action,
 }) => (
   <div className="flex flex-col gap-3.5">
     {parent ? (
@@ -41,5 +43,6 @@ export const PageHeader: FC<PageHeaderProps> = ({
       {title}
     </Heading>
     {description ? <Text variant="lead">{description}</Text> : null}
+    {action}
   </div>
 );

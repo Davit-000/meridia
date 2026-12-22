@@ -24,8 +24,18 @@ export const KitPlanSchema = z.strictObject({
         ),
       }),
     )
-    .min(1)
-    .max(MAX_KIT_LINES),
+    .max(MAX_KIT_LINES)
+    .describe('The kit. Empty when nothing the shop has suits the trip.'),
+  passedOver: z
+    .array(
+      z.strictObject({
+        slug: z.string(),
+        reason: line.describe('One sentence on why it stays behind'),
+      }),
+    )
+    .max(8)
+    .optional()
+    .describe('Instruments a search returned that are not in the kit'),
   advice: z
     .array(line)
     .max(4)

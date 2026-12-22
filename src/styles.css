@@ -126,6 +126,18 @@
   }
 }
 
+/* A line that draws itself. It needs pathLength="1". */
+@utility animate-draw {
+  stroke-dasharray: 1;
+  animation: draw 400ms ease-out;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 /* A little wide, like the titles printed on a chart. */
 @utility font-display {
   font-weight: 640;

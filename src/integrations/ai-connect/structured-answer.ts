@@ -1,4 +1,8 @@
-import type {ChatMessage, ProviderSession} from '@tensorpass/aiconnect';
+import type {
+  ChatMessage,
+  ChatRequest,
+  ProviderSession,
+} from '@tensorpass/aiconnect';
 
 import {z} from 'zod';
 
@@ -12,9 +16,25 @@ type StructuredRequest<T> = Readonly<{
   schema: z.ZodType<T>;
   messages: Array<ChatMessage>;
   signal?: AbortSignal;
+  /** An answer the model already gave to these messages. Saves a request. */
+  given?: string;
   /** Finds what the schema cannot, in words the model can act on. */
   findProblem?: (value: T) => string | null;
 }>;
+
+/** What asks a provider for JSON of this shape, and for no more tools. */
+export const structuredOptions = (
+  name: string,
+  schema: z.ZodType,
+): ChatRequest['options'] => ({
+  maxTokens: MAX_TOKENS,
+  toolChoice: 'none',
+  responseFormat: {
+    type: 'json',
+    name,
+    schema: z.toJSONSchema(schema, {io: 'input'}),
+  },
+});
 
 /** Some models write null for a field they leave out, or add a code fence. */
 const parseJson = (text: string): unknown =>
@@ -54,20 +74,12 @@ export const askForStructured = async <T>(
     const {message} = await session.chat({
       messages,
       signal,
-      options: {
-        maxTokens: MAX_TOKENS,
-        toolChoice: 'none',
-        responseFormat: {
-          type: 'json',
-          name,
-          schema: z.toJSONSchema(schema, {io: 'input'}),
-        },
-      },
+      options: structuredOptions(name, schema),
     });
     return message.content;
   };
 
-  const first = await ask(request.messages);
+  const first = request.given ?? (await ask(request.messages));
   const reading = read(first, request);
   if ('value' in reading) return reading.value;
 
@@ -83,6 +95,6 @@ export const askForStructured = async <T>(
   if ('value' in corrected) return corrected.value;
 
   throw new UnusableAnswer(
-    'Your AI answered in a form this page could not use. Try again, or pick a stronger model in your wallet.',
+    'The answer came in a form this page could not use. Try again, or connect an AI with a stronger model.',
   );
 };

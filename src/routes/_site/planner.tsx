@@ -1,21 +1,8 @@
-import {createFileRoute} from '@tanstack/react-router';
+import {createFileRoute, redirect} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/common/page-header';
-import {KitPlanner} from '#/features/planner/views/kit-planner';
-
+/** The planner is on the home page now. Old links still lead to it. */
 export const Route = createFileRoute('/_site/planner')({
-  head: () => ({meta: [{title: 'Kit planner | Meridian'}]}),
-  component: PlannerPage,
+  beforeLoad: () => {
+    throw redirect({to: '/', statusCode: 301});
+  },
 });
-
-function PlannerPage() {
-  return (
-    <>
-      <PageHeader
-        title="Plan a kit for a trip"
-        description="Your AI searches the catalog and the guides, then proposes a kit inside your budget and weight."
-      />
-      <KitPlanner />
-    </>
-  );
-}

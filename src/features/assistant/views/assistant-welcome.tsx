@@ -11,7 +11,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '#/components/ui/empty';
-import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
+import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 
 const SUGGESTIONS = [
   'What should I carry on a windy ridge walk under $300?',
@@ -45,7 +45,7 @@ export const AssistantWelcome: FC<AssistantWelcomeProps> = ({onAsk}) => (
           {suggestion}
         </Button>
       ))}
-      <ScriptedOffer />
+      <AiOffer />
     </EmptyContent>
   </Empty>
 );

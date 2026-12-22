@@ -36,7 +36,13 @@ export default defineConfig({
     {
       command: 'node server.prod.mjs',
       url: `${NODE}/api/health`,
-      env: {...env, PORT: '5190', DATA_DIR: 'memory://'},
+      env: {
+        ...env,
+        PORT: '5190',
+        DATA_DIR: 'memory://',
+        // Each test comes from an address of its own: see `tests/browser/site.ts`.
+        ADDRESS_HEADER: 'cf-connecting-ip',
+      },
     },
     {
       command: 'node tests/support/cloudflare-host.ts',

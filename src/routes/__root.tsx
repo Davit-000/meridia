@@ -7,11 +7,14 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router';
+import {createIsomorphicFn} from '@tanstack/react-start';
+import {getRequest} from '@tanstack/react-start/server';
 import {TanStackDevtools} from '@tanstack/react-devtools';
 import {ReactQueryDevtoolsPanel} from '@tanstack/react-query-devtools';
 import {TanStackRouterDevtoolsPanel} from '@tanstack/react-router-devtools';
 
 import {themeScript} from '#/components/theme/theme-toggle';
+import {siteOrigin} from '#/features/visitor/server/visitor.server';
 import appCss from '#/styles.css?url';
 import {securityHeaders} from '#/utils/security-headers';
 
@@ -19,17 +22,47 @@ type RouterContext = Readonly<{
   queryClient: QueryClient;
 }>;
 
+const TITLE = 'Meridian Instruments';
+const DESCRIPTION =
+  'Field instruments for ridges, rivers and coasts. Describe a trip and watch an AI plan the kit on a chart, with no AI key in the shop.';
+
+/** Previews of a shared link need whole addresses. */
+const origin = createIsomorphicFn()
+  .server(() => siteOrigin(getRequest()))
+  .client(() => window.location.origin);
+
+const sharing = (path: string) => {
+  const image = `${origin()}/share.png`;
+  return [
+    {property: 'og:type', content: 'website'},
+    {property: 'og:site_name', content: 'Meridian'},
+    {
+      property: 'og:title',
+      content: 'Describe a trip. Watch the AI pack for it.',
+    },
+    {property: 'og:description', content: DESCRIPTION},
+    {property: 'og:url', content: origin() + path.replace(/(?<=.)\/$/, '')},
+    {property: 'og:image', content: image},
+    {property: 'og:image:width', content: '1200'},
+    {property: 'og:image:height', content: '630'},
+    {
+      property: 'og:image:alt',
+      content:
+        'A nautical chart of a coast. A magenta line joins the three instruments of a planned kit.',
+    },
+    // Reads the title, the description and the image from the tags above.
+    {name: 'twitter:card', content: 'summary_large_image'},
+  ];
+};
+
 export const Route = createRootRouteWithContext<RouterContext>()({
-  head: () => ({
+  head: ({matches}) => ({
     meta: [
       {charSet: 'utf-8'},
       {name: 'viewport', content: 'width=device-width, initial-scale=1'},
-      {title: 'Meridian Instruments'},
-      {
-        name: 'description',
-        content:
-          'Field instruments for ridges, rivers and coasts. Search, plan a kit and reserve it with your own AI account.',
-      },
+      {title: TITLE},
+      {name: 'description', content: DESCRIPTION},
+      ...sharing(matches.at(-1)?.pathname ?? '/'),
     ],
     links: [
       {rel: 'stylesheet', href: appCss},

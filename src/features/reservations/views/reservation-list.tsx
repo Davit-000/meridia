@@ -33,12 +33,12 @@ export const ReservationList: FC<ReservationListProps> = ({reservations}) =>
         </EmptyMedia>
         <EmptyTitle>You have none yet</EmptyTitle>
         <EmptyDescription>
-          Reserve from an instrument’s page or the kit planner, or ask the
+          Reserve from an instrument’s page or with a planned kit, or ask the
           assistant to do it.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <ButtonLink to="/planner">Plan a kit</ButtonLink>
+        <ButtonLink to="/">Plan a kit</ButtonLink>
       </EmptyContent>
     </Empty>
   );

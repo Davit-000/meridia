@@ -8,6 +8,7 @@ import {Toaster} from '#/components/ui/sonner';
 import {useIsDark} from '#/components/theme/theme-toggle';
 import {useAssistant} from '#/features/assistant/views/assistant-provider';
 import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
+import {TourStrip} from '#/features/tour/views/tour-strip';
 import {cn} from '#/utils/cn';
 
 type SiteShellProps = Readonly<{children: ReactNode}>;
@@ -37,6 +38,7 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
               <a href="#main">Skip to content</a>
             </Button>
             <SiteHeader />
+            <TourStrip />
             <main
               id="main"
               tabIndex={-1}

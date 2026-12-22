@@ -1,10 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 
-import {ask, assistant, expect, header, test, testWithAi} from './site';
+import {
+  ask,
+  assistant,
+  expect,
+  header,
+  planExample,
+  test,
+  testWithAi,
+} from './site';
 
 const PAGES = [
   '/',
-  '/planner',
   '/guides',
   '/guides/calibration',
   '/instruments/ridge-altimeter',
@@ -57,6 +64,33 @@ test('answers an unknown address with its own page', async ({page}) => {
     expect(response?.status()).toBe(404);
     await expect(page.getByText('This page is not on the chart')).toBeVisible();
   }
+});
+
+testWithAi('is accessible with a plan on the chart', async ({page}) => {
+  await page.goto('/');
+  await planExample(page, 'Tide pools');
+  await expect(page.getByText(/ran, so there was nothing/)).toBeVisible();
+  const {violations} = await new AxeBuilder({page}).analyze();
+
+  expect(violations.map(({id, nodes}) => `${id}: ${nodes[0]?.html}`)).toEqual(
+    [],
+  );
+});
+
+test('gives a shared link a picture at a whole address', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  await page.goto('/guides');
+  const property = (name: string) =>
+    page.locator(`meta[property="${name}"]`).getAttribute('content');
+
+  expect(await property('og:url')).toBe(`${baseURL}/guides`);
+  const image = await property('og:image');
+  expect(image).toBe(`${baseURL}/share.png`);
+  const picture = await request.get(image ?? '');
+  expect(picture.headers()['content-type']).toBe('image/png');
 });
 
 test('publishes where its tools are', async ({page, request, baseURL}) => {

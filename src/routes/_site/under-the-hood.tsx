@@ -16,7 +16,7 @@ function UnderTheHoodPage() {
     <>
       <PageHeader
         title="Under the hood"
-        description="Every AI feature here runs in your browser, on your account, through AI Connect. This page shows it working."
+        description="Every AI feature here runs from your browser through AI Connect, on your own account or on free answers. This page shows it working."
       />
       <ConnectionCard />
       <ActivityCard />

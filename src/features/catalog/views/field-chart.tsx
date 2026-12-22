@@ -1,6 +1,8 @@
 import type {FC} from 'react';
+import type {Mark} from '#/features/catalog/data/chart-marks';
 
 import {PlainLink} from '#/components/router/plain-link';
+import {MARKS} from '#/features/catalog/data/chart-marks';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 
 const COAST =
@@ -13,31 +15,6 @@ const CONTOURS = [
 ];
 const RIVER =
   'M474 262 C452 300 486 330 462 364 C440 396 396 380 374 408 C360 426 350 424 332 420';
-
-type Mark = Readonly<{
-  slug: string;
-  x: number;
-  y: number;
-  /** Which side of the mark its name goes on. */
-  side: 'left' | 'right';
-}>;
-
-const MARKS: ReadonlyArray<Mark> = [
-  {slug: 'summit-anemometer', x: 460, y: 178, side: 'right'},
-  {slug: 'ridge-altimeter', x: 424, y: 142, side: 'left'},
-  {slug: 'slope-clinometer', x: 508, y: 222, side: 'right'},
-  {slug: 'pocket-seismograph', x: 372, y: 212, side: 'left'},
-  {slug: 'outcrop-hardness-kit', x: 330, y: 74, side: 'right'},
-  {slug: 'night-compass', x: 552, y: 112, side: 'left'},
-  {slug: 'trail-barometer', x: 396, y: 268, side: 'left'},
-  {slug: 'canopy-hygrometer', x: 608, y: 318, side: 'left'},
-  {slug: 'dusk-lux-meter', x: 604, y: 374, side: 'left'},
-  {slug: 'pace-rangefinder', x: 484, y: 428, side: 'right'},
-  {slug: 'soil-moisture-probe', x: 432, y: 474, side: 'right'},
-  {slug: 'stream-thermometer', x: 458, y: 368, side: 'left'},
-  {slug: 'clarity-tube', x: 346, y: 424, side: 'left'},
-  {slug: 'tide-gauge-mini', x: 206, y: 288, side: 'left'},
-];
 
 /** Depths, as x, y and metres. */
 const SOUNDINGS: ReadonlyArray<readonly [number, number, number]> = [
@@ -54,19 +31,107 @@ const SOUNDINGS: ReadonlyArray<readonly [number, number, number]> = [
   [158, 66, 19],
 ];
 
+/** The flare that a printed chart puts at a light. Its tip is at 0, 0. */
+const FLARE = 'M0 0 C-3 -13 -11 -27 -21 -29 C-31 -30 -30 -19 -22 -13 Z';
+
+/** What the page shows of an instrument. Without a state it is a plain mark. */
+export type MarkState = 'looking' | 'seen' | 'chosen' | 'passed' | 'faded';
+
+const STATE_WORDS: Record<MarkState, string> = {
+  looking: ', being looked at',
+  seen: ', looked at',
+  chosen: ', in the kit',
+  passed: ', looked at and left out',
+  faded: '',
+};
+
+const LABEL = {
+  left: {dx: -11, dy: 4.5, anchor: 'end'},
+  right: {dx: 11, dy: 4.5, anchor: 'start'},
+  below: {dx: -14, dy: 27, anchor: 'start'},
+} as const;
+
+const ChartMark: FC<Mark & Readonly<{state?: MarkState}>> = ({
+  slug,
+  x,
+  y,
+  side,
+  state,
+}) => {
+  const name = instrumentBySlug(slug)?.name ?? slug;
+  const {dx, dy, anchor} = LABEL[side];
+  const lit = state && state !== 'faded' && state !== 'passed';
+
+  return (
+    <PlainLink
+      to="/instruments/$slug"
+      params={{slug}}
+      aria-label={state ? name + STATE_WORDS[state] : undefined}
+      data-state={state}
+      className="group transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 data-[state=faded]:opacity-30 data-[state=passed]:opacity-50"
+    >
+      <circle
+        cx={x}
+        cy={y}
+        r="17"
+        strokeWidth="2.5"
+        className="fill-transparent group-focus-visible:stroke-primary"
+      />
+      {lit ? (
+        <g
+          transform={`translate(${x} ${y}) scale(${side === 'left' ? -1 : 1} 1)`}
+        >
+          <path
+            d={FLARE}
+            className="origin-bottom-right animate-in fill-primary duration-500 zoom-in-0 fade-in [transform-box:fill-box]"
+          />
+        </g>
+      ) : null}
+      <circle
+        cx={x}
+        cy={y}
+        r={state === 'chosen' ? 8 : 5.5}
+        strokeWidth="2"
+        className="fill-background stroke-primary transition-[r] duration-300 group-hover:fill-primary group-data-[state=chosen]:fill-primary group-data-[state=looking]:animate-pulse"
+      />
+      <circle
+        cx={x}
+        cy={y}
+        r={state === 'chosen' ? 3 : 1.8}
+        className="fill-primary group-data-[state=chosen]:fill-background"
+      />
+      <text
+        x={x + dx}
+        y={y + dy}
+        textAnchor={anchor}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+        className="fill-foreground stroke-land text-[1.0625rem] font-semibold [paint-order:stroke] group-hover:fill-primary group-focus-visible:fill-primary group-data-[state=chosen]:fill-primary @2xl/page:text-sm"
+      >
+        {name}
+      </text>
+    </PlainLink>
+  );
+};
+
 type FieldChartProps = Readonly<{
-  /** Slugs of the instruments the current filters let through. */
-  matching: ReadonlySet<string>;
+  /** Slugs that need something other than a plain mark. */
+  states?: ReadonlyMap<string, MarkState>;
+  /** Marks to join with a line, in this order. */
+  route?: ReadonlyArray<Mark>;
 }>;
 
 /** A stretch of coast with each instrument at a place it is used. */
-export const FieldChart: FC<FieldChartProps> = ({matching}) => (
-  // Too small to read on a phone, where the catalog below lists the same.
+export const FieldChart: FC<FieldChartProps> = ({states, route = []}) => (
+  // A narrow page loses some of the open sea, so that the names stay readable.
   <nav
     aria-label="Instruments by where they are used"
-    className="hidden @2xl/page:block"
+    className="overflow-hidden @2xl/page:overflow-visible"
   >
-    <svg viewBox="0 0 720 540" className="block h-auto w-full overflow-visible">
+    <svg
+      viewBox="0 0 720 540"
+      className="-ml-[37.5%] block h-auto w-[148%] max-w-none overflow-visible @2xl/page:ml-0 @2xl/page:w-full"
+    >
       <g aria-hidden="true" strokeLinejoin="round">
         <path d={COAST} strokeWidth="88" className="fill-muted stroke-muted" />
         <path
@@ -99,40 +164,29 @@ export const FieldChart: FC<FieldChartProps> = ({matching}) => (
           </text>
         ))}
       </g>
-      {MARKS.map(({slug, x, y, side}) => (
-        <PlainLink
-          key={slug}
-          to="/instruments/$slug"
-          params={{slug}}
-          data-faded={!matching.has(slug) || undefined}
-          className="group transition-opacity data-faded:opacity-30 data-faded:hover:opacity-100 data-faded:focus-visible:opacity-100"
-        >
-          <circle
-            cx={x}
-            cy={y}
-            r="14"
-            strokeWidth="2.5"
-            className="fill-transparent group-focus-visible:stroke-primary"
-          />
-          <circle
-            cx={x}
-            cy={y}
-            r="5.5"
-            strokeWidth="2"
-            className="fill-background stroke-primary group-hover:fill-primary"
-          />
-          <circle cx={x} cy={y} r="1.8" className="fill-primary" />
-          <text
-            x={side === 'right' ? x + 11 : x - 11}
-            y={y + 4.5}
-            textAnchor={side === 'right' ? 'start' : 'end'}
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-            className="fill-foreground stroke-land text-sm font-semibold [paint-order:stroke] group-hover:fill-primary group-focus-visible:fill-primary"
-          >
-            {instrumentBySlug(slug)?.name}
-          </text>
-        </PlainLink>
+      <g aria-hidden="true" strokeLinecap="round">
+        {route.slice(1).map((to, index) => {
+          const from = route[index]!;
+          const line = {x1: from.x, y1: from.y, x2: to.x, y2: to.y};
+          return (
+            <g key={to.slug}>
+              <line
+                {...line}
+                strokeWidth="7"
+                className="animate-in stroke-background duration-300 fade-in"
+              />
+              <line
+                {...line}
+                strokeWidth="3"
+                pathLength="1"
+                className="animate-draw stroke-primary"
+              />
+            </g>
+          );
+        })}
+      </g>
+      {MARKS.map((mark) => (
+        <ChartMark key={mark.slug} {...mark} state={states?.get(mark.slug)} />
       ))}
     </svg>
   </nav>

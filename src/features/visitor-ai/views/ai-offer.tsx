@@ -1,0 +1,45 @@
+import type {FC} from 'react';
+
+import {GiftIcon} from 'lucide-react';
+import {useAiConnect} from '@tensorpass/aiconnect-react';
+
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '#/components/ui/item';
+import {freeOffer} from '#/features/visitor-ai/utils/free-offer';
+import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
+
+type AiOfferProps = Readonly<{
+  /** The most requests that what stands beside the offer can take. */
+  requests?: number;
+}>;
+
+/** How a visitor with no AI connected can go on: free answers, then the script. */
+export const AiOffer: FC<AiOfferProps> = ({requests = 1}) => {
+  const {state} = useAiConnect();
+  const free = state.status === 'noWallet' ? state.free : undefined;
+  const offer = free && freeOffer(free, requests);
+
+  return (
+    <div className="flex flex-col gap-3 empty:hidden">
+      {offer ? (
+        <Item variant="muted" size="sm" className="items-start text-left">
+          <ItemMedia variant="icon">
+            <GiftIcon />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{offer.title}</ItemTitle>
+            <ItemDescription className="line-clamp-none">
+              {offer.description}
+            </ItemDescription>
+          </ItemContent>
+        </Item>
+      ) : null}
+      <ScriptedOffer lead={offer ? 'Or with no AI at all:' : undefined} />
+    </div>
+  );
+};

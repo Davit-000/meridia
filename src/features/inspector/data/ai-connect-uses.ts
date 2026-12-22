@@ -22,7 +22,7 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
   },
   {
     part: 'Kit planner',
-    does: 'An agent loop over read-only tools, then a plan the shop checks for stock, budget and weight.',
+    does: 'An agent loop over read-only tools, drawn on the chart as it runs, then a plan the shop checks for stock, budget and weight.',
     api: 'runConversation, createChatGuard',
     file: 'features/planner/utils/plan-kit.ts',
   },
@@ -31,6 +31,12 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
     does: 'One MCP server for this page and for connectors, joined with two tools that act on the open page.',
     api: 'McpToolSource, ToolSource',
     file: 'integrations/ai-connect/tool-sources.ts',
+  },
+  {
+    part: 'Free answers',
+    does: 'A visitor with no account plans on TensorPass’s free answers, with a plan short enough to fit into them.',
+    api: 'ConnectionState, answeringState',
+    file: 'integrations/ai-connect/connection-for.ts',
   },
   {
     part: 'Approvals',

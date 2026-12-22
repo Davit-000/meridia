@@ -10,10 +10,13 @@ import {WalletRequestError} from '@tensorpass/aiconnect';
 
 import {
   SCRIPTED_MODEL,
+  isPlanner,
   scriptedReply,
 } from '#/features/scripted-demo/utils/scripted-model';
 
 const PIECE_DELAY_MS = 16;
+/** The rules take no time. Without a pause nobody could follow a plan. */
+const PLANNER_DELAY_MS = 600;
 const PROVIDER = 'Scripted demo';
 
 const link = (connected: boolean): WalletLink =>
@@ -26,9 +29,9 @@ const link = (connected: boolean): WalletLink =>
       }
     : {connected};
 
-const pause = (signal?: AbortSignal) =>
+const pause = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, PIECE_DELAY_MS);
+    const timer = setTimeout(resolve, ms);
     signal?.addEventListener(
       'abort',
       () => {
@@ -46,10 +49,11 @@ const chat = async (
 ): Promise<ChatResponse> => {
   signal?.throwIfAborted();
   onEvent?.({kind: 'start', providerName: PROVIDER, model: SCRIPTED_MODEL});
+  if (isPlanner(params.messages)) await pause(PLANNER_DELAY_MS, signal);
   const {content, toolCalls} = scriptedReply(params);
   if (!params.options?.responseFormat) {
     for (const delta of content.match(/\s*\S+/g) ?? []) {
-      await pause(signal);
+      await pause(PIECE_DELAY_MS, signal);
       onEvent?.({kind: 'text', delta});
     }
   }
