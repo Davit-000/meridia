@@ -2,6 +2,8 @@
 
 A demonstration shop for field measuring instruments. Its search, kit planner and assistant run on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), so the shop holds no model key and pays for no tokens.
 
+**Live:** https://meridian.vernatun.workers.dev
+
 TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
 
 ![The catalog, with each instrument on a chart where it is used](docs/screenshots/catalog.png)
