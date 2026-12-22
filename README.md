@@ -60,23 +60,41 @@ A model that was talked into reserving cannot get past step 2. The token works o
 
 ![The assistant asking for a passkey before it reserves](docs/screenshots/approval.png)
 
-## Deploy
+## Run it on a server
+
+Needs Node 26, pnpm and a disk that stays. In the project's folder:
 
 ```bash
-docker build -t meridian .
-docker run -p 5173:5173 -v meridian-data:/data -e APPROVAL_TOKEN_KEY="$(openssl rand -base64 32)" meridian
+pnpm install --frozen-lockfile
 ```
 
-Keep the same `APPROVAL_TOKEN_KEY` between runs. Behind a reverse proxy, set `PUBLIC_ORIGIN` to the address visitors use and `TRUST_PROXY` to the proxy's own address, so the rate limit counts visitors and not the proxy. Every setting is in [.env.example](.env.example).
+```bash
+pnpm build
+```
 
-Run one instance with a disk: PGlite serves one process, and the rate limit is kept in memory.
+```bash
+NODE_ENV=production DATA_DIR=/var/lib/meridian APPROVAL_TOKEN_KEY="<your key>" node server.prod.mjs
+```
+
+| Variable                   | What it is for                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `APPROVAL_TOKEN_KEY`       | Required. Signs the approval tokens. Make it once with `openssl rand -base64 32` and keep it           |
+| `DATA_DIR`                 | The folder of the database, on the disk that stays. `./.data` without it                               |
+| `PORT`                     | `5173` without it                                                                                      |
+| `PUBLIC_ORIGIN`            | The address visitors use, such as `https://shop.example`. Needed behind a reverse proxy                |
+| `TRUST_PROXY`              | The proxy's own address, so the rate limit counts visitors and not the proxy                           |
+| `VITE_TENSORPASS_SITE_KEY` | Optional, and read by `pnpm build`. It is public and turns on free answers and Sign in with TensorPass |
+
+Browsers allow passkeys only over HTTPS or on `localhost`, so put a reverse proxy with a certificate in front. `pnpm start` does the same as the last command with the settings of `.env`, which are all explained in [.env.example](.env.example).
+
+Run one instance: PGlite serves one process, and the rate limit is kept in memory. The database applies its migrations when the server starts, and is closed when the server gets `SIGTERM` or `SIGINT`.
 
 ## Limits
 
 - The automated tests never call a real model. They prove the wiring, not how well a given model follows the prompts.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
-- The conversation goes along between pages and starts anew when the page is loaded again.
+- The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
 
 ## Notes on AI Connect 0.1.26
@@ -87,4 +105,5 @@ Found while building, and not reported upstream.
 - `runConversation` takes no generation options, so a structured answer after a tool loop needs its own `session.chat`. Pass the history through `guard.forModel` to keep the tool results sealed.
 - The ready-made chat panel puts a `<header>` inside its dialog, which axe reports as a second banner. Our own chat does not.
 - Continuing a turn that failed after its tools ran is only in the ready-made chats. With `useAiChat`, the visitor asks again in their own words.
+- `useAiChat` files a kept conversation under its instructions, and tells apart signed-in accounts but not wallets. The scripted demo has instructions of its own, so a real wallet never goes on with what the rules said.
 - The client reads a sign-in's answer from the address when it is built, so the `signInCallback` page needs a layout without the site's own client.
