@@ -1,5 +1,7 @@
+import {sql} from 'drizzle-orm';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {db} from '#/db/client.server';
 import {readStock} from '#/features/catalog/server/stock.server';
 import {
   cancelReservation,
@@ -35,6 +37,11 @@ describe('reserving', () => {
   });
 
   it('gives the last units to one of two visitors who ask at once', async () => {
+    // On a server, both need an open connection. The first would else be done
+    // before the second has one.
+    const sleep = sql`select pg_sleep(0.05)`;
+    await Promise.all([db.execute(sleep), db.execute(sleep)]);
+
     const results = await Promise.allSettled([
       reserve('ana', seismographs(2)),
       reserve('ben', seismographs(2)),

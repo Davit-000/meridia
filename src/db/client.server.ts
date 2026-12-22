@@ -1,16 +1,14 @@
-import {PGlite} from '@electric-sql/pglite';
-import {drizzle} from 'drizzle-orm/pglite';
-import {migrate} from 'drizzle-orm/pglite/migrator';
+import type {PgDatabase, PgQueryResultHKT} from 'drizzle-orm/pg-core';
 
-import * as schema from '#/db/schema/index';
+import type * as schema from '#/db/schema/index';
 import {env} from '#/env.server';
 
-// One connection per process: a data directory opened twice gets corrupted, and
-// the dev server loads this module again after each change. `server.prod.mjs`
-// closes it from here.
-const shared = globalThis as typeof globalThis & {pglite?: PGlite};
-shared.pglite ??= new PGlite(env.DATA_DIR);
+/**
+ * A Postgres server where there is an address for one, and Postgres inside the
+ * process otherwise. Only the one in use is loaded.
+ */
+const source = env.DATABASE_URL
+  ? await import('#/db/postgres.server')
+  : await import('#/db/pglite.server');
 
-export const db = drizzle(shared.pglite, {schema});
-
-await migrate(db, {migrationsFolder: './drizzle'});
+export const db: PgDatabase<PgQueryResultHKT, typeof schema> = source.db;

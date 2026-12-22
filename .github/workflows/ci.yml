@@ -41,6 +41,14 @@ jobs:
     name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -50,6 +58,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      # Build, format, types, lint, tests, migrations and browser tests. The
-      # database runs inside the app, so no service is needed.
+      # Builds, format, types, lint, tests, migrations and browser tests, with the
+      # database inside the app.
       - run: pnpm check
+      # Only a real server has two connections at once, as online.
+      - name: Server tests on Postgres
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+        run: |
+          APPROVAL_TOKEN_KEY=only-for-the-migration-of-the-test-database \
+            DATABASE_URL_UNPOOLED="$TEST_DATABASE_URL" pnpm db:migrate
+          pnpm vitest run tests

@@ -14,6 +14,7 @@
   "scripts": {
     "dev": "dotenv -- vite dev --port 5173",
     "build": "vite build",
+    "build:vercel": "VERCEL=1 vite build",
     "start": "NODE_ENV=production dotenv -- node server.prod.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -25,7 +26,8 @@
     "check": "node scripts/check.mjs",
     "env:init": "node scripts/init-env.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:check": "drizzle-kit check"
+    "db:check": "drizzle-kit check",
+    "db:migrate": "node scripts/migrate.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -42,10 +44,12 @@
     "@tanstack/react-store": "^0.11.4",
     "@tensorpass/aiconnect": "0.1.26",
     "@tensorpass/aiconnect-react": "0.1.26",
+    "@vercel/functions": "^4.0.6",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
+    "pg": "^8.23.1",
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -56,6 +60,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "@modelcontextprotocol/client": "^2.6.0",
     "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
@@ -67,6 +72,7 @@
     "@tanstack/react-router-devtools": "^1.167.5",
     "@tanstack/router-cli": "^1.168.2",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -74,6 +80,7 @@
     "dotenv-cli": "^11.1.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
+    "nitro": "3.0.261221-rc",
     "prettier": "^3.10.3",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
