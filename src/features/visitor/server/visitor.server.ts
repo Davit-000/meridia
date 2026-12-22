@@ -53,3 +53,12 @@ const callerAddress = () =>
 
 /** Seconds to wait before the next request, or 0 when this one may go on. */
 export const secondsToWait = () => limiter.take(callerAddress() ?? 'unknown');
+
+const watches = new RateLimiter(300, 60_000);
+
+/**
+ * The same for reading how a request for approval stands. A laptop asks each
+ * second or two, and shares its address with the phone beside it, so this has a
+ * count of its own and takes nothing from the one that writes need.
+ */
+export const secondsToWatch = () => watches.take(callerAddress() ?? 'unknown');
