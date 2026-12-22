@@ -98,16 +98,16 @@ Cancelling needs a click in the page and nothing on the server: it only affects 
 
 ---
 
-## D11 — Online on Vercel and Neon, both free
+## D11 — Online on Cloudflare and Neon, both free
 
 **Decided:** 2026-12-23
 
-**Decision.** Revises D2 for the site online: Vercel's Hobby plan keeps no files, so the database there is Postgres on Neon. With `DATABASE_URL` the app uses that server, and without it PGlite, so developing and testing still need nothing installed. The driver is `pg` with a pool, which Neon recommends on Vercel and which has the transactions a reservation needs.
+**Decision.** Revises D2 for the site online: Cloudflare Workers keep no files, so the database there is Postgres on Neon, reached through Hyperdrive. Everywhere else the app still uses PGlite, so developing and testing need nothing installed.
 
-A deploy brings the database up to date as its last step, over Neon's direct address. Production signs its database, so a preview that was given the same one stops instead of changing it.
+`src/db/hyperdrive.server.ts` takes the place of the database module in the build for Cloudflare, because a connection there belongs to one request. Hyperdrive's cache is off: it would show old stock, and hide a passkey that was just made. `pnpm run deploy` builds, brings the database up to date and uploads.
 
-The build for Vercel comes from Nitro, only where `VERCEL` is set. The browser tests run on both builds, the online one behind a stand-in for Vercel and over a Postgres connection. A Node process with a folder (D9) still works.
+Vercel was built first and dropped. Cloudflare holds our other project too, and Vercel's free plan forbids a site that earns money. The browser tests run on both builds, the one for Cloudflare in its own runtime. A Node process with a folder (D9) still works.
 
-**Consequences:** the rate limit is counted by each instance of the function, so it slows a caller down but is no exact limit. New columns have to work with the code that is still online while a deploy ends. Nitro 3 is a release candidate, so it is pinned.
+**Consequences:** the free plan allows 10 ms of processor time a request. The home page took 15 to 20 ms and a first request up to 380 ms, and Cloudflare let all of about 850 through, but promises nothing. The rate limit is counted by each instance, so it slows a caller down but is no exact limit. New columns have to work with the code that is still online while a deploy ends.
 
-**Revisit if:** the demo earns money, which the Hobby plan does not allow, or outgrows a free plan.
+**Revisit if:** visitors see error 1102, which means the processor time ran out.

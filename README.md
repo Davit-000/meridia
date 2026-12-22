@@ -62,18 +62,22 @@ A model that was talked into reserving cannot get past step 2. The token works o
 
 ## Put it online for free
 
-The app runs on [Vercel](https://vercel.com)'s Hobby plan and the database on [Neon](https://neon.com)'s Free plan. [vercel.json](vercel.json) holds the build and the region, Frankfurt, so make the Neon project there too. Import the repository in Vercel, and set these for Production and for Preview:
+The app runs on [Cloudflare Workers](https://workers.cloudflare.com) and the database on [Neon](https://neon.com), both on their free plans.
 
-| Variable                   | What it is for                                                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`             | Neon's pooled address, which the app uses. Neon's integration in Vercel sets it              |
-| `DATABASE_URL_UNPOOLED`    | Neon's direct address, for the migrations at the end of a deploy. Set by the integration too |
-| `APPROVAL_TOKEN_KEY`       | Signs the approval tokens. Make one for each with `openssl rand -base64 32`                  |
-| `VITE_TENSORPASS_SITE_KEY` | Optional and public. Turns on free answers and Sign in with TensorPass                       |
+1. Make a Neon project in Frankfurt, near most of its visitors.
+2. Sign in with `pnpm exec cf auth login`.
+3. Make a Hyperdrive configuration with Neon's **direct** address, without `-pooler`, and with caching **off**. Put its ID in [cloudflare.config.ts](cloudflare.config.ts).
+4. Put `APPROVAL_TOKEN_KEY` in a file outside the repository, and deploy once with it: `pnpm build:cloudflare && pnpm exec cf deploy --prebuilt --secrets-file <file>`. Cloudflare keeps it.
 
-A deploy builds, checks these variables and applies the migrations, and what is online stays if one of them fails. Give previews a Neon branch of their own: one that is set to the production database does not deploy. Leave `PUBLIC_ORIGIN` empty, so that every address works. A passkey belongs to the address it was made on.
+From then on, with Neon's direct address in `MIGRATION_DATABASE_URL`:
 
-The rate limit is counted by each instance of the function, so it slows a caller down but is no exact limit. For one that counts all of them, add a rate limit rule in Vercel's firewall, where the Hobby plan has one.
+```bash
+pnpm run deploy
+```
+
+It builds, brings the database up to date and uploads, and what is online stays if one of them fails. `VITE_TENSORPASS_SITE_KEY` is read by the build. A passkey belongs to the address it was made on, so a new domain needs new ones.
+
+The rate limit is counted by each instance, so it slows a caller down but is no exact limit. The free plan allows 10 ms of processor time a request, and the home page needs a little more. Cloudflare allows that today; error 1102 would mean that it no longer does.
 
 ## Run it on a server
 
@@ -102,7 +106,7 @@ NODE_ENV=production DATA_DIR=/var/lib/meridian APPROVAL_TOKEN_KEY="<your key>" n
 
 Browsers allow passkeys only over HTTPS or on `localhost`, so put a reverse proxy with a certificate in front. `pnpm start` does the same as the last command with the settings of `.env`, which are all explained in [.env.example](.env.example).
 
-To use a Postgres server in place of the folder, set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` and run `pnpm db:migrate` after each update.
+To use a Postgres server in place of the folder, set `DATABASE_URL`, and run `pnpm db:migrate` with `MIGRATION_DATABASE_URL` after each update.
 
 Without one, run one instance: PGlite serves one process, and the rate limit is kept in memory. The database applies its migrations when the server starts, and is closed when the server gets `SIGTERM` or `SIGINT`.
 
