@@ -9,16 +9,29 @@ const {default: app} = await import(
 
 // Only these proxies are believed about a caller's address. Anyone else could
 // send a made-up one and get past the rate limit.
-const proxies = process.env.TRUST_PROXY?.split(',').filter(Boolean) ?? [];
+const proxies = process.env.TRUST_PROXY?.split(/[\s,]+/).filter(Boolean) ?? [];
 const trustProxy = proxies[0] === 'loopback' ? 'loopback' : proxies;
+
+const dir = resolve(import.meta.dirname, 'dist/client');
+const files = staticMiddleware({dir});
+// These have a hash of their content in the name, so they never change.
+const hashedFiles = staticMiddleware({
+  dir,
+  maxAge: 365 * 24 * 60 * 60,
+  immutable: true,
+});
 
 const server = serve({
   port: Number(process.env.PORT) || 5173,
   fetch: app.fetch,
-  gracefulShutdown: true,
+  // Ours closes the database too: see `stop`.
+  gracefulShutdown: false,
   trustProxy,
   middleware: [
-    staticMiddleware({dir: resolve(import.meta.dirname, 'dist/client')}),
+    (request, next) =>
+      new URL(request.url).pathname.startsWith('/assets/')
+        ? hashedFiles(request, next)
+        : files(request, next),
   ],
   error: (error) => {
     console.error(error);
@@ -26,4 +39,14 @@ const server = serve({
   },
 });
 await server.ready();
+
+/** Answers the requests under way, for five seconds at most, then closes the database. */
+const stop = async () => {
+  setTimeout(() => server.close(true), 5000).unref();
+  await server.close();
+  await globalThis.pglite?.close();
+};
+process.once('SIGTERM', stop);
+process.once('SIGINT', stop);
+
 console.log(`Listening on ${server.url}`);
