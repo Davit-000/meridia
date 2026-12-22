@@ -95,3 +95,19 @@ Cancelling needs a click in the page and nothing on the server: it only affects 
 **Decided:** 2026-12-22
 
 **Decision.** `shadcn`, `codebase-design`, `correct` and `tdd` are copies pinned to a commit, listed in `.claude/skills/UPSTREAM.md`. The TanStack skills are links to the installed packages, so they always match the version in use.
+
+---
+
+## D11 — Online on Vercel and Neon, both free
+
+**Decided:** 2026-12-23
+
+**Decision.** Revises D2 for the site online: Vercel's Hobby plan keeps no files, so the database there is Postgres on Neon. With `DATABASE_URL` the app uses that server, and without it PGlite, so developing and testing still need nothing installed. The driver is `pg` with a pool, which Neon recommends on Vercel and which has the transactions a reservation needs.
+
+A deploy brings the database up to date as its last step, over Neon's direct address. Production signs its database, so a preview that was given the same one stops instead of changing it.
+
+The build for Vercel comes from Nitro, only where `VERCEL` is set. The browser tests run on both builds, the online one behind a stand-in for Vercel and over a Postgres connection. A Node process with a folder (D9) still works.
+
+**Consequences:** the rate limit is counted by each instance of the function, so it slows a caller down but is no exact limit. New columns have to work with the code that is still online while a deploy ends. Nitro 3 is a release candidate, so it is pinned.
+
+**Revisit if:** the demo earns money, which the Hobby plan does not allow, or outgrows a free plan.

@@ -2,7 +2,7 @@
 
 A demonstration shop for field measuring instruments. Its search, kit planner and assistant run on the visitor's own AI account through [AI Connect](https://github.com/tensorpass/aiconnect), so the shop holds no model key and pays for no tokens.
 
-TanStack Start, shadcn/ui, Drizzle on PGlite, MCP.
+TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
 
 ![The catalog, with each instrument on a chart where it is used](docs/screenshots/catalog.png)
 
@@ -60,6 +60,21 @@ A model that was talked into reserving cannot get past step 2. The token works o
 
 ![The assistant asking for a passkey before it reserves](docs/screenshots/approval.png)
 
+## Put it online for free
+
+The app runs on [Vercel](https://vercel.com)'s Hobby plan and the database on [Neon](https://neon.com)'s Free plan. [vercel.json](vercel.json) holds the build and the region, Frankfurt, so make the Neon project there too. Import the repository in Vercel, and set these for Production and for Preview:
+
+| Variable                   | What it is for                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | Neon's pooled address, which the app uses. Neon's integration in Vercel sets it              |
+| `DATABASE_URL_UNPOOLED`    | Neon's direct address, for the migrations at the end of a deploy. Set by the integration too |
+| `APPROVAL_TOKEN_KEY`       | Signs the approval tokens. Make one for each with `openssl rand -base64 32`                  |
+| `VITE_TENSORPASS_SITE_KEY` | Optional and public. Turns on free answers and Sign in with TensorPass                       |
+
+A deploy builds, checks these variables and applies the migrations, and what is online stays if one of them fails. Give previews a Neon branch of their own: one that is set to the production database does not deploy. Leave `PUBLIC_ORIGIN` empty, so that every address works. A passkey belongs to the address it was made on.
+
+The rate limit is counted by each instance of the function, so it slows a caller down but is no exact limit. For one that counts all of them, add a rate limit rule in Vercel's firewall, where the Hobby plan has one.
+
 ## Run it on a server
 
 Needs Node 26, pnpm and a disk that stays. In the project's folder:
@@ -87,7 +102,9 @@ NODE_ENV=production DATA_DIR=/var/lib/meridian APPROVAL_TOKEN_KEY="<your key>" n
 
 Browsers allow passkeys only over HTTPS or on `localhost`, so put a reverse proxy with a certificate in front. `pnpm start` does the same as the last command with the settings of `.env`, which are all explained in [.env.example](.env.example).
 
-Run one instance: PGlite serves one process, and the rate limit is kept in memory. The database applies its migrations when the server starts, and is closed when the server gets `SIGTERM` or `SIGINT`.
+To use a Postgres server in place of the folder, set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` and run `pnpm db:migrate` after each update.
+
+Without one, run one instance: PGlite serves one process, and the rate limit is kept in memory. The database applies its migrations when the server starts, and is closed when the server gets `SIGTERM` or `SIGINT`.
 
 ## Limits
 
