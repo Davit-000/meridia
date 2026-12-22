@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: Commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Conventional Commit subjects
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          PATTERN='^(feat|fix|refactor|perf|test|docs|chore|style|build|ci)(\([a-z0-9._/-]+\))?!?: [a-z0-9].*[^.]$'
+          FAILED=0
+          while IFS= read -r subject; do
+            if ! [[ "$subject" =~ $PATTERN ]]; then
+              echo "::error::Expected '<type>(<scope>): <lowercase summary>', got: $subject"
+              FAILED=1
+            fi
+          done < <(git log --no-merges --format='%s' "$BASE..HEAD")
+          exit "$FAILED"
+
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # Build, format, types, lint, tests, migrations and browser tests. The
+      # database runs inside the app, so no service is needed.
+      - run: pnpm check
