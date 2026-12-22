@@ -139,3 +139,17 @@ AI Connect 0.1.26 sends every request to the model as an answer of its own, with
 The offer says that free models may train on what the visitor writes, as TensorPass's documentation does.
 
 **Revisit if:** TensorPass says how it counts, or that an account has a plan.
+
+---
+
+## D14 — The chart rises to an island
+
+**Decided:** 2026-12-23
+
+**Decision.** Corrects how D12 looked: marks that light up on a flat drawing did not show an AI at work. The chart is now a relief that the visitor's browser draws with WebGL 2. The AI's light flies to each instrument that a lookup returned, the camera goes along, and fog clears where it was. The route is drawn after that.
+
+The light only spaces out what already happened, so the chart can be a few seconds behind. The requests and the time in the line below it are the real ones.
+
+We wrote the renderer ourselves, about 300 lines, in place of a 3D library of several hundred kilobytes. It loads after the page and adds nothing to the server's work. The server still sends the printed chart, which stays where a browser has no WebGL 2 or needs more than 40 ms for one picture. The marks are the same links in both.
+
+**Consequences:** the coast is in the code twice, as a drawing and as the heights made from it. A visitor who asked for less motion gets the island with everything in place at once.
