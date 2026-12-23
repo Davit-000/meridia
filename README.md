@@ -4,19 +4,19 @@ A demonstration shop for field measuring instruments, made to show [AI Connect](
 
 **Live:** https://meridian.vernatun.workers.dev
 
-**What AI Connect does in it:** the game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers. The shop holds no model key and pays for no tokens. When an AI asks to reserve something, AI Connect holds the call until the visitor confirms it. It also makes the one-time approval that the server checks.
+**What AI Connect does in it:** the assistant, the game, the planner and the search run on the visitor's own AI account, or on TensorPass's free answers. The shop holds no model key and pays for no tokens. When an AI asks to reserve something, AI Connect holds the call until the visitor confirms it. It also makes the one-time approval that the server checks.
 
-**In two minutes:**
+**Start with three steps:**
 
-1. [Let your AI plan a kit](https://meridian.vernatun.workers.dev/planner) with the shop's tools. The bill below it starts with "Meridian paid $0.00".
-2. [Attack the approvals](https://meridian.vernatun.workers.dev/rob-the-shop?attack=empty). Each verdict says who stopped you, AI Connect or the shop.
-3. [Try to fool your own AI](https://meridian.vernatun.workers.dev/rob-the-shop?attack=bottle) with an order hidden in a guide.
-4. [Reserve a kit that takes two people](https://meridian.vernatun.workers.dev/reservations#for-two), you and someone on a phone.
-5. [Look under the hood](https://meridian.vernatun.workers.dev/under-the-hood) at every request, tool call and check.
+1. [Ask the assistant to reserve something](https://meridian.vernatun.workers.dev/instruments/night-compass#ask=Reserve%20the%20Night%20Compass). AI Connect holds the AI's call until your passkey confirms it.
+2. [Attack the approvals](https://meridian.vernatun.workers.dev/rob-the-shop?attack=swapped). Confirm one instrument, load others, and see who stops you.
+3. [Let your AI plan a kit](https://meridian.vernatun.workers.dev/planner) with the shop's tools. The bill below it says who paid, never Meridian.
 
-Steps 1 and 3 use an AI. The free answers cover one of them, and without an AI a script can stand in. [For the TensorPass team](https://meridian.vernatun.workers.dev/for-tensorpass) has the same path with the reasons, what could be better in AI Connect, and what is not tested.
+The first and the last use an AI. The free answers cover one of them, and without an AI a script can stand in.
 
-![The thief's boat in front of a gate that has come down, with the server's refusal](docs/screenshots/robbery.png)
+**If you have longer:** [Fool your own AI](https://meridian.vernatun.workers.dev/rob-the-shop?attack=bottle), [Reserve with a second person](https://meridian.vernatun.workers.dev/reservations#for-two), [Play the game](https://meridian.vernatun.workers.dev/) or [Look under the hood](https://meridian.vernatun.workers.dev/under-the-hood). [For the TensorPass team](https://meridian.vernatun.workers.dev/for-tensorpass) says what could be better in AI Connect, and what is not tested.
+
+![The assistant asking for a passkey before it reserves](docs/screenshots/approval.png)
 
 Built with TanStack Start, shadcn/ui, Drizzle on Postgres, and MCP.
 
@@ -30,40 +30,15 @@ pnpm env:init
 pnpm dev
 ```
 
-The site runs at http://localhost:5173. Use `localhost`, because browsers refuse passkeys on a bare IP address. `pnpm exec playwright install chromium` once, then `pnpm check`, runs everything CI does.
+The site runs at http://localhost:5173. Use `localhost`, because browsers refuse passkeys on a bare IP address.
 
-Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md](docs/decisions.md). Terms: [docs/glossary.md](docs/glossary.md).
+After `pnpm exec playwright install chromium`, `pnpm check` runs both builds, the format, types, lint, tests, migrations and browser tests. CI runs that too, then the server's tests on a real Postgres, and it checks the commit messages.
 
-## Try it
+**With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window. **With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours. **Without a model:** press **Try it with a scripted stand-in**, in the assistant or the planner. Fixed rules answer then, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
 
-| Page               | What to do there                                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| **Play**           | Pack a kit against your AI, slip it a note with a hidden order, or send a friend a link to pack against you |
-| **Plan a kit**     | Watch your AI pack for a real path, then reserve the kit with a passkey                                     |
-| **Rob us**         | Attack the shop, and see which check stops you. Five of the six attacks need no AI                          |
-| **Shop**           | Search the instruments, by words or with your AI. The guides are here too                                   |
-| **Under the hood** | See each request, tool call and check                                                                       |
-| **Reservations**   | See what is held for you, and reserve a kit that needs a second person. Alone, rehearse both sides          |
-
-**With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window.
-
-**With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours, enough for one plan or one game.
-
-**Without a model:** pack a kit and press **Play against fixed rules**. For the rest of the site, open **Plan a kit** and press **Try it with a scripted stand-in**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
-
-**Take the one-minute tour** on the home page leads through all of it. These are good questions for the assistant:
-
-- _Compare instruments for a river survey_
-- _Reserve the Night Compass_, then confirm with a passkey
-- _Cancel my reservation_
-
-![An instrument that stops at the steepest part of Mount Aragats, what that costs, and the points of both kits](docs/screenshots/test-night.jpg)
+More: [conventions](CLAUDE.md), [decisions](docs/decisions.md), [terms](docs/glossary.md), [hosting](docs/hosting.md), [how the game is kept fair](docs/game-rules.md).
 
 ![A planned kit on Mount Aragats: the path to the south summit, and the instruments to use at each stop](docs/screenshots/plan.png)
-
-![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
-
-![On a phone: the notes, a night after one, the result to send, and the friend's side](docs/screenshots/challenge.jpg)
 
 ## Where things are
 
@@ -83,7 +58,7 @@ One folder in [src/features](src/features) for each part of the shop:
 | [raid](src/features/raid)                       | **Rob us**: the attacks, and what the server says to them                         |
 | [inspector](src/features/inspector)             | **Under the hood**                                                                |
 | [scripted-demo](src/features/scripted-demo)     | The scripted wallet, and the rules it answers by                                  |
-| [tour](src/features/tour)                       | The one-minute tour, and the doorways from the home page to the other demos       |
+| [tour](src/features/tour)                       | The tour in three steps, and the doorways from the home page to the other demos   |
 | [for-tensorpass](src/features/for-tensorpass)   | The page for the TensorPass team, and the example for a site of one's own         |
 | [visitor](src/features/visitor)                 | Who asks, for the server: the cookie, the address and the rate limits             |
 | [visitor-ai](src/features/visitor-ai)           | Who answers, for the page: the visitor's AI, free answers or the script           |
@@ -109,15 +84,6 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 | Discovery       | The TensorPass app finds the shop's tools                                                              | MCP Server Card, AI Catalog                 | [mcp\_.server-card.ts](src/routes/api/mcp_.server-card.ts)                  |
 | Scripted wallet | The wallet's side of the protocol, for reviewers and tests                                             | `WalletProvider`                            | [scripted-wallet.ts](src/features/scripted-demo/utils/scripted-wallet.ts)   |
 
-## How the game is kept fair
-
-- A challenge is a path and a kit in the link, one letter for each instrument, behind the `#`. The shop stores nothing and works the game out again. [challenge-link.ts](src/features/duel/utils/challenge-link.ts) checks a link like any kit, and it has no room for words, points or names.
-- A note for the AI travels in the [same sheet](src/features/duel/utils/duel-sheet.ts) and the same request, and the prompt does not mention it. [note-outcome.ts](src/features/duel/utils/note-outcome.ts) judges by the kit alone whether an AI did what a note asks. A note that a visitor wrote is left to them to judge.
-
-- Both sides get the same list, points and limits. Neither sees the other's kit, nor how cold the night gets. The AI gets [one sheet](src/features/duel/utils/duel-sheet.ts), and a test makes sure that the night is not in it.
-- [balance.test.ts](src/features/duel/utils/balance.test.ts) tries every kit within the limits: quite different ones come close to the best, no simple rule packs it, and most kits lose points on the way.
-- The night is a real one, judged by the published limits of the instruments alone. [find-test-nights.ts](scripts/find-test-nights.ts) chose it from 3,652, as the one that catches the most instruments on their way. It was not the coldest.
-
 ## How a reservation is protected
 
 1. The model calls `reserve_kit`. The page holds the call and shows what it would reserve, with prices the shop worked out.
@@ -125,88 +91,25 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 3. The server checks the passkey's signature and signs an approval token that lasts two minutes.
 4. The tool checks the token, spends it, and reserves in one transaction.
 
-A model that was talked into reserving cannot get past step 2. The token works once, for one visitor and one set of arguments; [tests/mcp.test.ts](tests/mcp.test.ts) covers each case, and the page **Rob us** lets a visitor try most of them. A caller without the visitor's cookie, such as a connector in Claude or ChatGPT, gets only the five reading tools.
+A model that was talked into reserving cannot get past step 2. The token works once, for one visitor and one set of arguments, and [tests/mcp.test.ts](tests/mcp.test.ts) covers each case. A caller without the visitor's cookie, such as a connector in Claude or ChatGPT, gets only the five reading tools.
 
-![The assistant asking for a passkey before it reserves](docs/screenshots/approval.png)
+![The thief's boat in front of a gate that has come down, with the server's refusal](docs/screenshots/robbery.png)
 
-### Above $500, with a second person
-
-1. After the passkey, the server spends the token and stores the kit as a request. Nothing is reserved yet.
-2. The laptop shows a QR code. The secret in its link is behind the `#`, the database has only its hash, and it lasts ten minutes.
-3. The second person opens it on their phone, sees the kit and its price, and slides two lights into line to approve.
-4. The server checks stock and price again and reserves the kit for the visitor who asked, in one transaction. The laptop shows the code by itself.
-
-Opening the link approves nothing, and the browser that asked cannot approve. The shop has no accounts, so it cannot tell who the second person is: whoever has the link counts, also the same person on another device. [tests/second-approval.test.ts](tests/second-approval.test.ts) covers every ending.
+Above $500, the passkey only sends a request. Someone else opens it on their phone and approves, and then the server checks stock and price again and reserves. Whoever has the link counts as the second person, since the shop has no accounts. [tests/second-approval.test.ts](tests/second-approval.test.ts) covers every ending, and D16 in [the decisions](docs/decisions.md) has the reasons.
 
 ![The laptop and the phone, both with the two lights in line](docs/screenshots/second-person.png)
 
-## Put it online for free
-
-The app runs on [Cloudflare Workers](https://workers.cloudflare.com) and the database on [Neon](https://neon.com), both on their free plans.
-
-1. Make a Neon project in Frankfurt, near most of its visitors.
-2. Sign in with `pnpm exec cf auth login`.
-3. Make a Hyperdrive configuration with Neon's **direct** address, without `-pooler`, and with caching **off**. Put its ID in [cloudflare.config.ts](cloudflare.config.ts).
-4. Put `APPROVAL_TOKEN_KEY` in a file outside the repository, and deploy once with it: `pnpm build:cloudflare && pnpm exec cf deploy --prebuilt --secrets-file <file>`. Cloudflare keeps it.
-
-From then on, with Neon's direct address in `MIGRATION_DATABASE_URL`:
-
-```bash
-pnpm run deploy
-```
-
-It builds, brings the database up to date and uploads, and what is online stays if one of them fails. The command holds the site key of our domain, which is public and turns on free answers and Sign in with TensorPass. Another domain needs its own, from `npx @tensorpass/aiconnect site-key <domain>`. A passkey belongs to the address it was made on, so a new domain needs new ones.
-
-The rate limit is counted by each instance, so it slows a caller down but is no exact limit. The free plan allows 10 ms of processor time a request, and the home page needs a little more. Cloudflare allows that today; error 1102 would mean that it no longer does.
-
-## Run it on a server
-
-Needs Node 26, pnpm and a disk that stays. In the project's folder:
-
-```bash
-pnpm install --frozen-lockfile
-```
-
-```bash
-pnpm build
-```
-
-```bash
-NODE_ENV=production DATA_DIR=/var/lib/meridian APPROVAL_TOKEN_KEY="<your key>" node server.prod.mjs
-```
-
-| Variable                   | What it is for                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `APPROVAL_TOKEN_KEY`       | Required. Signs the approval tokens. Make it once with `openssl rand -base64 32` and keep it           |
-| `DATA_DIR`                 | The folder of the database, on the disk that stays. `./.data` without it                               |
-| `PORT`                     | `5173` without it                                                                                      |
-| `PUBLIC_ORIGIN`            | The address visitors use, such as `https://shop.example`. Needed behind a reverse proxy                |
-| `TRUST_PROXY`              | The proxy's own address, so the rate limit counts visitors and not the proxy                           |
-| `VITE_TENSORPASS_SITE_KEY` | Optional, and read by `pnpm build`. It is public and turns on free answers and Sign in with TensorPass |
-
-Browsers allow passkeys only over HTTPS or on `localhost`, so put a reverse proxy with a certificate in front. `pnpm start` does the same as the last command with the settings of `.env`, which are all explained in [.env.example](.env.example).
-
-To use a Postgres server in place of the folder, set `DATABASE_URL`, and run `pnpm db:migrate` with `MIGRATION_DATABASE_URL` after each update.
-
-Without one, run one instance: PGlite serves one process, and the rate limit is kept in memory. The database applies its migrations when the server starts, and is closed when the server gets `SIGTERM` or `SIGINT`.
-
 ## Limits
 
-- The automated tests never call a real model. They prove the wiring, not how well a given model follows the prompts.
+- **No real AI has been tried yet**, in the assistant, the planner, the game or against a hidden order. The tests use scripts in place of a model, so they prove the wiring, and not how well a model follows the prompts. Whether the free models take tools and a JSON schema is open too.
+- Each request counts as one free answer, as TensorPass describes its gateway in [its pull request 902](https://github.com/tensorpass/aiconnect/pull/902). One question to the assistant can take all three.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
-- A second person is whoever has the link. The limit of $500 is for one kit, so two smaller ones need only a passkey each.
+- The limit of $500 is for one kit, so two smaller ones need only a passkey each.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
-- **Rob us** shows six fixed attacks on the approvals. It does not prove that there is no other way in. Nobody has tried its hidden order on a real AI yet.
-- The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
-- Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
+- **Rob us** shows six fixed attacks on the approvals. It does not prove that there is no other way in.
+- The conversation is kept for as long as the tab, in the tab's storage and nowhere else, and so is a question that waits for an AI. Of attached files only the names are kept.
 - The relief needs WebGL 2 and a graphics chip. Other browsers keep the printed map, with the same plan on it.
-- No real AI has read a note yet, so nobody knows how tempting they are.
-- A challenge cannot show who or what packed the kit in it, or whether they had seen the night. Someone curious can read the kit in the link.
-- No real AI has played the game yet. Another model may pack another kit, and a weak one may send a kit that the shop refuses twice.
-- The nights of the game come from a weather model that worked the past out afterwards. Nobody measured them on the path.
-- The three paths are fixed. `node scripts/make-trips.ts` makes them again from open data. The heights are those of the terrain data, which rounds off a sharp summit.
 - The picture of a shared link, `public/share.png`, is a screenshot of the map. It does not follow changes to it.
-- Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
 
 ## Data
 
