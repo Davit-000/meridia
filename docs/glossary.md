@@ -14,6 +14,10 @@ _Avoid_: Doc, article
 One or more **Instruments** with a quantity each, proposed or reserved together.
 _Avoid_: Cart, bundle, order
 
+**Stock**:
+The units of an **Instrument** that one **Visitor** can still reserve: all of the shop's, less what they hold themselves. It is unknown while the database does not answer.
+_Avoid_: Inventory, availability
+
 **Catalog**:
 All **Instruments** with the finder and its filters. The menu calls its page Shop, and the **Guides** are reached from there.
 _Avoid_: Store, products

@@ -38,7 +38,7 @@ function ReservationsPage() {
     <>
       <PageHeader
         title="Your reservations"
-        description="Kept for this browser only. Each one holds its units for 48 hours."
+        description="Kept for this browser only. Each one holds its units for 48 hours, and stays in this list for a week after that."
       />
       {reservations.length > 0 ? [list, forTwo] : [forTwo, list]}
     </>
