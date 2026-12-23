@@ -48,6 +48,10 @@ const QuickPath: FC = () => (
         </Item>
       ))}
     </ItemGroup>
+    <Text>
+      If you have a few more minutes, <TextLink to="/">play the game</TextLink>.
+      Your AI packs a kit against yours, and a past night tests both.
+    </Text>
   </PageSection>
 );
 

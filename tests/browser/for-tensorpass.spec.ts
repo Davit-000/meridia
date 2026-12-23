@@ -31,6 +31,7 @@ test('the footer leads to the quickstart and to the page for the team', async ({
 
 test('each step of the path leads to what it describes', async ({page}) => {
   const steps = [
+    ['Let your AI plan a kit', '/planner', 'Plan my kit'],
     ['Attack the approvals', '/rob-the-shop?attack=empty', 'Just take them'],
     [
       'Try to fool your own AI',
@@ -43,7 +44,6 @@ test('each step of the path leads to what it describes', async ({page}) => {
       'Reserve it with someone',
     ],
     ['See what just happened', '/under-the-hood', undefined],
-    ['Play, if you have a few more minutes', '/', 'Pack my kit'],
   ] as const;
   await page.goto('/for-tensorpass', {waitUntil: 'networkidle'});
   await expect(
@@ -61,6 +61,8 @@ test('each step of the path leads to what it describes', async ({page}) => {
     await page.goBack();
     await expect(page).toHaveURL('/for-tensorpass');
   }
+  await main(page).getByRole('link', {name: 'play the game'}).click();
+  await expect(page.getByRole('button', {name: 'Pack my kit'})).toBeVisible();
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

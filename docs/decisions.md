@@ -398,7 +398,7 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 An attack that nothing judged gets no credit. The assistant's card for a passkey and the kit for two people have one line each, and nothing else has one: a badge on everything would say nothing.
 
-**The page.** `/for-tensorpass` is linked from the footer and the README and is in no menu, since it is for a few readers. Search engines are asked to leave it out. It speaks in the first person for the maker of the demo, so its words change only with their consent.
+**The page.** `/for-tensorpass` is linked from the footer and the README and is in no menu, since it is for a few readers. Search engines are asked to leave it out. Its two-minute path starts with the planner and its bill, since a site that pays nothing for its AI is the first thing to see. The attacks come after that. The free answers cover the plan or the hidden order and not both, and the page says so. It speaks in the first person for the maker of the demo, so its words change only with their consent.
 
 **The findings** on it were each run against 0.1.26 and AI Connect's `main`, and each has a test here that passes only while it is true. Something we could not reproduce, or that is already reported there, is not on the page. So an upgrade that solves one fails a test, and the finding goes.
 

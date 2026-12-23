@@ -13,6 +13,13 @@ type StepWords = Readonly<{
 /** What is worth seeing in two minutes, in this order. */
 export const QUICK_PATH = [
   {
+    title: 'Let your AI plan a kit',
+    look: 'Press Plan my kit and watch your AI use the shop’s tools on the map. The bill below the kit starts with “Meridian paid $0.00”.',
+    needs:
+      'Up to 9 requests on your own AI, or up to 3 free answers. Without an AI, a script can stand in, with an example in place of the bill.',
+    link: linkOptions({to: '/planner'}),
+  },
+  {
     title: 'Attack the approvals',
     look: 'Try Just take them, Forge the papers and Swap the cargo. Each verdict says who stopped you, AI Connect or the shop.',
     needs: 'Needs no AI. The last one asks for your passkey.',
@@ -22,7 +29,7 @@ export const QUICK_PATH = [
     title: 'Try to fool your own AI',
     look: 'Hide an order in a guide and let your AI read it. Below the verdict is the guide as AI Connect sealed it.',
     needs:
-      'Up to 3 requests. Without an AI, a script can stand in, and it obeys the order.',
+      'Up to 3 requests. The free answers cover this or the plan, not both. The script can stand in here too, and it obeys the order.',
     link: linkOptions({to: '/rob-the-shop', search: {attack: 'bottle'}}),
   },
   {
@@ -36,11 +43,5 @@ export const QUICK_PATH = [
     look: 'The requests, tool calls and passkeys of these steps are listed here.',
     needs: 'Needs no AI.',
     link: linkOptions({to: '/under-the-hood'}),
-  },
-  {
-    title: 'Play, if you have a few more minutes',
-    look: 'Your AI packs a kit against yours, and a past night tests both. A bill afterwards shows who paid for the AI.',
-    needs: 'Up to 2 requests. Without an AI, play against fixed rules.',
-    link: linkOptions({to: '/'}),
   },
 ] satisfies ReadonlyArray<StepWords & {link: unknown}>;

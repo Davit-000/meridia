@@ -150,6 +150,25 @@ it('sends back a pick that the conditions rule out', async () => {
   );
 });
 
+it('takes nine requests at most on an account of the visitor’s own', async () => {
+  const made = await planWith(
+    false,
+    ...Array.from({length: 6}, search),
+    'Done.',
+    plan('clarity-tube'),
+    plan('night-compass'),
+    plan('tide-gauge-mini'),
+  );
+
+  expect(made).toMatchObject({error: expect.any(UnusableAnswer)});
+  expect(made.requests).toHaveLength(9);
+  // The seventh offers no tools, so a model cannot look up any longer.
+  expect(made.requests.map(({tools}) => Boolean(tools))).toEqual([
+    ...Array<boolean>(6).fill(true),
+    ...Array<boolean>(3).fill(false),
+  ]);
+});
+
 describe('a brief plan', () => {
   it('takes two requests, the second of which is the plan', async () => {
     const made = await planWith(true, search(), plan('tide-gauge-mini'));

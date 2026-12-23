@@ -8,12 +8,13 @@ A demonstration shop for field measuring instruments, made to show [AI Connect](
 
 **In two minutes:**
 
-1. [Attack the approvals](https://meridian.vernatun.workers.dev/rob-the-shop?attack=empty). Each verdict says who stopped you, AI Connect or the shop.
-2. [Try to fool your own AI](https://meridian.vernatun.workers.dev/rob-the-shop?attack=bottle) with an order hidden in a guide.
-3. [Reserve a kit that takes two people](https://meridian.vernatun.workers.dev/reservations#for-two), you and someone on a phone.
-4. [Look under the hood](https://meridian.vernatun.workers.dev/under-the-hood) at every request, tool call and check.
+1. [Let your AI plan a kit](https://meridian.vernatun.workers.dev/planner) with the shop's tools. The bill below it starts with "Meridian paid $0.00".
+2. [Attack the approvals](https://meridian.vernatun.workers.dev/rob-the-shop?attack=empty). Each verdict says who stopped you, AI Connect or the shop.
+3. [Try to fool your own AI](https://meridian.vernatun.workers.dev/rob-the-shop?attack=bottle) with an order hidden in a guide.
+4. [Reserve a kit that takes two people](https://meridian.vernatun.workers.dev/reservations#for-two), you and someone on a phone.
+5. [Look under the hood](https://meridian.vernatun.workers.dev/under-the-hood) at every request, tool call and check.
 
-Only the second step needs an AI. [For the TensorPass team](https://meridian.vernatun.workers.dev/for-tensorpass) has the same path with the reasons, what could be better in AI Connect, and what is not tested.
+Steps 1 and 3 use an AI. The free answers cover one of them, and without an AI a script can stand in. [For the TensorPass team](https://meridian.vernatun.workers.dev/for-tensorpass) has the same path with the reasons, what could be better in AI Connect, and what is not tested.
 
 ![The thief's boat in front of a gate that has come down, with the server's refusal](docs/screenshots/robbery.png)
 
