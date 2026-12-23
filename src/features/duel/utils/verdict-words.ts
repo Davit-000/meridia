@@ -43,7 +43,7 @@ export const verdictWords = (
     .filter(({slug}) => !kits[loser].kit.includes(slug))
     .toSorted((a, b) => b.points - a.points)[0];
   const lead = best
-    ? `${winner === 'mine' ? 'Your' : 'Its'} ${nameOf(best.slug)} brought ${best.points} points, and ${loser === 'mine' ? 'you' : 'the other kit'} had none.`
+    ? `${winner === 'mine' ? 'Your' : `${rival}’s`} ${nameOf(best.slug)} brought ${best.points} points, and ${loser === 'mine' ? 'you' : 'the other kit'} had none.`
     : null;
   const stop = TRIPS[place].stops[turned?.stoppedAt ?? -1];
   const loss =

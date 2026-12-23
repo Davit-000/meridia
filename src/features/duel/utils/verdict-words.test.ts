@@ -20,7 +20,7 @@ it('names the winner, and what cost the other side the most', () => {
 it('says what made the difference when nothing stopped', () => {
   expect(words(['slope-clinometer'], ['ridge-altimeter'])).toEqual({
     title: 'Your AI wins, 15 to 9',
-    why: 'Its Ridge Altimeter brought 15 points, and you had none.',
+    why: 'Your AI’s Ridge Altimeter brought 15 points, and you had none.',
   });
 });
 

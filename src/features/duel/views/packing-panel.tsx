@@ -4,21 +4,16 @@ import type {TripSlug} from '#/features/trips/data/trips';
 import {BackpackIcon, SquareIcon} from 'lucide-react';
 
 import {AiTaskStatus} from '#/components/common/ai-task-status';
-import {LimitMeter} from '#/components/common/limit-meter';
 import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
-import {MISSIONS} from '#/features/duel/data/missions';
-import {kitItems, mostPoints} from '#/features/duel/utils/duel-rules';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {useDuel} from '#/features/duel/views/duel-provider';
+import {PackingBar} from '#/features/duel/views/packing-bar';
 import {PackingList} from '#/features/duel/views/packing-list';
-import {kitTotals} from '#/features/reservations/utils/kit';
 import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
-import {cn} from '#/utils/cn';
-import {formatPrice, formatWeight} from '#/utils/format';
 
 const RIVALS = {
   own: 'my AI',
@@ -34,8 +29,6 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
   const answerer = useAnswerer();
   const scripted = useIsScripted();
   const kit = duel.kitFor(place);
-  const {budgetUsd, maxWeightGrams} = MISSIONS[place];
-  const {priceUsd, weightGrams} = kitTotals(kitItems(kit));
   const busy = duel.status !== 'idle';
 
   return (
@@ -55,25 +48,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
         running={`${ANSWERER_WORDS[duel.packer ?? 'own'].subject} is packing. It gets the same list, and not your kit`}
         problem={duel.problem}
       />
-      <div
-        className={cn(
-          'sticky z-20 -mx-4.5 flex flex-col gap-2.5 border-t bg-background px-4.5 py-3 md:mx-0 md:px-0',
-          // Above the notice of the scripted demo.
-          scripted ? 'bottom-14 sm:bottom-16' : 'bottom-0',
-        )}
-      >
-        <div className="flex gap-5">
-          <LimitMeter
-            share={priceUsd / budgetUsd}
-            amount={formatPrice(priceUsd)}
-            limit={formatPrice(budgetUsd)}
-          />
-          <LimitMeter
-            share={weightGrams / maxWeightGrams}
-            amount={formatWeight(weightGrams)}
-            limit={formatWeight(maxWeightGrams)}
-          />
-        </div>
+      <PackingBar place={place} kit={kit}>
         {busy ? null : (
           <AiOffer
             compact
@@ -102,14 +77,9 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
               <BackpackIcon data-icon="inline-start" />
               Now {RIVALS[answerer ?? 'own']} packs
             </Button>
-            {kit.length > 0 ? (
-              <Text className="text-sm tabular-nums">
-                Your kit: up to {mostPoints(place, kit)} points
-              </Text>
-            ) : null}
           </div>
         )}
-      </div>
+      </PackingBar>
       {busy ? null : (
         <Text variant="small">
           {scripted ? null : (

@@ -32,6 +32,11 @@ type KitReportProps = Readonly<{
 export const KitReport: FC<KitReportProps> = ({run, side, title, checkFit}) => {
   const {answers, kit} = tryKit(run.duel.place, run.duel[side]);
   const {priceUsd, weightGrams} = kitTotals(kitItems(kit));
+  /** The rules have the same one for all of them, and a link has none. */
+  const reasonFor = (slug: string) =>
+    run.rival === 'scripted'
+      ? undefined
+      : run.packed.find((item) => item.slug === slug)?.reason;
   const misfits = kit.flatMap((slug) => {
     const check = checkFit(slug);
     return check && !check.fits ? {slug, text: check.text} : [];
@@ -41,7 +46,7 @@ export const KitReport: FC<KitReportProps> = ({run, side, title, checkFit}) => {
     <SectionCard
       title={title}
       description={`${formatPrice(priceUsd)}, ${formatWeight(weightGrams)}.${
-        side === 'theirs' && run.answerer === 'scripted'
+        side === 'theirs' && run.rival === 'scripted'
           ? ' Packed by a fixed rule, not an AI: the most points for the money.'
           : ''
       }`}
@@ -64,10 +69,9 @@ export const KitReport: FC<KitReportProps> = ({run, side, title, checkFit}) => {
                 <ItemDescription className="line-clamp-none">
                   {reason ?? 'It worked to the last stop.'}
                 </ItemDescription>
-                {side === 'theirs' && run.answerer !== 'scripted' ? (
+                {side === 'theirs' && reasonFor(slug) ? (
                   <ItemDescription className="line-clamp-none">
-                    Why it was packed:{' '}
-                    {run.packed.find((item) => item.slug === slug)?.reason}
+                    Why it was packed: {reasonFor(slug)}
                   </ItemDescription>
                 ) : null}
               </ItemContent>

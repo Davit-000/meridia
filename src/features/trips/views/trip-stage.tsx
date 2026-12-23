@@ -37,7 +37,8 @@ type TripStageProps = Readonly<{
   show: StageShow;
   /** Another path cannot be chosen now. */
   busy: boolean;
-  onChoose: (place: TripSlug) => void;
+  /** Missing where the path is given. */
+  onChoose?: (place: TripSlug) => void;
   /** The past night is on the map, and not today's forecast. */
   night?: boolean;
   /** Lies over the map. */
@@ -90,7 +91,9 @@ export const TripStage: FC<TripStageProps> = ({
       >
         {lead}
       </Text>
-      <PathChoice place={trip.slug} disabled={busy} onChoose={onChoose} />
+      {onChoose ? (
+        <PathChoice place={trip.slug} disabled={busy} onChoose={onChoose} />
+      ) : null}
     </div>
 
     <div
