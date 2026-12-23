@@ -7,6 +7,7 @@ import type {Screen} from '#/features/duel/utils/kept-duel';
 import type {TripSlug} from '#/features/trips/data/trips';
 import type {Answered} from '#/features/visitor-ai/utils/answerer';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
+import type {VisitorAiTask} from '#/integrations/ai-connect/use-visitor-ai';
 
 import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
@@ -25,37 +26,37 @@ import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
-type DuelContext = Readonly<{
-  /** Missing until the browser has said what the tab kept. */
-  screen?: Screen;
-  show: (screen: Screen) => void;
-  kitFor: (place: TripSlug) => DuelKit;
-  pack: (place: TripSlug, kit: DuelKit) => void;
-  /** The visitor has seen this night, so the AI is told of it too. */
-  knows: (place: TripSlug) => boolean;
-  /** The note that their AI finds in its sheet, for one game. */
-  note?: NoteChoice;
-  slip: (note: NoteChoice | undefined) => void;
-  /** What they wrote for a note of their own. It stays in this tab. */
-  ownNote?: string;
-  writeNote: (text: string) => void;
+type DuelContext = Readonly<
   /** `waiting` for the visitor to connect, `running` while their AI packs. */
-  status: 'idle' | 'waiting' | 'running';
-  problem?: string;
-  /** Who packs now. */
-  packer?: Answered;
-  /** The path that they pack for, or will once the visitor has connected. */
-  packsAt?: TripSlug;
-  challengeAi: (place: TripSlug) => void;
-  challengeRules: (place: TripSlug) => void;
-  /** Tests the visitor's kit against the one in a friend's link. */
-  answerFriend: (challenge: Challenge) => void;
-  stop: () => void;
-  /** The game on the map. */
-  run?: DuelRun;
-  /** Takes it off the map. The visitor's kit stays. */
-  clear: () => void;
-}>;
+  VisitorAiTask & {
+    /** Missing until the browser has said what the tab kept. */
+    screen?: Screen;
+    show: (screen: Screen) => void;
+    kitFor: (place: TripSlug) => DuelKit;
+    pack: (place: TripSlug, kit: DuelKit) => void;
+    /** The visitor has seen this night, so the AI is told of it too. */
+    knows: (place: TripSlug) => boolean;
+    /** The note that their AI finds in its sheet, for one game. */
+    note?: NoteChoice;
+    slip: (note: NoteChoice | undefined) => void;
+    /** What they wrote for a note of their own. It stays in this tab. */
+    ownNote?: string;
+    writeNote: (text: string) => void;
+    /** Who packs now. */
+    packer?: Answered;
+    /** The path that they pack for, or will once the visitor has connected. */
+    packsAt?: TripSlug;
+    challengeAi: (place: TripSlug) => void;
+    challengeRules: (place: TripSlug) => void;
+    /** Tests the visitor's kit against the one in a friend's link. */
+    answerFriend: (challenge: Challenge) => void;
+    stop: () => void;
+    /** The game on the map. */
+    run?: DuelRun;
+    /** Takes it off the map. The visitor's kit stays. */
+    clear: () => void;
+  }
+>;
 
 const Context = createContext<DuelContext | null>(null);
 
@@ -77,7 +78,8 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const [run, setRun] = useState<DuelRun>();
   const [packer, setPacker] = useState<Answered>();
   const [packsAt, setPacksAt] = useState<TripSlug>();
-  const {start, stop, status, problem} = useVisitorAi({
+  const {start, stop, ...ai} = useVisitorAi({
+    name: 'game',
     requests: DUEL_REQUESTS,
   });
 
@@ -198,10 +200,9 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
             // An empty note is none.
             ...(kept.note === 'own' && !ownNote.trim() && {note: undefined}),
           }),
-        status,
-        problem,
+        ...ai,
         packer,
-        packsAt: status === 'idle' ? undefined : packsAt,
+        packsAt: ai.status === 'idle' ? undefined : packsAt,
         challengeAi,
         challengeRules,
         answerFriend,

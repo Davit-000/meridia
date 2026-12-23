@@ -132,7 +132,8 @@ export const planKit = async ({
   const model = tracedSession(session, SURFACE, onRequest);
   const guard = createChatGuard(guards);
   const stock: Record<string, number> = {};
-  let readGuide = false;
+  /** The tools that gave a result. */
+  const looked = new Set<string>();
   const question: Array<ChatMessage> = [
     {role: 'system', content: brief ? PROMPT.brief : PROMPT.full},
     {role: 'user', content: describeTrip(trip)},
@@ -185,7 +186,7 @@ export const planKit = async ({
       }));
       found.forEach(({slug, available}) => (stock[slug] = available));
       const status = isToolError(result) ? 'failed' : 'done';
-      readGuide ||= call.name === TOOL.getGuide && status === 'done';
+      if (status === 'done') looked.add(call.name);
       onStep({...call, status, found});
     },
   }).catch((error: unknown) => {
@@ -202,8 +203,8 @@ export const planKit = async ({
     role: 'user',
     content: `Write the plan for this trip. ${inShape(KitPlanSchema)}`,
   };
-  /** Why the shop refused the last plan, for the visitor. */
-  let refusal = '';
+  /** What the shop said to each plan, in words for the visitor. */
+  const refusals: Array<string | null> = [];
   const plan = await chat
     .answer({
       // Keeps the tool results in the envelopes the loop sent them in.
@@ -213,7 +214,7 @@ export const planKit = async ({
       ]),
       given,
       findProblem: tracedCheck(SURFACE, (written) => {
-        refusal = planRefusal(written, stock, trip, checkFit) ?? '';
+        refusals.push(planRefusal(written, stock, trip, checkFit));
         return planProblem(written, stock, trip, checkFit);
       }),
       signal,
@@ -222,10 +223,10 @@ export const planKit = async ({
       if (!(error instanceof UnusableAnswer)) throw error;
       if (error.because !== 'refused') throw error;
       throw new UnusableAnswer(
-        `The shop refused the plan${error.answers > 1 ? ', and the corrected one as well' : ''}. ${refusal} Try again, or change the trip.`,
+        `The shop refused the plan${error.answers > 1 ? ', and the corrected one as well' : ''}. ${refusals.at(-1)} Try again, or change the trip.`,
         error,
       );
     });
-  // Without a guide it is the model's own, and the page says it is ours.
-  return readGuide ? plan : {...plan, advice: []};
+  // Advice that comes from no guide is made up.
+  return looked.has(TOOL.getGuide) ? plan : {...plan, advice: []};
 };

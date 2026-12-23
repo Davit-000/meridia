@@ -17,6 +17,9 @@ import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 import {useOwnAccount} from '#/features/visitor-ai/hooks/use-own-account';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
+import {LeftTask} from '#/features/visitor-ai/views/left-task';
+import {PlanOffer} from '#/features/visitor-ai/views/plan-offer';
+import {WaitingTime} from '#/features/visitor-ai/views/waiting-time';
 
 const RIVALS = {free: 'the free AI', scripted: 'the script'} as const;
 
@@ -49,6 +52,14 @@ export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
         running={`${subjectOf(duel.packer ?? {answerer: 'own'})} is packing. It gets the same list${duel.note ? ', your note' : ''} and not your kit`}
         problem={duel.problem}
       />
+      <WaitingTime since={duel.startedAt} />
+      <PlanOffer refusal={duel.refusal} />
+      <LeftTask
+        left={kit.length > 0 ? duel.left : undefined}
+        onGoOn={() => duel.challengeAi(place)}
+      >
+        You wanted it to pack a kit before you signed in.
+      </LeftTask>
       <PackingBar place={place} kit={kit}>
         {busy ? null : (
           <AiOffer
