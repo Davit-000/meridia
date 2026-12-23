@@ -3,11 +3,9 @@ import type {PlannerScreen} from '#/features/planner/hooks/use-planner-screen';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 import type {PlanRun} from '#/features/planner/utils/plan-run';
 
-import {ArrowLeftIcon} from 'lucide-react';
-
 import {AiTaskStatus} from '#/components/common/ai-task-status';
 import {Text} from '#/components/common/text';
-import {Button} from '#/components/ui/button';
+import {TextLink} from '#/components/router/text-link';
 import {TripForm} from '#/features/planner/forms/trip-form/trip-form';
 import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
 import {foundIn} from '#/features/planner/views/plan-log';
@@ -40,17 +38,15 @@ type PlannerPanelProps = Readonly<{
   /** The plan, once the map has shown how it came about. */
   plan?: KitPlan;
   onSkip: () => void;
-  onBack: () => void;
 }>;
 
 /** Beside the map: the trip and its button, the run, and then the kit. */
 export const PlannerPanel: FC<PlannerPanelProps> = ({
-  screen: {form, trip, open, setOpen, shown, working},
+  screen: {form, trip, open, setOpen, run, shown, working},
   plan,
   onSkip,
-  onBack,
 }) => {
-  const {run, status, problem, stop, clear} = usePlanner();
+  const {status, problem, stop, clear} = usePlanner();
   const replaying = shown?.plan !== undefined && !plan;
 
   return (
@@ -100,14 +96,9 @@ export const PlannerPanel: FC<PlannerPanelProps> = ({
       <div className="flex flex-col items-start gap-3">
         {shown ? null : <AiOffer compact requests={BRIEF_PLAN_REQUESTS} />}
         {working ? null : (
-          <Button
-            variant="link"
-            className="h-auto p-0 text-sm has-[>svg]:px-0"
-            onClick={onBack}
-          >
-            <ArrowLeftIcon data-icon="inline-start" />
-            Back to the game
-          </Button>
+          <TextLink to="/" className="text-sm">
+            Or pack a kit yourself, against an AI
+          </TextLink>
         )}
       </div>
     </>

@@ -5,28 +5,36 @@ import {useState} from 'react';
 import {useTripForm} from '#/features/planner/hooks/use-trip-form';
 import {usePlanner} from '#/features/planner/views/planner-provider';
 import {TRIPS} from '#/features/trips/data/trips';
+import {
+  choosePlace,
+  useChosenPlace,
+  useStayAt,
+} from '#/features/trips/hooks/use-chosen-place';
 import {useConditionsQuery} from '#/features/trips/queries/use-conditions-query';
 
 /** The trip that is asked for, its forecast, and the plan on the map. */
-export const usePlannerScreen = (
-  /** A path that is given, in place of the one that the visitor chose. */
-  given?: TripSlug,
-) => {
-  const {run, status, makePlan, clear} = usePlanner();
+export const usePlannerScreen = () => {
+  const {run: last, status, makePlan, clear} = usePlanner();
+  const chosen = useChosenPlace();
   const [open, setOpen] = useState(false);
-  const {form, trip, choose} = useTripForm({
+  const working = status === 'running';
+  const workingAt = working ? last?.trip.place : undefined;
+  useStayAt(workingAt);
+  const place = TRIPS[workingAt ?? chosen];
+  const {form, trip} = useTripForm({
+    place: place.slug,
     onPlan: (next) => {
       setOpen(false);
       makePlan(next);
     },
     onInvalid: () => setOpen(true),
   });
-  const working = status === 'running';
+  /** The last run, unless the visitor chose another path since. */
+  const run = last?.trip.place === place.slug ? last : undefined;
   /** The run on the map: one at work, or one that ended with a plan. */
   const shown = run && (working || run.plan) ? run : undefined;
   const asked = shown?.trip ?? trip;
   const days = Number.isInteger(asked.days) && asked.days > 0 ? asked.days : 1;
-  const place = TRIPS[given ?? asked.place];
   const {data: conditions, isError} = useConditionsQuery(place.slug, days);
 
   return {
@@ -37,14 +45,15 @@ export const usePlannerScreen = (
     setOpen,
     choose: (next: TripSlug) => {
       // The map shows the new place, and not the plan for the last one.
-      if (run && run.trip.place !== next) clear();
-      choose(next);
+      if (last && last.trip.place !== next) clear();
+      choosePlace(next);
     },
     place,
     days,
     conditions,
     noForecast: isError,
     working,
+    run,
     shown,
   };
 };

@@ -5,6 +5,7 @@ import {BackpackIcon, SquareIcon} from 'lucide-react';
 
 import {AiTaskStatus} from '#/components/common/ai-task-status';
 import {Text} from '#/components/common/text';
+import {TextLink} from '#/components/router/text-link';
 import {Button} from '#/components/ui/button';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {useDuel} from '#/features/duel/views/duel-provider';
@@ -22,10 +23,10 @@ const RIVALS = {
   scripted: 'the script',
 } as const;
 
-type PackingPanelProps = Readonly<{place: TripSlug; onPlan: () => void}>;
+type PackingPanelProps = Readonly<{place: TripSlug}>;
 
 /** The visitor packs here by tapping, and then their AI does the same. */
-export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
+export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
   const duel = useDuel();
   const answerer = useAnswerer();
   const scripted = useIsScripted();
@@ -98,13 +99,9 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
               that take the most points for the money.{' '}
             </>
           )}
-          <Button
-            variant="link"
-            className="h-auto p-0 text-sm"
-            onClick={onPlan}
-          >
+          <TextLink to="/planner" className="text-sm">
             Have a kit planned instead
-          </Button>
+          </TextLink>
         </Text>
       )}
     </div>

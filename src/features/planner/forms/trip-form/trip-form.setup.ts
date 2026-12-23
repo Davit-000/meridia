@@ -4,7 +4,7 @@ import type {TripSlug} from '#/features/trips/data/trips';
 import {formOptions} from '@tanstack/react-form';
 
 import {TripSchema} from '#/features/planner/forms/trip-form/trip-form.schema';
-import {keepTrip} from '#/features/planner/utils/kept-trip';
+import {keepTrip} from '#/features/planner/utils/kept-trips';
 import {TRIPS} from '#/features/trips/data/trips';
 
 /** What the form starts with for a place. */

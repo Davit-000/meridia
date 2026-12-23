@@ -21,6 +21,7 @@ import {
   keptDuel,
 } from '#/features/duel/utils/kept-duel';
 import {packByRules} from '#/features/duel/utils/pack-by-rules';
+import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
@@ -43,6 +44,8 @@ type DuelContext = Readonly<{
   problem?: string;
   /** Who packs now. */
   packer?: Answerer;
+  /** The path that they pack for, or will once the visitor has connected. */
+  packsAt?: TripSlug;
   challengeAi: (place: TripSlug) => void;
   challengeRules: (place: TripSlug) => void;
   /** Tests the visitor's kit against the one in a friend's link. */
@@ -73,6 +76,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const [restored, setRestored] = useState(false);
   const [run, setRun] = useState<DuelRun>();
   const [packer, setPacker] = useState<Answerer>();
+  const [packsAt, setPacksAt] = useState<TripSlug>();
   const {start, stop, status, problem} = useVisitorAi({
     requests: DUEL_REQUESTS,
   });
@@ -123,6 +127,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
 
   const challengeAi = (place: TripSlug) => {
     const mine = kitFor(place);
+    setPacksAt(place);
     const note = kept.note && {
       choice: kept.note,
       ...noteFor(place, kept.note, kept.ownNote ?? ''),
@@ -152,7 +157,10 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         toast.success('Both kits are packed', {
           action: {
             label: 'View',
-            onClick: () => void router.navigate({to: '/'}),
+            onClick: () => {
+              choosePlace(place);
+              void router.navigate({to: '/'});
+            },
           },
         });
       }
@@ -193,6 +201,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         status,
         problem,
         packer,
+        packsAt: status === 'idle' ? undefined : packsAt,
         challengeAi,
         challengeRules,
         answerFriend,

@@ -6,7 +6,7 @@ import {
 
 import {readChallenge} from '#/features/duel/utils/challenge-link';
 import {BrokenChallenge} from '#/features/duel/views/broken-challenge';
-import {FirstScreen} from '#/features/duel/views/first-screen';
+import {GameScreen} from '#/features/duel/views/game-screen';
 import {TRIPS} from '#/features/trips/data/trips';
 
 /** A path of ours by its name in an address, or undefined. */
@@ -47,7 +47,7 @@ function ChallengePage() {
   if (!trip || (hydrated && !challenge)) return <BrokenChallenge />;
 
   return (
-    <FirstScreen
+    <GameScreen
       // Another link in the same tab starts afresh.
       key={place + letters}
       challenge={{place: trip.slug, kit: challenge?.kit}}

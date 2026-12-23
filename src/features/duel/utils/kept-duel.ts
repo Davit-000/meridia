@@ -4,8 +4,8 @@ import {NOTE_IDS, OWN_NOTE_LENGTH} from '#/features/duel/data/notes';
 import {TRIP_SLUGS} from '#/features/trips/data/trips';
 
 const KeptSchema = z.object({
-  /** What the first screen is for: the choice, a kit by hand, or a plan. */
-  screen: z.enum(['start', 'pack', 'plan']),
+  /** The way in, or the kit being packed. A tab can still hold older ones. */
+  screen: z.enum(['start', 'pack']).catch('start'),
   /** What the visitor packed for each path. */
   kits: z.partialRecord(z.enum(TRIP_SLUGS), z.array(z.string())),
   /** The paths whose night they have seen. */
