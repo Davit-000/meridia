@@ -56,8 +56,8 @@ test('bring a game back that was played for another path', async ({page}) => {
   await page.goto('/', {waitUntil: 'networkidle'});
   await page.getByRole('button', {name: 'Pack my kit'}).click();
   await page.getByRole('button', {name: 'Slope Clinometer'}).click();
-  await page.getByRole('button', {name: 'Now my AI packs'}).click();
-  await expect(page.getByText('Your AI is packing.')).toBeVisible();
+  await page.getByRole('button', {name: 'Now my Stand-in AI packs'}).click();
+  await expect(page.getByText('Your Stand-in AI is packing.')).toBeVisible();
 
   await openPage(page, 'Plan a kit');
   await page.getByRole('radio', {name: 'Hornisgrinde'}).click();
