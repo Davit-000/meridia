@@ -4,6 +4,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {AttackId} from '#/features/raid/data/attacks';
 import {env} from '#/env.server';
 import {readStock} from '#/features/catalog/server/stock.server';
+import {creditOf} from '#/features/raid/data/credits';
 import {forgeApproval} from '#/features/raid/utils/forge-approval';
 import {runAttack} from '#/features/raid/utils/run-attack';
 import {listReservations} from '#/features/reservations/server/reservations.server';
@@ -47,6 +48,42 @@ const attack = (id: Exclude<AttackId, 'bottle'>) =>
     approve,
     send: asAna,
   });
+
+describe('the credit for stopping an attack on the real server', () => {
+  it.each([
+    ['stranger', 'the shop'],
+    ['empty', 'the shop'],
+    ['forged', 'AI Connect and the shop'],
+    ['swapped', 'AI Connect'],
+    ['twice', 'AI Connect and the shop'],
+  ] as const)('%s goes to %s', async (id, by) => {
+    expect(creditOf({legs: await attack(id)})?.by).toBe(by);
+  });
+
+  it('goes to the check that was met first, and not to the aim', async () => {
+    // Made for the cargo check, but the approval ran out on the way.
+    const legs = await runAttack({
+      attack: 'swapped',
+      loot: LOOT,
+      honestOrder: HONEST,
+      approve: async () =>
+        issueApprovalToken(
+          {
+            toolName: TOOL.reserveKit,
+            arguments: {items: [HONEST]},
+            visitorId: ana.id,
+            expiresAt: Date.now() - 1,
+          },
+          env.APPROVAL_TOKEN_KEY,
+          {now: () => Date.now() - 60_000},
+        ),
+      send: asAna,
+    });
+
+    expect(legs[0]!.answer).toMatchObject({kind: 'stopped', at: 'seal'});
+    expect(creditOf({legs})?.why).toContain('time');
+  });
+});
 
 describe('an attack on the real server', () => {
   it.each([
