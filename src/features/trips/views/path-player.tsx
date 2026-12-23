@@ -24,7 +24,7 @@ type PathPlayerProps = Readonly<{
   /** Missing while the light belongs to the AI. */
   walk?: Readonly<{
     onToggle: () => void;
-    onLeaveAt: (metres: number) => void;
+    onLeaveAt?: (metres: number) => void;
   }>;
 }>;
 
@@ -101,8 +101,8 @@ export const PathPlayer: FC<PathPlayerProps> = ({
           max={length}
           step={10}
           value={[light]}
-          disabled={!walk}
-          onValueChange={([metres = 0]) => walk?.onLeaveAt(metres)}
+          disabled={!walk?.onLeaveAt}
+          onValueChange={([metres = 0]) => walk?.onLeaveAt?.(metres)}
           paceMs={paceMs}
           tone={byAi ? 'primary' : 'foreground'}
           className="-mt-1"

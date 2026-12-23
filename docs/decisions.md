@@ -245,3 +245,31 @@ The shop has a new check with it. An instrument whose published limits do not co
 **What moves can be stopped.** The walk has a button and a slider, and rests out of view, in a hidden tab, and for a visitor who asked for less motion. When it rests, the relief is not drawn again, which spares the battery.
 
 **Consequences:** the title names the path, so it changes with it. One sentence below it has to say whose AI it is and what the shop does. That the shop holds no key is left to what a run cost, below the kit. The server sends the fields no more, so the page became a little smaller.
+
+---
+
+## D20 — The visitor plays against their own AI
+
+**Decided:** 2026-12-23
+
+**Decision.** The first screen asks for a game. The visitor packs a kit by tapping, their AI packs another from the same list, and one real past night tests both. The shop counts the points and names the winner. Having a kit planned without a game is a link below the one button, so D12 and D19 stay true from there on.
+
+![The night on Mount Aragats, on a laptop and a phone](screenshots/worst-night.jpg)
+
+**The rules.** Each path has a mission: ten questions, one instrument for each, and limits on price and weight. An answer brings its points at every stop that its instrument reached, and questions about water only at water. An instrument stops for good at the first stop that is colder than its published limit. More points win, then the cheaper kit, then the lighter one.
+
+**Why these points.** Every instrument measures something else, so nothing can be swapped for a tougher one, and counting only what survives would leave one kit that always wins. `balance.test.ts` tries every kit within the limits. On each path 8 to 13 kits come within 10% of the best, and at least three of them are quite different. An average full kit gets about two thirds. Twenty-four simple rules, such as the most points for the money among what works at -10 °C, get 95% at most. A first set of missions failed here: one of those rules packed the best kit on two paths.
+
+**Both know the same.** The AI gets the sheet that the visitor sees, and neither is told how cold it gets. Who plays a path again has seen its night, so the other side is told of it too. The page says what the best kit would have brought, but not which it was.
+
+**The worst night is not the coldest.** On the coldest nights of Mount Aragats most instruments stop at the first stop, and nothing is left to play. The worst night is the one of 3,652 that stops the most instruments after they set off, and of several the one with the coldest stop. The page says so. Wind stops nothing, since no gust came near a published limit, and neither does rain, since no limit speaks of it. Battery hours are left out as well: they would have stopped nothing that the cold did not.
+
+**Where the night comes from.** `scripts/find-worst-nights.ts` asked Open-Meteo's archive once, for 2016 to 2025, and wrote three nights down. A weather model worked these values out, and the page never calls them measured. They are under CC BY 4.0 and credited beside the numbers. The site asks for no past weather.
+
+**The night looks like no forecast.** It has colours of its own in both themes, its date in place of the title, and a clock. The ground is white above the height at which it froze at that hour, worked out from the lowest and the highest stop.
+
+**Free answers.** The AI's kit takes one request, and one more if the shop refuses it. The night takes none. When the AI fails or is stopped, the visitor's kit stays, and fixed rules can play instead. They are named as no AI. They do not think of the cold, and beat 57 to 75% of the full kits, so that a visitor who does think of it can win.
+
+**Reserving** stays what it was: a kit goes through today's forecast, the passkey, and a second person above $500. The game itself reserves nothing.
+
+**Consequences:** having a kit planned takes one press more. Two kits and a path are all that it takes to work a game out again, which a link could carry. The points belong to the limits of the instruments and the nights, so changing one of these means choosing the points again, and the test says when.

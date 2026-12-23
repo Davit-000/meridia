@@ -20,6 +20,12 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
     file: 'src/features/catalog/utils/find-filters.ts',
   },
   {
+    part: 'Game',
+    does: 'The visitor’s AI packs a kit against them: one request, one checked JSON object, and one more to correct it. The shop plays the night and counts the points.',
+    api: 'session.chat, responseFormat',
+    file: 'src/features/duel/utils/pack-with-ai.ts',
+  },
+  {
     part: 'Kit planner',
     does: 'An agent loop over read-only tools, shown on a real map as it runs, then a plan the shop checks against the forecast, the stock and the limits.',
     api: 'runConversation, createChatGuard',

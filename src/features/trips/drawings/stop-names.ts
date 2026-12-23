@@ -79,7 +79,10 @@ export const arrangeNames = (
     flag,
     box: flag.querySelector('circle')!.getBoundingClientRect(),
   }));
-  const kept: Array<DOMRect> = [];
+  // What lies over the map, such as a clock.
+  const kept = [
+    ...(map.parentElement?.querySelectorAll('[data-keep-clear]') ?? []),
+  ].map((part) => part.getBoundingClientRect());
   flags
     .map((flag) => {
       const stop = stops[Number(flag.dataset.stop)]!;

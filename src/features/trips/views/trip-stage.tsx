@@ -20,7 +20,8 @@ export type StageShow = Readonly<{
   playing: boolean;
   walk?: Readonly<{
     onToggle: () => void;
-    onLeaveAt: (metres: number) => void;
+    /** Missing where the light cannot be put somewhere. */
+    onLeaveAt?: (metres: number) => void;
   }>;
 }>;
 
@@ -76,11 +77,15 @@ export const TripStage: FC<TripStageProps> = ({
       <Heading
         level={1}
         size="stage"
-        className="@6xl/page:w-max @6xl/page:max-w-[35rem]"
+        // Room for the longest text of each, so that the map stays where it is.
+        className="min-h-[2lh] @3xl/page:min-h-0 @6xl/page:w-max @6xl/page:max-w-[35rem]"
       >
         {title}
       </Heading>
-      <Text variant="muted" className="max-w-none text-sm @3xl/page:text-base">
+      <Text
+        variant="muted"
+        className="min-h-[2lh] max-w-none text-sm @3xl/page:text-base @6xl/page:min-h-0"
+      >
         {lead}
       </Text>
       <PathChoice place={trip.slug} disabled={busy} onChoose={onChoose} />
@@ -105,6 +110,10 @@ export const TripStage: FC<TripStageProps> = ({
       {overMap}
     </div>
 
+    {night ? (
+      // Keeps the words of the player off the snow.
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-52 bg-linear-to-t from-background from-40% to-transparent @6xl/page:block" />
+    ) : null}
     <div className="relative z-1 @6xl/page:col-start-2 @6xl/page:row-start-2 @6xl/page:self-end @6xl/page:pb-6">
       <PathPlayer
         trip={trip}

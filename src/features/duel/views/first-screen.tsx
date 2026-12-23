@@ -85,12 +85,12 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
         ? {
             title: `Pack for ${called}`,
             lead: duel.knows(place)
-              ? 'You have seen the night, so this time your AI is told how cold it gets too.'
+              ? 'You have seen its worst night, so this time the other side is told how cold it gets too.'
               : 'Its worst night in ten years is coming. Neither of you is told how cold it gets.',
           }
         : {
             title: `Out-pack your AI on ${called}`,
-            lead: 'You both pack for the same path. Then its worst night in ten years comes, and the shop counts what each kit brings home.',
+            lead: 'You each pack a kit. Then the worst night in ten years there shows whose is better.',
           };
 
   return (
@@ -105,14 +105,16 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
           night
             ? {
                 scene: night.scene,
-                note: night.over ? null : (
-                  <NightNote
-                    beat={night.now}
-                    names={{mine: 'you', theirs: rival}}
-                  />
-                ),
+                note:
+                  night.over || night.now.stop === undefined ? null : (
+                    <NightNote
+                      beat={night.now}
+                      names={{mine: 'you', theirs: rival}}
+                    />
+                  ),
                 noteAt: night.over ? undefined : night.now.stop,
                 playing: !night.over,
+                walk: {onToggle: night.over ? night.again : night.skip},
               }
             : {
                 scene: show.scene,
@@ -137,7 +139,8 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
           night ? (
             <div
               aria-hidden="true"
-              className="absolute top-4 right-4 text-right font-display text-3xl tabular-nums @6xl/page:top-10 @6xl/page:right-10 @6xl/page:text-5xl"
+              data-keep-clear
+              className="absolute top-4 right-4 rounded-lg bg-background/75 px-2 text-right font-display text-3xl tabular-nums @6xl/page:top-10 @6xl/page:right-10 @6xl/page:text-5xl"
             >
               {clockAt(night.now.hour)}
             </div>

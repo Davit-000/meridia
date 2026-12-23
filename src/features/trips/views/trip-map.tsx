@@ -29,12 +29,26 @@ type TripMapProps = Readonly<{
   usedAt?: ReadonlyMap<number, ReadonlyArray<string>>;
 }>;
 
-/** A light on the path. Two of them go side by side. */
-const Lamp: FC<{x?: number; className: string}> = ({x = 0, className}) => (
-  <g transform={`translate(${x} 0)`} className={className}>
+/** Two lights hang over the path side by side, clear of the stop below them. */
+const PAIR = {left: {x: -9, y: -26}, right: {x: 9, y: -26}};
+
+/** A light on the path. */
+const Lamp: FC<{side?: keyof typeof PAIR; className: string}> = ({
+  side,
+  className,
+}) => (
+  <g
+    transform={side && `translate(${PAIR[side].x} ${PAIR[side].y})`}
+    className={className}
+  >
     <circle r="16" className="fill-current opacity-20" />
     <circle r="10" className="fill-current opacity-30" />
-    <circle r="6" strokeWidth="2.5" className="stroke-current" />
+    <circle
+      r="6"
+      strokeWidth="2.5"
+      data-keep-clear={side && true}
+      className="stroke-current"
+    />
   </g>
 );
 
@@ -168,8 +182,8 @@ export const TripMap: FC<TripMapProps> = ({
           <path data-part="beam" strokeWidth="1.5" className="stroke-current" />
           {scene.rival ? (
             <>
-              <Lamp x={-10} className="fill-lamp text-lamp" />
-              <Lamp x={10} className="fill-background text-primary" />
+              <Lamp side="left" className="fill-lamp text-lamp" />
+              <Lamp side="right" className="fill-background text-primary" />
             </>
           ) : (
             <Lamp className={scene.byAi ? 'fill-background' : 'fill-lamp'} />

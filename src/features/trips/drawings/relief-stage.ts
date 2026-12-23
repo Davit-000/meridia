@@ -210,9 +210,10 @@ export const openReliefStage = (
       const top =
         svg.getBoundingClientRect().top - map.getBoundingClientRect().top;
       const height = note.offsetHeight;
-      const over = top + at.y * unit - 24;
+      const above = scene.rival ? 24 + 26 * unit : 24;
+      const over = top + at.y * unit - above;
       // Without room above the light, it goes below.
-      const y = over > height + 4 ? over : over + 48 + height;
+      const y = over > height + 4 ? over : over + above + 24 + height;
       note.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };

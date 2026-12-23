@@ -1,16 +1,19 @@
-import type {DuelKit} from '#/features/duel/utils/duel-rules';
-import type {TripSlug} from '#/features/trips/data/trips';
+import {z} from 'zod';
 
-/** What the first screen is for: the choice, a kit by hand, or a plan. */
-export type Screen = 'start' | 'pack' | 'plan';
+import {TRIP_SLUGS} from '#/features/trips/data/trips';
 
-type Kept = Readonly<{
-  screen: Screen;
+const KeptSchema = z.object({
+  /** What the first screen is for: the choice, a kit by hand, or a plan. */
+  screen: z.enum(['start', 'pack', 'plan']),
   /** What the visitor packed for each path. */
-  kits: Readonly<Partial<Record<TripSlug, DuelKit>>>;
+  kits: z.partialRecord(z.enum(TRIP_SLUGS), z.array(z.string())),
   /** The paths whose night they have seen. */
-  seen: ReadonlyArray<TripSlug>;
-}>;
+  seen: z.array(z.enum(TRIP_SLUGS)),
+});
+
+type Kept = z.infer<typeof KeptSchema>;
+
+export type Screen = Kept['screen'];
 
 export const NOTHING_KEPT: Kept = {screen: 'start', kits: {}, seen: []};
 
@@ -27,8 +30,7 @@ export const keepDuel = (kept: Kept) => {
 
 export const keptDuel = (): Kept => {
   try {
-    const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as unknown;
-    return kept ? {...NOTHING_KEPT, ...(kept as Kept)} : NOTHING_KEPT;
+    return KeptSchema.parse(JSON.parse(sessionStorage.getItem(KEY) ?? 'null'));
   } catch {
     return NOTHING_KEPT;
   }

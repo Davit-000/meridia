@@ -11,19 +11,20 @@ import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
 import {toast} from 'sonner';
 
-import {arrivalsC} from '#/features/duel/utils/duel-rules';
+import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
+import {arrivalsC, kitProblem} from '#/features/duel/utils/duel-rules';
 import {
   NOTHING_KEPT,
   keepDuel,
   keptDuel,
 } from '#/features/duel/utils/kept-duel';
 import {RULE_REASON, packByRules} from '#/features/duel/utils/pack-by-rules';
-import {DUEL_REQUESTS} from '#/features/duel/utils/pack-with-ai';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
 type DuelContext = Readonly<{
-  screen: Screen;
+  /** Missing until the browser has said what the tab kept. */
+  screen?: Screen;
   show: (screen: Screen) => void;
   kitFor: (place: TripSlug) => DuelKit;
   pack: (place: TripSlug, kit: DuelKit) => void;
@@ -59,6 +60,7 @@ type DuelProviderProps = Readonly<{children: ReactNode}>;
 export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const router = useRouter();
   const [kept, setKept] = useState(NOTHING_KEPT);
+  const [restored, setRestored] = useState(false);
   const [run, setRun] = useState<DuelRun>();
   const [packer, setPacker] = useState<Answerer>();
   const {start, stop, status, problem} = useVisitorAi({
@@ -66,7 +68,10 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   });
 
   // After the first render, which has to match what the server sent.
-  useEffect(() => setKept(keptDuel()), []);
+  useEffect(() => {
+    setKept(keptDuel());
+    setRestored(true);
+  }, []);
 
   const keep = (change: Partial<typeof kept>) =>
     setKept((current) => {
@@ -74,7 +79,11 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
       keepDuel(next);
       return next;
     });
-  const kitFor = (place: TripSlug) => kept.kits[place] ?? [];
+  const kitFor = (place: TripSlug) => {
+    const kit = kept.kits[place] ?? [];
+    // The missions can have changed since the tab was opened.
+    return kitProblem(place, kit) === null ? kit : [];
+  };
   const knows = (place: TripSlug) => kept.seen.includes(place);
 
   const setOff = (
@@ -133,10 +142,10 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   return (
     <Context
       value={{
-        screen: kept.screen,
+        screen: restored ? kept.screen : undefined,
         show: (screen) => keep({screen}),
         kitFor,
-        pack: (place, kit) => keep({kits: {...kept.kits, [place]: kit}}),
+        pack: (place, kit) => keep({kits: {...kept.kits, [place]: [...kit]}}),
         knows,
         status,
         problem,

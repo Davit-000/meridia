@@ -80,7 +80,8 @@ export const PackingList: FC<PackingListProps> = ({
                 {tooMuch ?? (
                   <>
                     {formatPrice(instrument.priceUsd)},{' '}
-                    {formatWeight(instrument.weightGrams)}, to{' '}
+                    {formatWeight(instrument.weightGrams)},{' '}
+                    <span className="sr-only">down </span>to{' '}
                     {instrument.operatingC[0]} °C
                   </>
                 )}

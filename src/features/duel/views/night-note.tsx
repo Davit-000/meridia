@@ -17,7 +17,7 @@ type NightNoteProps = Readonly<{
 
 /** What the two lights are at: a stop, or an instrument that gives up there. */
 export const NightNote: FC<NightNoteProps> = ({beat, names}) => (
-  <div className="rounded-lg bg-card">
+  <div data-keep-clear className="rounded-lg bg-card">
     <Item variant="outline" size="sm" className="px-3 py-2">
       <ItemContent className="gap-0.5">
         <ItemTitle>

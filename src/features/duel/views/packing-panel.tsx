@@ -9,7 +9,7 @@ import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {MISSIONS} from '#/features/duel/data/missions';
 import {kitItems} from '#/features/duel/utils/duel-rules';
-import {DUEL_REQUESTS} from '#/features/duel/utils/pack-with-ai';
+import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {useDuel} from '#/features/duel/views/duel-provider';
 import {PackingList} from '#/features/duel/views/packing-list';
 import {kitTotals} from '#/features/reservations/utils/kit';

@@ -10,6 +10,7 @@ import {Button} from '#/components/ui/button';
 import {bestPoints, judge} from '#/features/duel/utils/duel-rules';
 import {verdictWords} from '#/features/duel/utils/verdict-words';
 import {ScoreBoard} from '#/features/duel/views/score-board';
+import {modelUse} from '#/integrations/ai-connect/trace';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 
 type NightPanelProps = Readonly<{
@@ -46,6 +47,7 @@ export const NightPanel: FC<NightPanelProps> = ({run, night, onAgain}) => {
         names={{mine: 'You', theirs: rival}}
         past={past}
       />
+      {over ? <Text variant="small">{costOf(run)}</Text> : null}
     </div>
   );
 };
@@ -56,7 +58,17 @@ type ResultProps = Readonly<{
   onAgain: () => void;
 }>;
 
-const Result: FC<ResultProps> = ({run: {duel}, rival, onAgain}) => {
+/** What the other kit took. The night itself asks no AI. */
+const costOf = ({answerer, requests}: DuelRun) => {
+  const {cost, requests: names} = ANSWERER_WORDS[answerer];
+  const {requests: count, tokens} = modelUse(requests);
+  if (count === 0) return cost;
+  const used = tokens ? `, ${tokens.toLocaleString('en-US')} tokens` : '';
+  return `${count} ${names[count === 1 ? 0 : 1]}${used}. ${cost}`;
+};
+
+const Result: FC<ResultProps> = ({run, rival, onAgain}) => {
+  const {duel} = run;
   const {title, why} = verdictWords(duel, judge(duel), rival);
 
   return (

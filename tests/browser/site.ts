@@ -120,10 +120,15 @@ export const ask = async (page: Page, question: string) => {
 export const planner = (page: Page) =>
   page.getByRole('group', {name: 'Your trip'});
 
+/** Leaves the game for a plan. The page opens on the game. */
+export const openPlanner = (page: Page) =>
+  page.getByRole('button', {name: 'Or just have a kit planned'}).click();
+
 /** Chooses one of the paths and has a kit planned for it. */
 export const planTrip = async (page: Page, name: string) => {
   await expect(header(page)).toContainText('Your AI');
   await page.getByRole('radio', {name}).click();
+  await openPlanner(page);
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 };
 

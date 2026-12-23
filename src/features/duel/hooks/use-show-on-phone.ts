@@ -8,16 +8,17 @@ import {useEffect, useRef} from 'react';
  */
 export const useShowOnPhone = (
   place: RefObject<HTMLElement | null>,
-  part: string,
+  part: string | undefined,
 ) => {
   const last = useRef(part);
   useEffect(() => {
     if (last.current === part) return;
-    const ended = last.current === 'night';
+    // The end of a night appears where the visitor is looking, and a page that
+    // was loaded again stays where it was.
+    const stays = last.current === 'night' || last.current === undefined;
     last.current = part;
     const {top = 0} = place.current?.getBoundingClientRect() ?? {};
-    // The end of a night appears where the visitor is looking.
-    if (ended || (top >= 0 && top < window.innerHeight / 2)) return;
+    if (stays || (top >= 0 && top < window.innerHeight / 2)) return;
     place.current?.scrollIntoView({block: 'start'});
   }, [place, part]);
 };

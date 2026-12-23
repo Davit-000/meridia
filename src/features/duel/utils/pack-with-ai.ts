@@ -8,9 +8,6 @@ import {duelSheet} from '#/features/duel/utils/duel-sheet';
 import {askForStructured} from '#/integrations/ai-connect/structured-answer';
 import {tracedSession} from '#/integrations/ai-connect/trace';
 
-/** One for the kit, and one more to correct it: see `askForStructured`. */
-export const DUEL_REQUESTS = 2;
-
 const PROMPT = `
 You play a packing game against the visitor of a shop for field measuring instruments. Pack the kit that brings home the most points.
 Both of you get the same sheet and the same limits. You do not see the visitor's kit, and they do not see yours.

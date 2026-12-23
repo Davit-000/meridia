@@ -8,12 +8,17 @@ import {useEffect, useRef} from 'react';
  */
 export const usePanelFocus = (
   panel: RefObject<HTMLElement | null>,
-  part: string,
+  /** What it shows. Missing while nobody has pressed anything yet. */
+  part: string | undefined,
   always: boolean,
 ) => {
   const last = useRef({part, always});
   useEffect(() => {
     if (last.current.part === part) return;
+    if (last.current.part === undefined) {
+      last.current = {part, always};
+      return;
+    }
     const lost =
       document.activeElement === document.body || last.current.always;
     last.current = {part, always};
