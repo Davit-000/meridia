@@ -4,8 +4,7 @@ import type {PlanRun} from '#/features/planner/utils/plan-run';
 import {useEffect, useState} from 'react';
 
 import {Text} from '#/components/common/text';
-import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
-import {modelUse} from '#/integrations/ai-connect/trace';
+import {requestsInWords} from '#/features/visitor-ai/utils/answerer';
 
 const TICK_MS = 100;
 
@@ -22,29 +21,23 @@ const useElapsed = ({startedAt, endedAt}: PlanRun) => {
   return Math.max(0, (endedAt ?? now) - startedAt);
 };
 
-type RunMeterProps = Readonly<{
-  run: PlanRun;
-  /** The map still plays what the run did. */
-  playing: boolean;
-}>;
+type RunMeterProps = Readonly<{run: PlanRun}>;
 
-/** What the run took. It leaves out what the provider does not report. */
-export const RunMeter: FC<RunMeterProps> = ({run, playing}) => {
+/**
+ * What a run took until now. One that was stopped or failed keeps this line and
+ * gets no bill, since nobody reports what its last request took.
+ */
+export const RunMeter: FC<RunMeterProps> = ({run}) => {
   const elapsed = useElapsed(run);
-  const {cost, requests: names} = ANSWERER_WORDS[run.answerer];
-  const {requests, tokens} = modelUse(run.requests);
-  const ended = run.endedAt !== undefined;
+  const requests = run.requests.length;
 
   // It failed before anybody was asked, so there is nothing to add up.
-  if (ended && requests === 0) return null;
+  if (run.endedAt !== undefined && requests === 0) return null;
 
   return (
     <Text variant="small" className="tabular-nums">
-      {requests} {names[requests === 1 ? 0 : 1]}
-      {ended && tokens
-        ? `, ${tokens.toLocaleString('en-US')} tokens`
-        : null}, {(elapsed / 1000).toFixed(1)} s.{' '}
-      {ended && !playing ? cost : null}
+      {requestsInWords(requests, run.answerer)}, {(elapsed / 1000).toFixed(1)}{' '}
+      s.
     </Text>
   );
 };

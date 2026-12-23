@@ -53,11 +53,11 @@ export const ScoreBoard: FC<ScoreBoardProps> = ({
             <span
               aria-hidden="true"
               className={cn(
-                'size-2.5 rounded-full',
+                'size-2.5 shrink-0 rounded-full',
                 side === 'mine' ? 'bg-lamp' : 'bg-primary',
               )}
             />
-            {names[side]}
+            <span className="truncate">{names[side]}</span>
           </Text>
           {NOTE_WORDS[note] === null ? null : (
             // Both sides keep the line, so that the points stand level.

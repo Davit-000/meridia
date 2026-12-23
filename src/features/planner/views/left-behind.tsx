@@ -8,7 +8,7 @@ import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {findingsOf} from '#/features/planner/utils/plan-findings';
 import {TRIPS} from '#/features/trips/data/trips';
 import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
-import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 
 type LeftBehindProps = Readonly<{run: PlanRun}>;
 
@@ -21,7 +21,7 @@ export const LeftBehind: FC<LeftBehindProps> = ({run}) => {
   if (left.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 wrap-anywhere">
       <Heading level={3} size="card">
         Looked at and left out
       </Heading>
@@ -32,7 +32,7 @@ export const LeftBehind: FC<LeftBehindProps> = ({run}) => {
             <Text asChild variant="muted">
               <span>
                 {reason
-                  ? `${by === 'ai' ? ANSWERER_WORDS[run.answerer].subject : 'The shop'}: ${reason}`
+                  ? `${by === 'ai' ? subjectOf(run) : 'The shop'}: ${reason}`
                   : 'No reason given.'}
               </span>
             </Text>

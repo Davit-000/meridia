@@ -48,7 +48,7 @@ for (const [name, viewport] of SCREENS) {
     await connectStandIn(page, {kits: [['night-compass']], waits: true});
     await page.goto('/');
     await expect(strip(page)).toHaveCount(0);
-    await packAndSend(page, 'Now my AI packs');
+    await packAndSend(page, 'Now my Stand-in AI packs');
 
     await expect(strip(page)).toContainText('Request to your AI');
     // Its seconds are not read out.

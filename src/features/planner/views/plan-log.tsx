@@ -4,7 +4,7 @@ import type {PlanRun, PlanStep} from '#/features/planner/utils/plan-run';
 import {ToolStep} from '#/components/common/tool-step';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {TOOL, TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
-import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 
 const names = new Intl.ListFormat('en-GB', {type: 'conjunction'});
 
@@ -20,14 +20,14 @@ export const foundIn = ({name, status, found}: PlanStep) => {
 type PlanLogProps = Readonly<{run: PlanRun}>;
 
 /** Each lookup of a plan with what it returned. */
-export const PlanLog: FC<PlanLogProps> = ({run: {steps, answerer}}) =>
-  steps.length > 0 ? (
+export const PlanLog: FC<PlanLogProps> = ({run}) =>
+  run.steps.length > 0 ? (
     <div
       role="group"
-      aria-label={`${ANSWERER_WORDS[answerer].subject} looked up`}
+      aria-label={`${subjectOf(run)} looked up`}
       className="flex flex-col gap-2.5"
     >
-      {steps.map((step) => (
+      {run.steps.map((step) => (
         <ToolStep
           key={step.id}
           title={TOOL_TITLES[step.name] ?? step.name}

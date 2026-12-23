@@ -67,6 +67,7 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
         id,
         trip,
         answerer: answererOf(by),
+        by,
         conditions: null,
         steps: [],
         requests: [],

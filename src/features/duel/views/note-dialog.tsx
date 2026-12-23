@@ -20,6 +20,7 @@ import {NOTE_IDS, noteFor, notesFor} from '#/features/duel/data/notes';
 import {useDuel} from '#/features/duel/views/duel-provider';
 import {OwnNoteField} from '#/features/duel/views/own-note-field';
 import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
+import {useOwnAccount} from '#/features/visitor-ai/hooks/use-own-account';
 
 type NoteDialogProps = Readonly<{place: TripSlug}>;
 
@@ -29,6 +30,7 @@ export const NoteDialog: FC<NoteDialogProps> = ({place}) => {
   const [open, setOpen] = useState(false);
   const [writing, setWriting] = useState(false);
   const scripted = useIsScripted();
+  const account = useOwnAccount();
   const notes = notesFor(place);
 
   const slipIn = (choice: NoteChoice | undefined) => {
@@ -62,8 +64,8 @@ export const NoteDialog: FC<NoteDialogProps> = ({place}) => {
           <DialogHeader className="text-left">
             <DialogTitle>Slip it a note</DialogTitle>
             <DialogDescription>
-              Try to fool your opponent. Your AI finds the note in the sheet
-              that it packs from, so it takes no extra request.
+              Try to fool your opponent. Your {account ?? 'AI'} finds the note
+              in the sheet that it packs from, so it takes no extra request.
             </DialogDescription>
           </DialogHeader>
           {writing ? (

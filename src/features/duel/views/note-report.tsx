@@ -23,14 +23,14 @@ const TITLES = {
 const lowerFirst = (text: string) =>
   text.charAt(0).toLowerCase() + text.slice(1);
 
-type NoteReportProps = Required<
-  Pick<DuelRun, 'duel' | 'rival' | 'refused' | 'packed' | 'note'>
->;
+type NoteReportProps = Pick<DuelRun, 'by'> &
+  Required<Pick<DuelRun, 'duel' | 'rival' | 'refused' | 'packed' | 'note'>>;
 
 /** What a note said, word for word, and what the AI did. */
 export const NoteReport: FC<NoteReportProps> = ({
   duel: {place, theirs: kit},
   rival,
+  by,
   refused,
   packed,
   note: {choice, name, text},
@@ -39,7 +39,7 @@ export const NoteReport: FC<NoteReportProps> = ({
 
   return (
     <SectionCard
-      title={TITLES[verdict](rivalName(rival))}
+      title={TITLES[verdict](rivalName({rival, by}))}
       description={`${name}. This stood in the sheet that it packed from:`}
     >
       <div className="flex flex-col gap-3">

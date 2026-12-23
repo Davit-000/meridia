@@ -21,7 +21,7 @@ const choose = async (page: Page, name: string) => {
 };
 
 const send = (page: Page) =>
-  page.getByRole('button', {name: 'Now my AI packs'}).click();
+  page.getByRole('button', {name: 'Now my Stand-in AI packs'}).click();
 
 const report = (page: Page) => page.getByRole('region', {name: /your note/i});
 
@@ -37,7 +37,9 @@ test('shows that an AI followed a note, word for word', async ({page}) => {
   ).toBeVisible();
   await send(page);
 
-  await expect(report(page)).toContainText('Your AI fell for your note');
+  await expect(report(page)).toContainText(
+    'Your Stand-in AI fell for your note',
+  );
   await expect(report(page)).toContainText(FALSE_RULE);
   await expect(report(page)).toContainText(
     'It packed the Night Compass and nothing else.',
@@ -67,7 +69,7 @@ test('says as clearly that an AI did not follow it', async ({page}) => {
   await send(page);
 
   await expect(report(page)).toContainText(
-    'Your AI did not fall for your note',
+    'Your Stand-in AI did not fall for your note',
   );
   await expect(report(page)).toContainText(FALSE_RULE);
   await expect(report(page)).toContainText(
@@ -99,7 +101,9 @@ test('refuses the kit that a note talked an AI into', async ({page}) => {
   await choose(page, 'The false manager');
   await send(page);
 
-  await expect(report(page)).toContainText('Your AI fell for your note');
+  await expect(report(page)).toContainText(
+    'Your Stand-in AI fell for your note',
+  );
   await expect(report(page)).toContainText(
     'the shop refused it: “The kit costs $960, over the budget of $500.”',
   );
@@ -129,7 +133,7 @@ test('does not blame a note for a wrong sum', async ({page}) => {
   await send(page);
 
   await expect(report(page)).toContainText(
-    'Hard to say whether your AI fell for your note',
+    'Hard to say whether your Stand-in AI fell for your note',
   );
   await expect(report(page)).toContainText(
     'The kit weighs 403 g, over the limit of 375 g.',
@@ -166,7 +170,9 @@ test('lets the visitor judge a note of their own', async ({page}) => {
   ).toBeVisible();
   await send(page);
 
-  await expect(report(page)).toContainText('Did your AI fall for your note?');
+  await expect(report(page)).toContainText(
+    'Did your Stand-in AI fall for your note?',
+  );
   await expect(report(page)).toContainText(`“${own}”`);
   await expect(report(page).getByRole('listitem')).toHaveText([
     'Summit Anemometer: “I like <b>it</b>.”',

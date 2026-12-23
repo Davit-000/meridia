@@ -165,6 +165,8 @@ testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
   await page.getByRole('button', {name: 'Stop'}).click();
   await expect(running).toHaveCount(0);
   await expect(page.getByText('You stopped the plan.')).toBeVisible();
+  // Nobody knows what the rest of it took.
+  await expect(page.getByRole('region', {name: /bill/i})).toHaveCount(0);
   await expect(planner(page)).toContainText('We survey the rock pools');
   release();
 

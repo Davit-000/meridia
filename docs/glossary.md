@@ -119,6 +119,10 @@ _Avoid_: Animation, preview, demo
 What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models.
 _Avoid_: Trial, credits
 
+**Bill**:
+What a **Duel** or a **Plan** took of the visitor's AI account, who paid, and what 100,000 like it would cost a site with a key of its own. The shop adds it up. Without a model there is none, only an example that is called one.
+_Avoid_: Invoice, receipt, usage
+
 **Attack**:
 One of six fixed ways in which the page **Rob us** tries to get a **Kit** without the **Visitor's** passkey.
 _Avoid_: Hack, exploit

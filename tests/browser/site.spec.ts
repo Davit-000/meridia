@@ -77,7 +77,7 @@ testWithAi('is accessible with a plan on the map', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await planTrip(page, 'Mount Aragats');
-  await expect(page.getByText(/ran, so there was nothing/)).toBeVisible();
+  await expect(page.getByText(/ran, so there is no bill/)).toBeVisible();
   const {violations} = await new AxeBuilder({page}).analyze();
 
   expect(violations.map(({id, nodes}) => `${id}: ${nodes[0]?.html}`)).toEqual(
