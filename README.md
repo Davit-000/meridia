@@ -1,6 +1,6 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. You can slip your AI a note with a hidden order, and send a friend a link to pack against you. Or have a kit planned for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. You can slip your AI a note with a hidden order, and send a friend a link to pack against you. On its own page, an AI plans a kit for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
@@ -26,11 +26,20 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 ## Try it
 
+| Page               | What to do there                                                          |
+| ------------------ | ------------------------------------------------------------------------- |
+| **Play**           | Pack a kit against your AI, or against a friend                           |
+| **Plan a kit**     | Watch your AI pack for a real path                                        |
+| **Rob us**         | Attack the shop, and see which check stops you                            |
+| **Shop**           | Search the instruments, by words or with your AI. The guides are here too |
+| **Under the hood** | See each request, tool call and check                                     |
+| **Reservations**   | See what is held for you, and reserve a kit that needs a second person    |
+
 **With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window.
 
 **With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours, enough for one plan or one game.
 
-**Without a model:** pack a kit and press **Play against fixed rules**. For the rest of the site, press **Or just have a kit planned**, then **Try it with a scripted stand-in**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
+**Without a model:** pack a kit and press **Play against fixed rules**. For the rest of the site, open **Plan a kit** and press **Try it with a scripted stand-in**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
 
 Press **Pack my kit**, tap what you would take, and let your AI pack against you. Each instrument brings its points at every stop where it still works. Below the result, reserve either kit that suits today's forecast.
 
@@ -40,7 +49,7 @@ Before your AI packs, **Slip it a note** hides an order in its sheet: one of thr
 
 ![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
 
-Then press **Or just have a kit planned** and **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** leads through it. Then ask the assistant to:
+Then open **Plan a kit**, press **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** on the home page leads through all of it. Then ask the assistant to:
 
 - _Compare instruments for a river survey_
 - _Reserve the Night Compass_, then confirm with a passkey
@@ -61,7 +70,7 @@ One folder in [src/features](src/features) for each part of the shop:
 | Feature                                         | What it does                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------- |
 | [trips](src/features/trips)                     | The real paths: their map, the forecast, and whether an instrument can work there |
-| [duel](src/features/duel)                       | The first screen and its game: the missions, the test nights and the rules        |
+| [duel](src/features/duel)                       | The game on the home page: the missions, the test nights and the rules            |
 | [planner](src/features/planner)                 | The trip, the AI's run on the map, and the plan that comes out                    |
 | [catalog](src/features/catalog)                 | The instruments, their stock, the search and the finder                           |
 | [guides](src/features/guides)                   | The guides, and the search in them                                                |
@@ -72,7 +81,7 @@ One folder in [src/features](src/features) for each part of the shop:
 | [raid](src/features/raid)                       | **Rob us**: the attacks, and what the server says to them                         |
 | [inspector](src/features/inspector)             | **Under the hood**                                                                |
 | [scripted-demo](src/features/scripted-demo)     | The scripted wallet, and the rules it answers by                                  |
-| [tour](src/features/tour)                       | The one-minute tour                                                               |
+| [tour](src/features/tour)                       | The one-minute tour, and the doorways from the home page to the other demos       |
 | [visitor](src/features/visitor)                 | Who asks, for the server: the cookie, the address and the rate limits             |
 | [visitor-ai](src/features/visitor-ai)           | Who answers, for the page: the visitor's AI, free answers or the script           |
 

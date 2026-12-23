@@ -14,6 +14,10 @@ _Avoid_: Doc, article
 One or more **Instruments** with a quantity each, proposed or reserved together.
 _Avoid_: Cart, bundle, order
 
+**Catalog**:
+All **Instruments** with the finder and its filters. The menu calls its page Shop, and the **Guides** are reached from there.
+_Avoid_: Store, products
+
 **Reservation**:
 A **Kit** held for one **Visitor** for 48 hours, paid for when they collect it. It is active, cancelled or expired.
 _Avoid_: Order, booking
@@ -64,6 +68,13 @@ One call of a reading **Tool** while a **Plan** is made.
 **Duel**:
 One game on a **Trip**'s path: the **Visitor** and an AI, or a friend, each pack a **Kit** for its **Mission**, and the **Test night** tests both. The page calls it the game.
 _Avoid_: Match, battle
+
+**Planner**:
+The page where an AI makes a **Plan** while the visitor watches. It is no part of the **Duel**, and shares only the path with it.
+
+**Doorway**:
+One of the three ways from the home page to something else to try, with one sentence on what will happen there.
+_Avoid_: Card, teaser, call to action
 
 **Mission**:
 The ten questions of a path, the points for each, and the limits on price and weight. One **Instrument** answers one question, at every **Stop** where it still works.
