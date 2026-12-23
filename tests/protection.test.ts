@@ -1,7 +1,7 @@
 import {expect, it} from 'vitest';
 
 import {env} from '#/env.server';
-import {beginApproval} from '#/features/reservations/server/approvals';
+import {beginApproval} from '#/features/reservations/server/approvals.functions';
 import {
   decideRequest,
   openRequest,

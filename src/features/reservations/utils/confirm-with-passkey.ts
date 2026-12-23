@@ -3,7 +3,7 @@ import type {KitItem} from '#/features/reservations/utils/kit';
 import {
   beginApproval,
   finishApproval,
-} from '#/features/reservations/server/approvals';
+} from '#/features/reservations/server/approvals.functions';
 
 /** A failure in words for the visitor. */
 export class NotConfirmed extends Error {
