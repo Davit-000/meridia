@@ -1,6 +1,7 @@
 import type {AnsweredBy} from '#/integrations/ai-connect/use-visitor-ai';
 
 import {isScripted} from '#/features/scripted-demo/utils/scripted-mode';
+import {accountName} from '#/features/visitor-ai/utils/account-name';
 
 /** Who answers the visitor: their own account, TensorPass or fixed rules. */
 export type Answerer = 'own' | 'free' | 'scripted';
@@ -15,24 +16,35 @@ type Words = Readonly<{
   subject: string;
   /** The name of its requests: of one, and of several. */
   requests: readonly [string, string];
-  /** Who paid. The shop holds no key, so it is never the shop. */
-  cost: string;
 }>;
 
 export const ANSWERER_WORDS: Record<Answerer, Words> = {
   own: {
     subject: 'Your AI',
     requests: ['model request', 'model requests'],
-    cost: 'It ran on your account and cost the shop $0.',
   },
   free: {
     subject: 'The free AI',
     requests: ['model request', 'model requests'],
-    cost: 'TensorPass gave these answers for free. They cost the shop $0.',
   },
   scripted: {
     subject: 'The script',
     requests: ['request to the script', 'requests to the script'],
-    cost: 'Fixed rules answered. No model ran, so there was nothing to pay.',
   },
 };
+
+/** Who answered one run. The name is missing where no account did. */
+export type Answered = Readonly<{
+  answerer: Answerer;
+  by?: Pick<AnsweredBy, 'name'>;
+}>;
+
+/** Starts a sentence about who answered, by its own name: "Your Claude". */
+export const subjectOf = ({answerer, by}: Answered) => {
+  const name = answerer === 'own' && by && accountName(by.name);
+  return name ? `Your ${name}` : ANSWERER_WORDS[answerer].subject;
+};
+
+/** Requests in words: "1 model request". */
+export const requestsInWords = (count: number, answerer: Answerer) =>
+  `${count} ${ANSWERER_WORDS[answerer].requests[count === 1 ? 0 : 1]}`;
