@@ -1,11 +1,9 @@
 import type {AttackId, Papers} from '#/features/raid/data/attacks';
-import type {DefenceId} from '#/features/raid/data/defences';
 import type {Fooling} from '#/features/raid/utils/fool-ai';
-import type {HarbourScene} from '#/features/raid/utils/harbour-scene';
+import type {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 import type {Holdings} from '#/features/raid/utils/proof';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 import type {Answer} from '#/features/raid/utils/read-answer';
-import type {KitItem} from '#/features/reservations/utils/kit';
-import type {Leg} from '#/features/raid/utils/run-attack';
 
 import {useRef, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
@@ -25,9 +23,9 @@ import {readAnswer} from '#/features/raid/utils/read-answer';
 import {runAttack} from '#/features/raid/utils/run-attack';
 import {voyageOf} from '#/features/raid/utils/voyage';
 import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
-import {NotConfirmed} from '#/features/reservations/utils/confirm-with-passkey';
 import {problemOf} from '#/features/shop-tools/utils/call-shop';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
+import {Refusal} from '#/utils/refusal';
 
 /** What the shop does with the boat at this moment. */
 export type Watch = Readonly<{
@@ -35,18 +33,6 @@ export type Watch = Readonly<{
   word: 'checking' | 'open' | 'stopped';
   /** Which way through, when an attack has more than one. */
   leg?: string;
-}>;
-
-export type RaidResult = Readonly<{
-  attack: AttackId;
-  /** What it was after. The stock can change what the next one is after. */
-  loot: KitItem;
-  legs: ReadonlyArray<Leg>;
-  fooling?: Fooling;
-  /** The defence that stopped it, when one did. */
-  at?: DefenceId;
-  before: Holdings;
-  after: Holdings;
 }>;
 
 type Raid = Readonly<
@@ -99,7 +85,7 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
       return {stock, reservations};
     } catch (error) {
       console.warn('The shop did not tell what it holds:', error);
-      throw new NotConfirmed(
+      throw new Refusal(
         'The shop did not tell what it has in stock, so this attack proves nothing. Look at your reservations, then try again.',
       );
     }
@@ -203,7 +189,7 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
             }),
           }));
         } catch (error) {
-          if (error instanceof NotConfirmed) {
+          if (error instanceof Refusal) {
             fail(error, 0);
             return;
           }

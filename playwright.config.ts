@@ -23,8 +23,8 @@ export default defineConfig({
   expect: {timeout: 12_000},
   use: {
     trace: 'retain-on-failure',
-    // Drawn without a graphics chip, the island would slow every test down.
-    // Without 3D they get the printed chart. `island.spec.ts` turns it on.
+    // Drawn without a graphics chip, the relief would slow every test down.
+    // Without 3D they get the printed map. `terrain.spec.ts` turns it on.
     launchOptions: {args: ['--disable-3d-apis']},
   },
   projects: [

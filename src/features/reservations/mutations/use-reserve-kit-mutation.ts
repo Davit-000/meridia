@@ -1,25 +1,20 @@
-import type {KitItem} from '#/features/reservations/utils/kit';
-
 import type {QueryClient} from '@tanstack/react-query';
+import type {KitItem} from '#/features/reservations/utils/kit';
 
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 
 import {confirmWithPasskey} from '#/features/reservations/utils/confirm-with-passkey';
 import {needsSecondPerson} from '#/features/reservations/utils/kit';
-import {requestSecondPerson} from '#/features/reservations/utils/second-approval';
+import {requestSecondPerson} from '#/features/second-approval/utils/request-second-person';
 import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
 import {callShop} from '#/features/shop-tools/utils/call-shop';
-import {traced} from '#/integrations/ai-connect/trace';
 
 /** The reservation, or null when a second person has to decide first. */
 const reserveKit = async (
   queryClient: QueryClient,
   items: ReadonlyArray<KitItem>,
 ) => {
-  const token = await traced(
-    {surface: 'Page', name: 'Passkey', detail: JSON.stringify({items})},
-    () => confirmWithPasskey(items),
-  );
+  const token = await confirmWithPasskey(items, 'Page');
   // The server decides by the same rule, so a page that skips this is refused.
   if (needsSecondPerson(items)) {
     await requestSecondPerson(queryClient, 'Page', items, token);

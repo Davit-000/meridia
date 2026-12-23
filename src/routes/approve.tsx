@@ -5,9 +5,9 @@ import {
 } from '@tanstack/react-router';
 
 import {ButtonLink} from '#/components/router/button-link';
-import {useDecideRequestMutation} from '#/features/reservations/mutations/use-decide-request-mutation';
-import {useSharedRequestQuery} from '#/features/reservations/queries/use-shared-request-query';
-import {SharedRequestView} from '#/features/reservations/views/shared-request-view';
+import {useDecideRequestMutation} from '#/features/second-approval/mutations/use-decide-request-mutation';
+import {useSharedRequestQuery} from '#/features/second-approval/queries/use-shared-request-query';
+import {SharedRequestView} from '#/features/second-approval/views/shared-request-view';
 
 const TITLE = 'Someone asks for your approval | Meridian';
 const DESCRIPTION =

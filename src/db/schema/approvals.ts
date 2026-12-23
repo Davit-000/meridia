@@ -9,7 +9,6 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-import type {KitItem} from '#/features/reservations/utils/kit';
 import {reservation} from '#/db/schema/reservations';
 
 /** A visitor's passkey. The public key is kept as base64url text. */
@@ -64,7 +63,9 @@ export const approvalRequest = pgTable(
     id: text('id').primaryKey(),
     visitorId: text('visitor_id').notNull(),
     secretHash: text('secret_hash').notNull().unique(),
-    items: jsonb('items').$type<Array<KitItem>>().notNull(),
+    items: jsonb('items')
+      .$type<Array<{slug: string; quantity: number}>>()
+      .notNull(),
     /** What the second person is shown. A later price ends the request. */
     priceUsd: integer('price_usd').notNull(),
     expiresAt: timestamp('expires_at', {withTimezone: true}).notNull(),

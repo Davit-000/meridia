@@ -1,40 +1,19 @@
 import type {FC, ReactNode} from 'react';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
-import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
-import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
-import type {Answerer} from '#/features/visitor-ai/utils/answerer';
-import type {ModelRequest} from '#/integrations/ai-connect/trace';
+import type {PlanRun} from '#/features/planner/utils/plan-run';
 
 import {createContext, use, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
 import {useQueryClient} from '@tanstack/react-query';
 import {toast} from 'sonner';
 
-import {instrumentBySlug} from '#/features/catalog/data/instruments';
+import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
 import {TRIPS} from '#/features/trips/data/trips';
 import {conditionsQuery} from '#/features/trips/queries/use-conditions-query';
-import {checkFor} from '#/features/trips/utils/instrument-checks';
+import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
 import {tripTools} from '#/features/trips/utils/trip-tools';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
-
-/** The most requests that a brief plan sends to the model: see `planKit`. */
-export const BRIEF_PLAN_REQUESTS = 3;
-
-/** One try at a plan, with everything that really happened in it. */
-export type PlanRun = Readonly<{
-  id: number;
-  trip: Trip;
-  answerer: Answerer;
-  /** What the shop checked against. Null without a forecast. */
-  conditions: TripConditions | null;
-  steps: ReadonlyArray<PlanStep>;
-  requests: ReadonlyArray<ModelRequest>;
-  startedAt: number;
-  endedAt?: number;
-  plan?: KitPlan;
-}>;
 
 type Planner = Readonly<{
   run?: PlanRun;
@@ -108,12 +87,7 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
           brief: by.counted,
           signal,
           tripTools: tripTools(place, conditions),
-          checkFit: (slug) => {
-            const instrument = instrumentBySlug(slug);
-            return instrument
-              ? checkFor(instrument, place.stops, conditions)
-              : null;
-          },
+          checkFit: fitCheckOf(place, conditions),
           onStep: (step) =>
             change((current) => ({
               ...current,

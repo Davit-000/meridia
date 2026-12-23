@@ -1,9 +1,9 @@
 import type {FC, ReactNode} from 'react';
-import type {SceneState} from '#/features/raid/utils/harbour-scene';
+import type {SceneState} from '#/features/raid/drawings/harbour-view';
 
 import {useEffect, useRef} from 'react';
 
-import {HarbourScene} from '#/features/raid/utils/harbour-scene';
+import {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 
 type HarbourStageProps = Readonly<{
   /** Hands over the picture once it is there, and null when it goes. */

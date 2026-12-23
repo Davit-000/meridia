@@ -1,11 +1,13 @@
 import type {Instrument} from '#/features/catalog/data/instruments';
+import type {RealTrip} from '#/features/trips/data/trips';
 import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
 import type {TripStop} from '#/features/trips/utils/trip-stops';
 
+import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {formatUnit} from '#/utils/format';
 
 /** What the shop found out about one instrument on one trip. */
-export type InstrumentCheck = Readonly<{
+type InstrumentCheck = Readonly<{
   fits: boolean;
   /** Where the trip asks most of it. */
   stop: TripStop;
@@ -127,3 +129,19 @@ export const checkFor = (
       }
     : null;
 };
+
+/** Whether an instrument can work on a trip. Null where nobody knows. */
+export type FitCheck = (
+  slug: string,
+) => Pick<InstrumentCheck, 'fits' | 'text'> | null;
+
+/** The check of one trip in its conditions, for any instrument by its slug. */
+export const fitCheckOf =
+  (
+    {stops}: Pick<RealTrip, 'stops'>,
+    conditions: TripConditions | null,
+  ): FitCheck =>
+  (slug) => {
+    const instrument = instrumentBySlug(slug);
+    return instrument ? checkFor(instrument, stops, conditions) : null;
+  };

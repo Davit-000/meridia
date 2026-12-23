@@ -26,7 +26,7 @@ import {Refusal} from '#/utils/refusal';
 const CHALLENGE_MS = 5 * 60 * 1000;
 const TOKEN_MS = 2 * 60 * 1000;
 
-export type ApprovedCall = Readonly<{
+type ApprovedCall = Readonly<{
   toolName: string;
   arguments: Record<string, unknown>;
 }>;

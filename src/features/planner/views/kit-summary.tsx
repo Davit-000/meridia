@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import type {PlanRun} from '#/features/planner/views/planner-provider';
+import type {PlanRun} from '#/features/planner/utils/plan-run';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 
 import {Text} from '#/components/common/text';

@@ -7,7 +7,7 @@ import {
 } from '#/features/raid/data/defences';
 
 /** What the boat does next. `at` counts the defences. */
-export type VoyageStep = Readonly<
+type VoyageStep = Readonly<
   | {do: 'open'; at: number}
   | {do: 'stop'; at: number}
   | {do: 'arrive'}

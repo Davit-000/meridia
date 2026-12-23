@@ -1,8 +1,8 @@
 import {isToolError} from '@tensorpass/aiconnect';
 
-import {NotConfirmed} from '#/features/reservations/utils/confirm-with-passkey';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
 import {resultText, tracedTools} from '#/integrations/ai-connect/tool-sources';
+import {Refusal} from '#/utils/refusal';
 
 const pageTools = tracedTools(shopTools, 'Page');
 
@@ -15,12 +15,12 @@ export const callShop = async (
   const result = await pageTools.callTool(name, args, {approvalToken});
   const text = resultText(result);
   if (isToolError(text)) {
-    throw new NotConfirmed(text.replace(/^Tool error: /, ''));
+    throw new Refusal(text.replace(/^Tool error: /, ''));
   }
   return JSON.parse(text);
 };
 
 export const problemOf = (error: unknown) =>
-  error instanceof NotConfirmed
+  error instanceof Refusal
     ? error.message
     : 'The shop did not answer, so this may have gone through. Check your reservations before you try again.';

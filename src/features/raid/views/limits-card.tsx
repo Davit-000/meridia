@@ -5,6 +5,7 @@ import {ExternalLink} from '#/components/common/external-link';
 import {SectionCard} from '#/components/common/section-card';
 import {SECOND_PERSON_ABOVE_USD} from '#/features/reservations/utils/kit';
 import {formatPrice} from '#/utils/format';
+import {sourceUrl} from '#/utils/source-code';
 
 /** What the shop's defences do not do, said before someone else says it. */
 export const LimitsCard: FC = () => (
@@ -18,7 +19,7 @@ export const LimitsCard: FC = () => (
         <>
           Everything we did not think of. These are six fixed attacks on one
           approval, and no proof that nobody finds a seventh.{' '}
-          <ExternalLink href="https://github.com/Davit-000/meridia/blob/main/tests/mcp.test.ts">
+          <ExternalLink href={sourceUrl('tests/mcp.test.ts')}>
             The tests
           </ExternalLink>{' '}
           also try another visitor’s approval, which this page cannot do

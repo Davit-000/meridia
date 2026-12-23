@@ -1,4 +1,4 @@
-import {useSyncExternalStore} from 'react';
+import {useHydrated} from '@tanstack/react-router';
 import {createAtom, useSelector} from '@tanstack/react-store';
 
 const KEY = 'meridian:tour';
@@ -27,16 +27,10 @@ export const goToStop = (stop: number | null) => {
   stopAtom.set(stop);
 };
 
-const never = () => () => {};
-
 /** The stop the tour is at, or null while nobody takes it. */
 export const useTourStop = () => {
   const stop = useSelector(stopAtom);
   // The server knows of no tour, so the first render has none either.
-  const hydrated = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   return hydrated ? stop : null;
 };

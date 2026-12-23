@@ -1,4 +1,4 @@
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
+import type {PlanStep} from '#/features/planner/utils/plan-run';
 import type {RealTrip} from '#/features/trips/data/trips';
 import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
 import type {TripStop} from '#/features/trips/utils/trip-stops';
@@ -22,10 +22,7 @@ export type Moment = Readonly<{
 }>;
 
 /** The height, slope and weather of a stop, in one line. */
-export const factsOf = (
-  stop: TripStop,
-  weather?: TripConditions['stops'][number],
-) =>
+const factsOf = (stop: TripStop, weather?: TripConditions['stops'][number]) =>
   [
     `${stop.height} m`,
     stop.slope > 0 ? `${stop.slope}° steep` : null,

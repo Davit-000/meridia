@@ -1,5 +1,6 @@
 import type {TripStop} from '#/features/trips/utils/trip-stops';
 
+import {FRAME, METRES_PER_DEGREE} from '#/features/trips/data/map-frame';
 import {TRIP_PATHS} from '#/features/trips/data/trip-paths';
 import {stopsAlong} from '#/features/trips/utils/trip-stops';
 
@@ -104,16 +105,14 @@ export const TRIPS: Readonly<Record<TripSlug, RealTrip>> = {
   },
 };
 
-const METRES_PER_DEGREE = 111_195;
-
 /** Where a stop is in the world, to ask for its weather. */
 export const worldPlaceOf = (
   {centre: [lon, lat], metresPerUnit}: RealTrip,
   {x, y}: Pick<TripStop, 'x' | 'y'>,
 ) => ({
-  lat: lat - ((y - 270) * metresPerUnit) / METRES_PER_DEGREE,
+  lat: lat - ((y - FRAME.height / 2) * metresPerUnit) / METRES_PER_DEGREE,
   lon:
     lon +
-    ((x - 360) * metresPerUnit) /
+    ((x - FRAME.width / 2) * metresPerUnit) /
       (METRES_PER_DEGREE * Math.cos((lat * Math.PI) / 180)),
 });

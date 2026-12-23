@@ -17,7 +17,7 @@ export type TripStop = Readonly<{
   onShore?: boolean;
 }>;
 
-export type StopNames = Readonly<{
+type StopNames = Readonly<{
   start: string;
   highest: string;
   /** Missing where the path ends at its highest point. */

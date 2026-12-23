@@ -1,6 +1,5 @@
 import type {FC} from 'react';
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
-import type {PlanRun} from '#/features/planner/views/planner-provider';
+import type {PlanRun, PlanStep} from '#/features/planner/utils/plan-run';
 
 import {ToolStep} from '#/components/common/tool-step';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';

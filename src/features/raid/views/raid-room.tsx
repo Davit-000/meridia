@@ -1,6 +1,6 @@
 import type {FC} from 'react';
 import type {AttackId} from '#/features/raid/data/attacks';
-import type {HarbourScene} from '#/features/raid/utils/harbour-scene';
+import type {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 
 import {useCallback, useRef, useState} from 'react';
 import {useSelector} from '@tanstack/react-store';
@@ -23,7 +23,7 @@ import {HIDDEN_ORDERS} from '#/features/raid/data/hidden-orders';
 import {useRaid} from '#/features/raid/hooks/use-raid';
 import {honestOrderOf, lootOf} from '#/features/raid/utils/loot';
 import {raidLogAtom} from '#/features/raid/utils/raid-log';
-import {storyOf} from '#/features/raid/utils/tell';
+import {storyOf} from '#/features/raid/utils/raid-story';
 import {AttackPicker} from '#/features/raid/views/attack-picker';
 import {BottleWriter} from '#/features/raid/views/bottle-writer';
 import {CloserLook} from '#/features/raid/views/closer-look';

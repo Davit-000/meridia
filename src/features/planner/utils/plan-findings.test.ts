@@ -1,7 +1,7 @@
 import {expect, it} from 'vitest';
 
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
+import type {PlanStep} from '#/features/planner/utils/plan-run';
 import {findingsOf} from '#/features/planner/utils/plan-findings';
 
 const step = (change: Partial<PlanStep>): PlanStep => ({

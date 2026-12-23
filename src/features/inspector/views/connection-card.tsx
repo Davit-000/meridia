@@ -6,7 +6,7 @@ import {useAiConnect} from '@tensorpass/aiconnect-react';
 import {KeyValueList} from '#/components/common/key-value-list';
 import {SectionCard} from '#/components/common/section-card';
 import {Badge} from '#/components/ui/badge';
-import {useIsScripted} from '#/features/scripted-demo/views/scripted-notice';
+import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 

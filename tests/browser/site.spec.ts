@@ -68,7 +68,7 @@ test('answers an unknown address with its own page', async ({page}) => {
   }
 });
 
-testWithAi('is accessible with a plan on the chart', async ({page}) => {
+testWithAi('is accessible with a plan on the map', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await planTrip(page, 'Mount Aragats');

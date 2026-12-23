@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
+import type {PlanStep} from '#/features/planner/utils/plan-run';
 import {momentsOf} from '#/features/planner/utils/plan-moments';
 import {TRIPS} from '#/features/trips/data/trips';
 

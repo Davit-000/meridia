@@ -1,11 +1,11 @@
 import {expect, it} from 'vitest';
 
 import {env} from '#/env.server';
-import {beginApproval} from '#/features/reservations/server/approvals';
+import {beginApproval} from '#/features/reservations/server/approvals.functions';
 import {
   decideRequest,
   openRequest,
-} from '#/features/reservations/server/second-approval';
+} from '#/features/second-approval/server/approval-requests.functions';
 
 import {newVisitor, send} from './support/site';
 

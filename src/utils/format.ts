@@ -9,6 +9,9 @@ export const formatPrice = (amount: number) => usd.format(amount);
 export const formatWeight = (grams: number) =>
   grams >= 1000 ? `${(grams / 1000).toFixed(2)} kg` : `${grams} g`;
 
+export const formatKilometres = (metres: number) =>
+  `${(metres / 1000).toFixed(1)} km`;
+
 export const formatBattery = (hours: number) =>
   hours > 0 ? `${hours} h battery` : 'No battery needed';
 

@@ -1,11 +1,11 @@
 import type {FC, ReactNode} from 'react';
-import type {RaidResult} from '#/features/raid/hooks/use-raid';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 
 import {useEffect, useRef} from 'react';
 
 import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
-import {storyOf} from '#/features/raid/utils/tell';
+import {storyOf} from '#/features/raid/utils/raid-story';
 
 type VerdictProps = Readonly<{
   result: RaidResult;

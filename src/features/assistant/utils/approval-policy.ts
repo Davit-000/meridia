@@ -1,13 +1,15 @@
 import type {QueryClient} from '@tanstack/react-query';
 import type {ApprovalPolicy, CosignOutcome} from '@tensorpass/aiconnect';
 
-import {withdraw} from '#/features/reservations/mutations/use-withdraw-request-mutation';
-import {whenOver} from '#/features/reservations/queries/use-own-request-query';
+import {withdraw} from '#/features/second-approval/mutations/use-withdraw-request-mutation';
+import {whenOver} from '#/features/second-approval/queries/use-own-request-query';
 import {confirmWithPasskey} from '#/features/reservations/utils/confirm-with-passkey';
 import {needsSecondPerson} from '#/features/reservations/utils/kit';
-import {requestSecondPerson} from '#/features/reservations/utils/second-approval';
-import {traced} from '#/integrations/ai-connect/trace';
+import {requestSecondPerson} from '#/features/second-approval/utils/request-second-person';
 import {TOOL, ToolInputs} from '#/features/shop-tools/schemas/tool-schemas';
+
+/** The part of the site that Under the hood lists this under. */
+const SURFACE = 'Assistant';
 
 const itemsOf = (args: Record<string, unknown>) =>
   ToolInputs.reserveKit.parse(args).items;
@@ -37,20 +39,13 @@ export const approvalPolicy = (queryClient: QueryClient): ApprovalPolicy => ({
   ],
   factor: 'passkey',
   verifyAction: ({call}) =>
-    traced(
-      {
-        surface: 'Assistant',
-        name: 'Passkey',
-        detail: JSON.stringify(call.arguments),
-      },
-      () => confirmWithPasskey(itemsOf(call.arguments)),
-    ),
+    confirmWithPasskey(itemsOf(call.arguments), SURFACE),
   // No `cosignTimeoutMs`: the shop ends the request after ten minutes. A clock
   // here could call one expired that was approved while the tab was hidden.
   requestCosign: async ({call, approvalToken = ''}) => ({
     id: await requestSecondPerson(
       queryClient,
-      'Assistant',
+      SURFACE,
       itemsOf(call.arguments),
       approvalToken,
     ),

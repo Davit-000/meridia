@@ -1,15 +1,12 @@
 import type {FC} from 'react';
 import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
 
-import {toast} from 'sonner';
-
 import {confirm} from '#/components/common/confirm-dialog';
 import {LoadingButton} from '#/components/common/loading-button';
 import {SectionCard} from '#/components/common/section-card';
 import {Badge} from '#/components/ui/badge';
 import {useCancelReservationMutation} from '#/features/reservations/mutations/use-cancel-reservation-mutation';
 import {KitTable} from '#/features/reservations/views/kit-table';
-import {problemOf} from '#/features/shop-tools/utils/call-shop';
 import {capitalize, formatMoment} from '#/utils/format';
 
 type ReservationCardProps = Readonly<{reservation: Reservation}>;
@@ -26,11 +23,7 @@ export const ReservationCard: FC<ReservationCardProps> = ({reservation}) => {
       confirmLabel: 'Cancel reservation',
       cancelLabel: 'Keep it',
     });
-    if (!confirmed) return;
-    mutate(id, {
-      onSuccess: () => toast.success(`Reservation ${id} is cancelled`),
-      onError: (error) => toast.error(problemOf(error)),
-    });
+    if (confirmed) mutate(id);
   };
 
   return (
