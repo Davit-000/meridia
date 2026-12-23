@@ -7,8 +7,10 @@ import {DuelKitSchema} from '#/features/duel/schemas/duel-kit-schema';
 import {kitProblem} from '#/features/duel/utils/duel-rules';
 import {duelSheet} from '#/features/duel/utils/duel-sheet';
 import {askForStructured} from '#/integrations/ai-connect/structured-answer';
-import {tracedSession} from '#/integrations/ai-connect/trace';
+import {tracedCheck, tracedSession} from '#/integrations/ai-connect/trace';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
+
+const SURFACE = 'Game';
 
 const PROMPT = `
 You play a packing game against the visitor of a shop for field measuring instruments. Pack the kit that brings home the most points.
@@ -41,7 +43,7 @@ export const packWithAi = async ({
   /** Kits that the shop sent back. */
   const refused: Array<DuelKit> = [];
   const {items} = await askForStructured({
-    session: tracedSession(session, 'Duel', onRequest),
+    session: tracedSession(session, SURFACE, onRequest),
     name: 'duel_kit',
     schema: DuelKitSchema,
     messages: [
@@ -51,12 +53,12 @@ export const packWithAi = async ({
         content: JSON.stringify(duelSheet(place, nightIsKnown, note)),
       },
     ],
-    findProblem: ({items: packed}) => {
+    findProblem: tracedCheck(SURFACE, ({items: packed}) => {
       const kit = packed.map(({slug}) => slug);
       const problem = kitProblem(place, kit);
       if (problem) refused.push(kit);
       return problem;
-    },
+    }),
     signal,
   }).catch((error: unknown) => {
     const last = refused.at(-1);

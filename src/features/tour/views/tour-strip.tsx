@@ -38,7 +38,7 @@ export const TourStrip: FC = () => {
       ref={place}
       tabIndex={-1}
       aria-label="Tour"
-      className="sticky top-3 z-10 mt-4 rounded-lg bg-card"
+      className="sticky top-7 z-10 mt-4 rounded-lg bg-card"
     >
       <Item variant="outline" size="sm">
         <ItemContent className="basis-80" aria-live="polite">

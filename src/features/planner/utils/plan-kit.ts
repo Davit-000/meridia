@@ -27,7 +27,7 @@ import {
   tracedTools,
 } from '#/integrations/ai-connect/tool-sources';
 import {TRIPS} from '#/features/trips/data/trips';
-import {tracedSession} from '#/integrations/ai-connect/trace';
+import {tracedCheck, tracedSession} from '#/integrations/ai-connect/trace';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 import {formatPrice, formatWeight} from '#/utils/format';
 
@@ -168,7 +168,9 @@ export const planKit = async ({
       ...(brief ? [] : [asked]),
     ]),
     given: brief ? finalAnswer(conversation)?.content : undefined,
-    findProblem: (plan) => planProblem(plan, stock, trip, checkFit),
+    findProblem: tracedCheck(SURFACE, (plan) =>
+      planProblem(plan, stock, trip, checkFit),
+    ),
     signal,
   });
 };

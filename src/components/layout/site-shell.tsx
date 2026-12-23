@@ -7,6 +7,7 @@ import {Button} from '#/components/ui/button';
 import {Toaster} from '#/components/ui/sonner';
 import {useIsDark} from '#/components/theme/theme-toggle';
 import {useAssistant} from '#/features/assistant/views/assistant-provider';
+import {LiveStrip} from '#/features/inspector/views/live-strip';
 import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
 import {TourStrip} from '#/features/tour/views/tour-strip';
 import {cn} from '#/utils/cn';
@@ -38,6 +39,7 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
               <a href="#main">Skip to content</a>
             </Button>
             <SiteHeader />
+            <LiveStrip />
             <TourStrip />
             <main
               id="main"
