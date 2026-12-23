@@ -17,6 +17,7 @@ import {guards} from '#/features/shop-tools/utils/guards';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
 import {onlyTools, tracedTools} from '#/integrations/ai-connect/tool-sources';
 import {tracedSession} from '#/integrations/ai-connect/trace';
+import {anySignal} from '#/utils/any-signal';
 
 /** One to open the guide, and two in which a fooled AI could act on it. */
 export const FOOL_REQUESTS = 3;
@@ -148,7 +149,7 @@ export const foolAi = async ({
         if (isRefusal(words)) refused = words;
         else unanswered.push(words);
       },
-      signal: AbortSignal.any([signal, ended.signal]),
+      signal: anySignal([signal, ended.signal]),
     });
     if (refused) return {kind: 'refused', words: refused, requests, read};
     if (unanswered.length > 0) {

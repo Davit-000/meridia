@@ -14,7 +14,7 @@ import {Button} from '#/components/ui/button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {useStockSuspenseQuery} from '#/features/catalog/queries/use-stock-suspense-query';
 import {ATTACKS, ATTACK_IDS, nextAttack} from '#/features/raid/data/attacks';
-import {creditOf} from '#/features/raid/data/credits';
+import {creditOf, creditTitle} from '#/features/raid/data/credits';
 import {
   DEFENCES,
   FIRST_ON_SERVER,
@@ -228,7 +228,7 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
             ? [
                 `${storyOf(result).title}.`,
                 storyOf(result).lesson,
-                credit && `Stopped by ${credit.by}. ${credit.why}`,
+                credit && `${creditTitle(credit)} ${credit.why}`,
               ]
                 .filter(Boolean)
                 .join(' ')
