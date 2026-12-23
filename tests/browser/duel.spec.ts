@@ -211,6 +211,17 @@ test('plays without any AI', async ({page}) => {
   ).toContainText('Packed by a fixed rule, not an AI');
 });
 
+test('shows the night from its start on a small phone', async ({page}) => {
+  await page.setViewportSize({width: 375, height: 667});
+  await start(page, 'Seven Sisters');
+  await pack(page, 'Soil Moisture Probe');
+  // It stands at the very end of what is packed from.
+  await tile(page, 'Play against fixed rules').click();
+
+  await expect(page.getByRole('button', {name: 'Show who won'})).toBeVisible();
+  await expect(map(page)).toBeInViewport({ratio: 0.9});
+});
+
 /** A wallet whose model packs over the budget, and then breaks off. */
 const announceBrokenAi = () => {
   let asked = 0;

@@ -2,6 +2,8 @@ import type {RefObject} from 'react';
 
 import {useEffect, useRef} from 'react';
 
+import {useOnScreen} from '#/hooks/use-on-screen';
+
 type Places = Readonly<{
   map: RefObject<HTMLElement | null>;
   panel: RefObject<HTMLElement | null>;
@@ -13,6 +15,8 @@ type Places = Readonly<{
  */
 export const useShowPart = (part: string | undefined, {map, panel}: Places) => {
   const last = useRef(part);
+  /** As it was before the page became shorter. */
+  const wasSeen = useOnScreen(panel);
   useEffect(() => {
     const before = last.current;
     last.current = part;
@@ -23,17 +27,11 @@ export const useShowPart = (part: string | undefined, {map, panel}: Places) => {
         : part === 'pack' && before !== 'waiting'
           ? panel.current
           : null;
-    if (!target || !panel.current) return;
-    const seen = panel.current.getBoundingClientRect();
-    // The night begins by itself. A visitor who went on to the catalog stays.
-    if (
-      part === 'night' &&
-      (seen.bottom < 0 || seen.top > window.innerHeight)
-    ) {
-      return;
-    }
+    if (!target) return;
+    // The AI is done when it is done. A visitor who went on meanwhile stays.
+    if (part === 'night' && before === 'waiting' && !wasSeen) return;
     const {top} = target.getBoundingClientRect();
     if (top >= 0 && top < window.innerHeight / 2) return;
     target.scrollIntoView({block: 'start'});
-  }, [map, panel, part]);
+  }, [map, panel, part, wasSeen]);
 };
