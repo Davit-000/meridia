@@ -21,6 +21,8 @@ type AiOfferProps = Readonly<{
   task?: string;
   /** Without a frame, where there is little room. */
   compact?: boolean;
+  /** Leaves the script out, where fixed rules are offered in another way. */
+  withScript?: boolean;
 }>;
 
 /** How a visitor with no AI connected can go on: free answers, then the script. */
@@ -28,6 +30,7 @@ export const AiOffer: FC<AiOfferProps> = ({
   requests = 1,
   task,
   compact = false,
+  withScript = true,
 }) => {
   const {state} = useAiConnect();
   const free = state.status === 'noWallet' ? state.free : undefined;
@@ -53,7 +56,9 @@ export const AiOffer: FC<AiOfferProps> = ({
           </ItemContent>
         </Item>
       ) : null}
-      <ScriptedOffer lead={offer ? 'Or with no AI at all:' : undefined} />
+      {withScript ? (
+        <ScriptedOffer lead={offer ? 'Or with no AI at all:' : undefined} />
+      ) : null}
     </div>
   );
 };

@@ -41,6 +41,7 @@
   --river: #4d9fbe;
   --lamp: #ffd98a;
   --wood: #7fa06a;
+  --ice: #ffffff;
   --assistant-width: 27rem;
 
   /* AI Connect's parts follow the theme. */
@@ -88,6 +89,38 @@
 
   --aic-cyan-faint: #0f3a49;
   --aic-halo: #0c2a35;
+}
+
+/*
+ * The worst night of a path, in both themes: moonlight on snow. Nobody should
+ * take it for today's forecast.
+ */
+.night {
+  --background: #060d1c;
+  --foreground: #eaf2ff;
+  --card: #0f1d33;
+  --card-foreground: var(--foreground);
+  --popover: #0f1d33;
+  --popover-foreground: var(--foreground);
+  --primary: #ff86c4;
+  --primary-foreground: #2b0419;
+  --secondary: #1b3a5c;
+  --secondary-foreground: var(--foreground);
+  --muted: #12294a;
+  --muted-foreground: #a9bcd6;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: #ff9d8d;
+  --destructive-foreground: #2b0a05;
+  --border: #34507a;
+  --input: #8097bb;
+  --ring: var(--primary);
+  --land: #22344f;
+  --contour: #5d7ba6;
+  --river: #5db4d6;
+  --wood: #1d4451;
+  --lamp: #ffd98a;
+  --ice: #cfe1f5;
 }
 
 @theme inline {

@@ -1,6 +1,5 @@
 import type {FC, ReactNode} from 'react';
 import type {RealTrip} from '#/features/trips/data/trips';
-import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useRef} from 'react';
@@ -11,9 +10,14 @@ import {useStopNames} from '#/features/trips/hooks/use-stop-names';
 import {PrintedMap} from '#/features/trips/views/printed-map';
 import {cn} from '#/utils/cn';
 
+/** The cold at each stop, from today's forecast or from a past night. */
+export type MapWeather = Readonly<{
+  stops: ReadonlyArray<Readonly<{coldestC: number}>>;
+}>;
+
 type TripMapProps = Readonly<{
   trip: RealTrip;
-  conditions?: TripConditions;
+  weather?: MapWeather;
   scene: MapScene;
   /** Where the drawing lies in its place. The ground goes on around it. */
   className: string;
@@ -25,6 +29,15 @@ type TripMapProps = Readonly<{
   usedAt?: ReadonlyMap<number, ReadonlyArray<string>>;
 }>;
 
+/** A light on the path. Two of them go side by side. */
+const Lamp: FC<{x?: number; className: string}> = ({x = 0, className}) => (
+  <g transform={`translate(${x} 0)`} className={className}>
+    <circle r="16" className="fill-current opacity-20" />
+    <circle r="10" className="fill-current opacity-30" />
+    <circle r="6" strokeWidth="2.5" className="stroke-current" />
+  </g>
+);
+
 /**
  * The real ground of a trip with its path. It is sent as a printed map, and
  * rises to a relief in a browser that can draw one. The table of the stops says
@@ -32,7 +45,7 @@ type TripMapProps = Readonly<{
  */
 export const TripMap: FC<TripMapProps> = ({
   trip,
-  conditions,
+  weather: conditions,
   scene,
   className,
   note,
@@ -153,16 +166,14 @@ export const TripMap: FC<TripMapProps> = ({
           )}
         >
           <path data-part="beam" strokeWidth="1.5" className="stroke-current" />
-          <circle r="16" className="fill-current opacity-20" />
-          <circle r="10" className="fill-current opacity-30" />
-          <circle
-            r="6"
-            strokeWidth="2.5"
-            className={cn(
-              'stroke-current',
-              scene.byAi ? 'fill-background' : 'fill-lamp',
-            )}
-          />
+          {scene.rival ? (
+            <>
+              <Lamp x={-10} className="fill-lamp text-lamp" />
+              <Lamp x={10} className="fill-background text-primary" />
+            </>
+          ) : (
+            <Lamp className={scene.byAi ? 'fill-background' : 'fill-lamp'} />
+          )}
         </g>
       </svg>
       {note ? (

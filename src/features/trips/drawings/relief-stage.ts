@@ -21,6 +21,8 @@ const LIGHT_HEIGHT = 16;
 const PING_SECONDS = 1.5;
 
 const FLAG_HEIGHT = 20;
+/** Higher than any path, so nothing on the map is frozen. */
+const NO_FROST = 9000;
 /** Without a graphics chip, one picture takes longer and holds up the page. */
 const TOO_SLOW_MS = 40;
 
@@ -43,6 +45,7 @@ export const openReliefStage = (
   if (!renderer) return null;
 
   const length = trip.path.at(-1)![2];
+  const highest = Math.max(...trip.stops.map(({height}) => height)) + 60;
   const onPath = (metres: number, above = 0): Spot => {
     const [x, y] = pointAt(trip.path, Math.min(length, Math.max(0, metres)));
     return {x, y, z: terrain.heightAt(x, y) + above};
@@ -80,8 +83,9 @@ export const openReliefStage = (
   const fog = new Eased(0, 0.9);
   const light = new Eased(0, 0.9);
   const ai = new Eased(0, 0.8);
+  const frost = new Eased(NO_FROST, 1.6);
   const lights = trip.stops.map(() => new Eased(0, 0.6));
-  const all = [...Object.values(camera), fog, light, ai, ...lights];
+  const all = [...Object.values(camera), fog, light, ai, frost, ...lights];
   const ping = {since: -9};
   /** The walk to the next stop, at the pace of the slider below the map. */
   const way = {
@@ -119,6 +123,7 @@ export const openReliefStage = (
     if (scene.paceMs === 0 || still) light.target = scene.light;
     else if (scene.light !== way.to) way.restart(light.value, scene);
     ai.target = scene.byAi ? 1 : 0;
+    frost.target = scene.freezingAbove ?? NO_FROST;
     // The AI is quick. A walk takes its time.
     const calm = scene.following ? 1.4 : 2.6;
     camera.x.seconds = camera.y.seconds = camera.zoom.seconds = calm;
@@ -159,6 +164,7 @@ export const openReliefStage = (
       fog: fog.value,
       ai: ai.value,
       walked: light.value,
+      frost: frost.value,
       lights: [
         ...trip.stops.map(({x, y}, index) => ({
           x,
@@ -338,7 +344,17 @@ export const openReliefStage = (
 
   return {
     show: (next: MapScene) => {
+      const turns =
+        (scene.freezingAbove === undefined) !==
+        (next.freezingAbove === undefined);
       scene = next;
+      if (turns) {
+        // The night has colours of its own, which the page has put on by now.
+        renderer.readTheme();
+        // Its frost comes from the top of the mountain and not from the sky.
+        if (next.freezingAbove === undefined) frost.jump(NO_FROST);
+        else frost.jump(Math.max(next.freezingAbove, highest));
+      }
       aim();
       show();
       refresh();

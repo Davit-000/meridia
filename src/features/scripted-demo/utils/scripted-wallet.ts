@@ -15,7 +15,7 @@ import {
 import {isPlanner} from '#/features/scripted-demo/utils/scripted-planner';
 
 const PIECE_DELAY_MS = 16;
-/** The rules take no time. Without a pause nobody could follow a plan. */
+/** The rules take no time. Without a pause nobody could follow what they do. */
 const PLANNER_DELAY_MS = 600;
 const PROVIDER = 'Scripted demo';
 
@@ -49,7 +49,9 @@ const chat = async (
 ): Promise<ChatResponse> => {
   signal?.throwIfAborted();
   onEvent?.({kind: 'start', providerName: PROVIDER, model: SCRIPTED_MODEL});
-  if (isPlanner(params.messages)) await pause(PLANNER_DELAY_MS, signal);
+  const isDuel = params.options?.responseFormat?.name === 'duel_kit';
+  if (isDuel || isPlanner(params.messages))
+    await pause(PLANNER_DELAY_MS, signal);
   const {content, toolCalls} = scriptedReply(params);
   if (!params.options?.responseFormat) {
     for (const delta of content.match(/\s*\S+/g) ?? []) {

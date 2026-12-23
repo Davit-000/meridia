@@ -6,6 +6,9 @@ import {MISSIONS} from '#/features/duel/data/missions';
 import {kitProblem} from '#/features/duel/utils/duel-rules';
 import {TRIPS} from '#/features/trips/data/trips';
 
+/** What the rules say of each instrument that they take. */
+export const RULE_REASON = 'Among the most points for its price.';
+
 /**
  * A kit by a fixed rule, for a visitor without an AI. It takes the most points
  * for the money and does not think of the cold. Only once the visitor knows the

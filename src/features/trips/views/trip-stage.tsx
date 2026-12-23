@@ -1,0 +1,129 @@
+import type {FC, ReactNode, RefObject} from 'react';
+import type {RealTrip, TripSlug} from '#/features/trips/data/trips';
+import type {MapScene} from '#/features/trips/drawings/map-scene';
+import type {MapWeather} from '#/features/trips/views/trip-map';
+
+import {Heading} from '#/components/common/heading';
+import {Text} from '#/components/common/text';
+import {PathChoice} from '#/features/trips/views/path-choice';
+import {PathPlayer} from '#/features/trips/views/path-player';
+import {TripMap} from '#/features/trips/views/trip-map';
+import {cn} from '#/utils/cn';
+
+/** What the map shows, and who has its light. */
+export type StageShow = Readonly<{
+  scene: MapScene;
+  /** What the light is at, beside it. */
+  note?: ReactNode;
+  noteAt?: number;
+  usedAt?: ReadonlyMap<number, ReadonlyArray<string>>;
+  playing: boolean;
+  walk?: Readonly<{
+    onToggle: () => void;
+    onLeaveAt: (metres: number) => void;
+  }>;
+}>;
+
+type TripStageProps = Readonly<{
+  /** Its element, to know whether it is in view. */
+  map: RefObject<HTMLDivElement | null>;
+  trip: RealTrip;
+  title: string;
+  lead: string;
+  weather?: MapWeather;
+  show: StageShow;
+  /** Another path cannot be chosen now. */
+  busy: boolean;
+  onChoose: (place: TripSlug) => void;
+  /** The past night is on the map, and not today's forecast. */
+  night?: boolean;
+  /** Lies over the map. */
+  overMap?: ReactNode;
+  panel: RefObject<HTMLDivElement | null>;
+  /** The name of the part beside the map, for a screen reader. */
+  panelLabel: string;
+  children: ReactNode;
+}>;
+
+/**
+ * The first screen: a title, the paths, the map and one part beside it. The map
+ * stays where it is whatever happens, and only that part changes.
+ */
+export const TripStage: FC<TripStageProps> = ({
+  map,
+  trip,
+  title,
+  lead,
+  weather,
+  show,
+  busy,
+  onChoose,
+  night = false,
+  overMap,
+  panel,
+  panelLabel,
+  children,
+}) => (
+  <div
+    data-testid="stage"
+    className={cn(
+      'relative -mx-4.5 -mt-7 flex flex-col gap-3 px-4.5 pt-4 [--stage:clamp(35rem,100svh-4.875rem,54rem)] md:-mx-10 md:px-10 @3xl/page:-mt-10 @6xl/page:grid @6xl/page:min-h-(--stage) @6xl/page:grid-cols-[27rem_1fr] @6xl/page:grid-rows-[auto_1fr] @6xl/page:gap-x-10 @6xl/page:gap-y-5 @6xl/page:pt-10',
+      night &&
+        'night overflow-clip bg-background pb-5 text-foreground @6xl/page:rounded-b-2xl',
+    )}
+  >
+    <div className="relative z-1 flex flex-col gap-3 @6xl/page:gap-4">
+      <Heading
+        level={1}
+        size="stage"
+        className="@6xl/page:w-max @6xl/page:max-w-[35rem]"
+      >
+        {title}
+      </Heading>
+      <Text variant="muted" className="max-w-none text-sm @3xl/page:text-base">
+        {lead}
+      </Text>
+      <PathChoice place={trip.slug} disabled={busy} onChoose={onChoose} />
+    </div>
+
+    <div
+      ref={map}
+      className="relative -mx-4.5 -mt-3 h-[clamp(14rem,100svh-35.5rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
+    >
+      <TripMap
+        key={trip.slug}
+        trip={trip}
+        weather={weather}
+        scene={show.scene}
+        className="top-1/2 left-1/2 w-[min(112%,25rem)] @3xl/page:w-[min(100%,48rem)] @6xl/page:top-[45%] @6xl/page:left-[calc(50%+14rem)] @6xl/page:w-[min(100cqw-30rem,var(--stage)*4/3)]"
+        note={show.note}
+        noteAt={show.noteAt}
+        usedAt={show.usedAt}
+      />
+      {/* Keeps the words beside the map off its contour lines. */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[42rem] bg-linear-to-r from-background from-50% to-transparent @6xl/page:block" />
+      {overMap}
+    </div>
+
+    <div className="relative z-1 @6xl/page:col-start-2 @6xl/page:row-start-2 @6xl/page:self-end @6xl/page:pb-6">
+      <PathPlayer
+        trip={trip}
+        light={show.scene.light}
+        paceMs={show.scene.paceMs}
+        byAi={show.scene.byAi}
+        playing={show.playing}
+        walk={show.walk}
+      />
+    </div>
+
+    <div
+      ref={panel}
+      tabIndex={-1}
+      role="group"
+      aria-label={panelLabel}
+      className="relative z-1 grid items-start gap-x-10 gap-y-3 @3xl/page:grid-cols-2 @6xl/page:col-start-1 @6xl/page:row-start-2 @6xl/page:grid-cols-1 @6xl/page:content-start"
+    >
+      {children}
+    </div>
+  </div>
+);

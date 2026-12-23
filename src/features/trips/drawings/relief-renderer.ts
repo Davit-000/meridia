@@ -55,7 +55,8 @@ uniform vec2 size;
 uniform float every;   // metres between two contour lines
 uniform float ai;      // 1 while the light stands for the AI
 uniform float walked;  // metres of the path behind the light
-uniform vec3 paper, ink, shallow, shoal, ground, contour, wood, accent, lamp;
+uniform float frost;   // the height in metres above which it freezes
+uniform vec3 paper, ink, shallow, shoal, ground, contour, wood, accent, lamp, ice;
 out vec4 color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -114,6 +115,9 @@ void main() {
     float drawn = rings(level, 0.55 + 0.45 * index_);
     tone = mix(tone, contour * mix(0.9, 0.68, index_), drawn * dense * 0.75);
     if (isTree) tone = mix(ground, wood * (0.82 + 0.02 * mod(spot.x, 9.0)), relief);
+    // White from the height on at which it freezes, with a ragged edge.
+    float frozen = smoothstep(-14.0, 14.0, land.x + 40.0 * (cloud(spot * 0.05) - 0.5) - frost);
+    tone = mix(tone, ice, frozen * (isTree ? 0.45 : 0.8));
     // Shade is a little blue, as under an open sky.
     float lit = clamp(sun, 0.5, 1.3);
     tone *= mix(vec3(0.74, 0.8, 0.92), vec3(1.0), smoothstep(0.55, 1.0, lit)) * mix(0.84, 1.0, lit) * max(1.0, lit);
@@ -156,6 +160,7 @@ const COLORS = {
   wood: '--wood',
   accent: '--primary',
   lamp: '--lamp',
+  ice: '--ice',
 };
 
 const readColor = (style: CSSStyleDeclaration, name: string) => {
@@ -178,6 +183,7 @@ type ReliefFrame = Readonly<{
   walked: number;
   lights: ReadonlyArray<Light>;
   ping: Light & Readonly<{radius: number}>;
+  frost: number;
 }>;
 
 /** Draws the terrain on a canvas, or null in a browser without WebGL 2. */
@@ -220,13 +226,14 @@ export const createReliefRenderer = (
     ping: at('ping'),
     size: at('size'),
     walked: at('walked'),
+    frost: at('frost'),
   };
 
   gl.uniform1f(at('every'), contour);
 
   return {
     readTheme: () => {
-      const style = getComputedStyle(document.documentElement);
+      const style = getComputedStyle(canvas);
       for (const [name, variable] of Object.entries(COLORS)) {
         gl.uniform3fv(at(name), readColor(style, variable));
       }
@@ -240,6 +247,7 @@ export const createReliefRenderer = (
       walked,
       lights,
       ping,
+      frost,
     }: ReliefFrame) => {
       gl.uniform2f(places.size, canvas.width, canvas.height);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -258,6 +266,7 @@ export const createReliefRenderer = (
       gl.uniform1f(places.fog, fog);
       gl.uniform1f(places.ai, ai);
       gl.uniform1f(places.walked, walked);
+      gl.uniform1f(places.frost, frost);
       const flat = new Float32Array(MAX_LIGHTS * 3);
       lights
         .slice(0, MAX_LIGHTS)

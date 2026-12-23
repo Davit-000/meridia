@@ -3,6 +3,7 @@ import type {Reply} from '#/features/scripted-demo/utils/scripted-round';
 
 import {filtersIn} from '#/features/scripted-demo/utils/read-wishes';
 import {assistantTurn} from '#/features/scripted-demo/utils/scripted-assistant';
+import {duelKitFor} from '#/features/scripted-demo/utils/scripted-duel';
 import {
   isPlanner,
   planFor,
@@ -27,6 +28,9 @@ export const scriptedReply = ({
   }
   if (format === 'kit_plan') {
     return say(JSON.stringify(planFor(messages)));
+  }
+  if (format === 'duel_kit') {
+    return say(JSON.stringify({items: duelKitFor(messages)}));
   }
   const round = new Round(messages);
   if (!tools?.length) {

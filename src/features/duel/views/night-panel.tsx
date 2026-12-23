@@ -1,0 +1,78 @@
+import type {FC} from 'react';
+import type {useNightShow} from '#/features/duel/hooks/use-night-show';
+import type {DuelRun} from '#/features/duel/utils/duel-run';
+
+import {FastForwardIcon, RotateCcwIcon} from 'lucide-react';
+
+import {Heading} from '#/components/common/heading';
+import {Text} from '#/components/common/text';
+import {Button} from '#/components/ui/button';
+import {bestPoints, judge} from '#/features/duel/utils/duel-rules';
+import {verdictWords} from '#/features/duel/utils/verdict-words';
+import {ScoreBoard} from '#/features/duel/views/score-board';
+import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+
+type NightPanelProps = Readonly<{
+  run: DuelRun;
+  night: NonNullable<ReturnType<typeof useNightShow>>;
+  onAgain: () => void;
+}>;
+
+/** Beside the night: the score as it comes about, and then who won. */
+export const NightPanel: FC<NightPanelProps> = ({run, night, onAgain}) => {
+  const {duel, answerer} = run;
+  const rival = ANSWERER_WORDS[answerer].subject;
+  const {now, past, over} = night;
+
+  return (
+    <div className="flex flex-col gap-4 @3xl/page:col-span-2 @6xl/page:col-span-1">
+      {over ? (
+        <Result run={run} rival={rival} onAgain={onAgain} />
+      ) : (
+        <>
+          {/* The map says it too, where it can draw the relief. */}
+          <div role="status" className="min-h-18">
+            <Text className="font-semibold">{now.title}</Text>
+            <Text className="text-sm tabular-nums">{now.detail}</Text>
+          </div>
+          <Button variant="outline" className="self-start" onClick={night.skip}>
+            <FastForwardIcon data-icon="inline-start" />
+            Show who won
+          </Button>
+        </>
+      )}
+      <ScoreBoard
+        duel={duel}
+        names={{mine: 'You', theirs: rival}}
+        past={past}
+      />
+    </div>
+  );
+};
+
+type ResultProps = Readonly<{
+  run: DuelRun;
+  rival: string;
+  onAgain: () => void;
+}>;
+
+const Result: FC<ResultProps> = ({run: {duel}, rival, onAgain}) => {
+  const {title, why} = verdictWords(duel, judge(duel), rival);
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <div role="status">
+        <Heading level={2} size="section">
+          {title}
+        </Heading>
+        <Text>
+          {why} The best possible kit brings {bestPoints(duel.place)}.
+        </Text>
+      </div>
+      <Button onClick={onAgain}>
+        <RotateCcwIcon data-icon="inline-start" />
+        Play again
+      </Button>
+    </div>
+  );
+};

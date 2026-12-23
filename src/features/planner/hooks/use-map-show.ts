@@ -27,17 +27,28 @@ type UseMapShowOptions = Readonly<{
   conditions?: TripConditions;
   /** The plan on the map. Without one, the light walks the path by itself. */
   run?: PlanRun;
+  /** Something else is on the map, so nothing walks. */
+  asleep?: boolean;
 }>;
 
 /**
  * What the map shows: the path being walked, a plan as it comes about, or the
  * finished plan, over which the visitor can walk again.
  */
-export const useMapShow = ({map, trip, conditions, run}: UseMapShowOptions) => {
+export const useMapShow = ({
+  map,
+  trip,
+  conditions,
+  run,
+  asleep = false,
+}: UseMapShowOptions) => {
   const stage = usePlanStage(run);
   const isFree = !run || !stage.scene.following;
   const onScreen = useOnScreen(map);
-  const walk = usePathWalk(trip, {free: onScreen && isFree, plan: run?.id});
+  const walk = usePathWalk(trip, {
+    free: onScreen && isFree && !asleep,
+    plan: run?.id,
+  });
   const walks = isFree && (!run || walk.taken);
   const planned = run ? stage.scene : QUIET;
   const at = walks ? walk.at : undefined;
