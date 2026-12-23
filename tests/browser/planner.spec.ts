@@ -1,46 +1,34 @@
 import type {Page} from '@playwright/test';
 
-import {
-  expect,
-  header,
-  mark,
-  planExample,
-  planner,
-  test,
-  testWithAi,
-} from './site';
+import {expect, map, planTrip, planner, test, testWithAi} from './site';
 
 const total = (page: Page) => page.getByTestId('kit-total');
+const checked = (page: Page) => page.getByText('The shop checked it:');
 
-testWithAi('plans a kit on the chart and reserves it', async ({page}) => {
+testWithAi('plans a kit for a real path and reserves it', async ({page}) => {
   await page.goto('/');
-  await planExample(page, 'Tide pools');
-  // The chart takes a few seconds to play what the lookups returned.
-  await expect(page.getByText('The shop checked it:')).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(page.getByRole('row', {name: /South summit/})).toContainText(
+    '3879 m',
+  );
+  await planTrip(page, 'Mount Aragats');
+  // The map takes some seconds to show what the lookups returned.
+  await expect(checked(page)).toBeVisible({timeout: 25_000});
 
-  for (const name of [
-    'Tide Gauge Mini',
-    'Stream Thermometer',
-    'Clarity Tube',
-  ]) {
-    await expect(mark(page, `${name}, in the kit`)).toBeVisible();
-  }
-  await expect(
-    mark(page, 'Summit Anemometer, looked at and left out'),
-  ).toBeVisible();
-  // No lookup returned it, so the page says nothing of it.
-  await expect(mark(page, 'Night Compass')).toBeVisible();
-  await expect(total(page)).toHaveText('$275 of $300328 g');
-  await expect(
-    page.getByText('4 requests to the script', {exact: false}),
-  ).toContainText('No model ran');
-
+  await expect(total(page)).toHaveText('$263 of $550181 g');
+  await expect(page.getByText('4 requests to the script')).toContainText(
+    'No model ran',
+  );
   const plan = page.getByRole('region', {name: 'Scripted field kit'});
-  await expect(plan.locator('tfoot td').last()).toHaveText('$275');
-  await expect(page.getByRole('main')).toContainText(
-    'Summit Anemometer. The script: The rules stop at the first three that fit.',
+  await expect(plan).toContainText(
+    'It reads up to 60 m/s. South summit gets gusts of 12 m/s.',
+  );
+  await expect(plan.locator('tfoot td').last()).toHaveText('$263');
+  // Each instrument is named where it is used.
+  await expect(map(page).locator('[data-stop="2"]')).toContainText(
+    'Summit Anemometer',
+  );
+  await expect(map(page).locator('[data-stop="1"]')).toContainText(
+    'Slope Clinometer',
   );
 
   await page.getByRole('button', {name: 'Reserve this kit'}).click();
@@ -48,16 +36,26 @@ testWithAi('plans a kit on the chart and reserves it', async ({page}) => {
 
   await page.getByRole('link', {name: 'Under the hood'}).click();
   const activity = page.getByRole('region', {name: 'Activity in this tab'});
-  for (const step of ['Passkey', 'reserve_kit', 'Structured answer']) {
+  for (const step of ['get_trip_conditions', 'Passkey', 'reserve_kit']) {
     await expect(activity).toContainText(step);
   }
 });
 
-testWithAi('works out for itself what a limit keeps out', async ({page}) => {
+testWithAi('keeps back what the cold rules out', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
-  await expect(header(page)).toContainText('Your AI');
-  await page.getByLabel(/Where are you going/).fill('Tide pools on a coast');
+  await planTrip(page, 'Mount Aragats');
+  await expect(checked(page)).toBeVisible();
+
+  await expect(page.getByRole('main')).toContainText(
+    'Pace Rangefinder. The shop: It works from -10 °C. South summit gets down to -11 °C.',
+  );
+});
+
+testWithAi('works out for itself what a limit keeps out', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await page.getByRole('radio', {name: 'Seven Sisters'}).click();
   await page.getByLabel('Budget').fill('20');
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 
@@ -76,24 +74,58 @@ testWithAi('works out for itself what a limit keeps out', async ({page}) => {
   await expect(planner(page)).toBeFocused();
 });
 
+testWithAi('checks a coast against its tide', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/');
+  await planTrip(page, 'Seven Sisters');
+
+  await expect(total(page)).toHaveText('$275 of $300328 g');
+  await expect(page.getByRole('main')).toContainText(
+    'It reads up to 12 m. The tide at Birling Gap moves by 6.4 m.',
+  );
+});
+
 testWithAi('goes on while the visitor looks around', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
-  await planExample(page, 'Windy ridge');
+  await planTrip(page, 'Mount Aragats');
   await page.getByRole('link', {name: 'Guides', exact: true}).click();
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Guides');
 
   await page.getByRole('button', {name: 'View'}).click();
-  await expect(mark(page, 'Ridge Altimeter, in the kit')).toBeVisible();
-  await expect(total(page)).toContainText('218 g of 250 g');
+  await expect(total(page)).toContainText('$263 of $550');
+});
+
+test('walks the path with the keyboard', async ({page}) => {
+  await page.goto('/', {waitUntil: 'networkidle'});
+  const walk = page.getByRole('slider', {name: 'Walk the path'});
+  await expect(walk).toHaveAttribute('aria-valuetext', /^0.0 km, about 3192 m/);
+
+  await walk.press('End');
+  await expect(walk).toHaveAttribute(
+    'aria-valuetext',
+    /^4.1 km, about 38\d\d m/,
+  );
+});
+
+test('says so when there is no forecast', async ({page}) => {
+  await page.route('https://*.open-meteo.com/**', (route) =>
+    route.fulfill({json: {}}),
+  );
+  await page.goto('/');
+
+  await expect(page.getByText('The forecast could not be read.')).toBeVisible();
+  await expect(page.getByRole('row', {name: /South summit/})).toContainText(
+    '3879 m',
+  );
 });
 
 testWithAi('says what a trip is missing', async ({page}) => {
-  await page.goto('/');
-  await expect(header(page)).toContainText('Your AI');
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await page.getByLabel(/find out there/).fill('');
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 
-  await expect(page.getByText('Say where you are going')).toBeVisible();
+  await expect(page.getByText('Say what you need to find out')).toBeVisible();
 });
 
 testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
@@ -105,16 +137,14 @@ testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
     await route.continue().catch(() => {});
   });
   await page.goto('/', {waitUntil: 'networkidle'});
-  await planExample(page, 'Tide pools');
+  await planTrip(page, 'Seven Sisters');
   const running = page.getByRole('main').getByLabel('Running');
   await expect(running.first()).toBeVisible();
 
   await page.getByRole('button', {name: 'Stop'}).click();
   await expect(running).toHaveCount(0);
   await expect(page.getByText('You stopped the plan.')).toBeVisible();
-  await expect(page.getByLabel(/Where are you going/)).toHaveValue(
-    /tide pools/,
-  );
+  await expect(page.getByLabel(/find out there/)).toHaveValue(/rock pools/);
   release();
 
   // A plan that starts over would ask the visitor's AI a second time.
@@ -129,13 +159,12 @@ testWithAi.describe('on a phone, without motion', () => {
     contextOptions: {reducedMotion: 'reduce'},
   });
 
-  testWithAi('shows the plan on the chart', async ({page}) => {
+  testWithAi('shows the plan on the map', async ({page}) => {
     await page.goto('/');
-    await planExample(page, 'Tide pools');
+    await planTrip(page, 'Mount Aragats');
 
-    const chosen = mark(page, 'Tide Gauge Mini, in the kit');
-    await expect(chosen).toBeInViewport();
-    await expect(total(page)).toHaveText('$275 of $300328 g');
+    await expect(total(page)).toHaveText('$263 of $550181 g');
+    await expect(map(page)).toBeInViewport();
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,
     );
@@ -147,5 +176,5 @@ test('leads an old link to the planner home', async ({page}) => {
   await page.goto('/planner');
 
   await expect(page).toHaveURL('/');
-  await expect(page.getByLabel(/Where are you going/)).toBeVisible();
+  await expect(page.getByLabel(/find out there/)).toBeVisible();
 });

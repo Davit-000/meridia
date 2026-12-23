@@ -1,5 +1,6 @@
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
+import type {FitCheck} from '#/features/planner/utils/plan-findings';
 import type {Stock} from '#/features/catalog/utils/search-catalog';
 
 import {kitTotals} from '#/features/reservations/utils/kit';
@@ -13,6 +14,7 @@ export const planProblem = (
   {items}: Pick<KitPlan, 'items'>,
   stock: Stock,
   {budgetUsd = Infinity, maxWeightGrams = Infinity}: Partial<Trip>,
+  checkFit: FitCheck = () => null,
 ) => {
   const problems = items.flatMap(({slug, quantity}) => {
     const left = stock[slug];
@@ -20,6 +22,8 @@ export const planProblem = (
       const known = Object.keys(stock).join(', ');
       return `${slug} was not returned by any search. ${known ? `Use only: ${known}.` : 'None returned an instrument, so leave items empty.'}`;
     }
+    const fit = checkFit(slug);
+    if (fit && !fit.fits) return `${slug} does not suit the trip. ${fit.text}`;
     return left < quantity
       ? `${slug} has ${left} in stock, and the plan asks for ${quantity}.`
       : [];

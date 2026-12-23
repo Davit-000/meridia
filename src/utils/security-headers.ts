@@ -10,6 +10,9 @@ const AI_CONNECT = [
   ...LOCAL_CONNECT_SOURCES,
 ].join(' ');
 
+/** The forecast and the tide of a trip. */
+const WEATHER = 'https://api.open-meteo.com https://marine-api.open-meteo.com';
+
 export const securityHeaders = (nonce: string) => ({
   'Content-Security-Policy': [
     `default-src 'self'`,
@@ -17,7 +20,7 @@ export const securityHeaders = (nonce: string) => ({
     // React and AI Connect set style attributes, which a nonce cannot cover.
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob:`,
-    `connect-src 'self' ${AI_CONNECT}`,
+    `connect-src 'self' ${AI_CONNECT} ${WEATHER}`,
     `worker-src 'self' blob:`,
     `object-src 'none'`,
     `base-uri 'none'`,

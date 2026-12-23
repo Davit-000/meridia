@@ -11,8 +11,8 @@ export type ChartView = Readonly<{
   relief: number;
 }>;
 
-/** Where the place in the middle is drawn: the middle of the island. */
-export const MIDDLE = {x: 425, y: 270};
+/** Where the place in the middle is drawn. */
+export const MIDDLE = {x: 360, y: 270};
 
 /** From the eye to the middle, in the units of the chart. */
 export const EYE_DISTANCE = 1150;
@@ -20,7 +20,7 @@ export const EYE_DISTANCE = 1150;
 /** The chart as it is printed. Every point stays where it is. */
 export const FLAT: ChartView = {...MIDDLE, zoom: 1, yaw: 0, tilt: 0, relief: 0};
 
-/** Where a point of the island is drawn. The shader does the same sums. */
+/** Where a point of the ground is drawn. The shader does the same sums. */
 export const project = (view: ChartView, x: number, y: number, z: number) => {
   const east = x - view.x;
   const south = y - view.y;

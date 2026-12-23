@@ -5,7 +5,7 @@ import {
   assistant,
   expect,
   header,
-  planExample,
+  planTrip,
   test,
   testWithAi,
 } from './site';
@@ -69,7 +69,7 @@ test('answers an unknown address with its own page', async ({page}) => {
 testWithAi('is accessible with a plan on the chart', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
-  await planExample(page, 'Tide pools');
+  await planTrip(page, 'Mount Aragats');
   await expect(page.getByText(/ran, so there was nothing/)).toBeVisible();
   const {violations} = await new AxeBuilder({page}).analyze();
 

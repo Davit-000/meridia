@@ -24,7 +24,7 @@ type RouterContext = Readonly<{
 
 const TITLE = 'Meridian Instruments';
 const DESCRIPTION =
-  'Field instruments for ridges, rivers and coasts. Describe a trip and watch an AI plan the kit across the island, with no AI key in the shop.';
+  'Field instruments for ridges, rivers and coasts. An AI plans your kit for a real path, and the shop checks it against the real heights and today’s forecast.';
 
 /** Previews of a shared link need whole addresses. */
 const origin = createIsomorphicFn()
@@ -38,7 +38,7 @@ const sharing = (path: string) => {
     {property: 'og:site_name', content: 'Meridian'},
     {
       property: 'og:title',
-      content: 'Describe a trip. Watch the AI pack for it.',
+      content: 'Pick a real path. Watch the AI pack for it.',
     },
     {property: 'og:description', content: DESCRIPTION},
     {property: 'og:url', content: origin() + path.replace(/(?<=.)\/$/, '')},
@@ -48,7 +48,7 @@ const sharing = (path: string) => {
     {
       property: 'og:image:alt',
       content:
-        'An island in the colours of a nautical chart. Magenta arcs join the three instruments of a planned kit.',
+        'A relief of Mount Aragats with a magenta path to its south summit, and the instruments to use at each stop.',
     },
     // Reads the title, the description and the image from the tags above.
     {name: 'twitter:card', content: 'summary_large_image'},

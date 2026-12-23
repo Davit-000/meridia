@@ -11,7 +11,12 @@ import type {PlanStep} from '#/features/planner/utils/plan-kit';
 import {planKit} from '#/features/planner/utils/plan-kit';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 
-const TRIP = {description: 'Tide pools on a coast', days: 2, budgetUsd: 200};
+const TRIP = {
+  place: 'aragats' as const,
+  description: 'Tide pools on a coast',
+  days: 2,
+  budgetUsd: 200,
+};
 
 const facts = (slug: string, available: number) => ({
   slug,
@@ -63,7 +68,7 @@ const search = (): Array<ToolCall> => [
 
 /** Plans with a model that gives these answers in turn. */
 const planWith = async (
-  brief: boolean,
+  how: boolean | Pick<Parameters<typeof planKit>[0], 'checkFit'>,
   ...answers: Array<string | Array<ToolCall>>
 ) => {
   const requests: Array<ChatRequest> = [];
@@ -89,7 +94,7 @@ const planWith = async (
   const made = planKit({
     session,
     trip: TRIP,
-    brief,
+    ...(typeof how === 'boolean' ? {brief: how} : {brief: false, ...how}),
     tools: shop,
     signal: new AbortController().signal,
     onStep: (step) => steps.push(step),
@@ -120,6 +125,29 @@ it('takes an empty kit as an answer', async () => {
   const made = await planWith(false, search(), 'Nothing fits.', plan(''));
 
   expect(made).toMatchObject({value: {items: []}});
+});
+
+it('sends back a pick that the conditions rule out', async () => {
+  const made = await planWith(
+    false,
+    search(),
+    'Done.',
+    plan('tide-gauge-mini'),
+    plan(''),
+  );
+  expect(made.requests).toHaveLength(3);
+
+  const checked = await planWith(
+    {checkFit: () => ({fits: false, text: 'There is no tide on this trip.'})},
+    search(),
+    'Done.',
+    plan('tide-gauge-mini'),
+    plan(''),
+  );
+  expect(checked).toMatchObject({value: {items: []}});
+  expect(checked.requests[3]?.messages.at(-1)?.content).toContain(
+    'There is no tide on this trip.',
+  );
 });
 
 describe('a brief plan', () => {

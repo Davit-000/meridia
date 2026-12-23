@@ -2,13 +2,20 @@ import type {FC, ReactNode} from 'react';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 import type {PlanStep} from '#/features/planner/utils/plan-kit';
+import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
 import type {Answerer} from '#/features/visitor-ai/utils/answerer';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
 import {createContext, use, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
+import {useQueryClient} from '@tanstack/react-query';
 import {toast} from 'sonner';
 
+import {instrumentBySlug} from '#/features/catalog/data/instruments';
+import {TRIPS} from '#/features/trips/data/trips';
+import {conditionsQuery} from '#/features/trips/queries/use-conditions-query';
+import {checkFor} from '#/features/trips/utils/instrument-checks';
+import {tripTools} from '#/features/trips/utils/trip-tools';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
@@ -20,6 +27,8 @@ export type PlanRun = Readonly<{
   id: number;
   trip: Trip;
   answerer: Answerer;
+  /** What the shop checked against. Null without a forecast. */
+  conditions: TripConditions | null;
   steps: ReadonlyArray<PlanStep>;
   requests: ReadonlyArray<ModelRequest>;
   startedAt: number;
@@ -33,7 +42,7 @@ type Planner = Readonly<{
   problem?: string;
   makePlan: (trip: Trip) => void;
   stop: () => void;
-  /** Takes the last plan off the chart. */
+  /** Takes the last plan off the map. */
   clear: () => void;
 }>;
 
@@ -60,6 +69,7 @@ type PlannerProviderProps = Readonly<{children: ReactNode}>;
 /** Holds the plan for all pages, so a visitor who looks around loses nothing. */
 export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [run, setRun] = useState<PlanRun>();
   const {start, stop, status, problem} = useVisitorAi({
     requests: BRIEF_PLAN_REQUESTS,
@@ -77,17 +87,33 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
         id,
         trip,
         answerer: answererOf(by),
+        conditions: null,
         steps: [],
         requests: [],
         startedAt: performance.now(),
       });
       try {
-        const {planKit} = await import('#/features/planner/utils/plan-kit');
+        const [{planKit}, conditions] = await Promise.all([
+          import('#/features/planner/utils/plan-kit'),
+          queryClient
+            .fetchQuery(conditionsQuery(trip.place, trip.days))
+            .catch(() => null),
+        ]);
+        signal.throwIfAborted();
+        change((current) => ({...current, conditions}));
+        const place = TRIPS[trip.place];
         const plan = await planKit({
           session,
           trip,
           brief: by.counted,
           signal,
+          tripTools: tripTools(place, conditions),
+          checkFit: (slug) => {
+            const instrument = instrumentBySlug(slug);
+            return instrument
+              ? checkFor(instrument, place.stops, conditions)
+              : null;
+          },
           onStep: (step) =>
             change((current) => ({
               ...current,

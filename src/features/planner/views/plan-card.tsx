@@ -27,9 +27,13 @@ const Notes: FC<NotesProps> = ({title, notes}) =>
     </div>
   ) : null;
 
-type PlanCardProps = Readonly<{plan: KitPlan}>;
+type PlanCardProps = Readonly<{
+  plan: KitPlan;
+  /** What the shop found out about an instrument of the kit. */
+  checkOf: (slug: string) => string | undefined;
+}>;
 
-export const PlanCard: FC<PlanCardProps> = ({plan}) => {
+export const PlanCard: FC<PlanCardProps> = ({plan, checkOf}) => {
   const items = plan.items.map(({slug, quantity}) => ({slug, quantity}));
 
   return (
@@ -52,6 +56,11 @@ export const PlanCard: FC<PlanCardProps> = ({plan}) => {
                 <ItemDescription className="line-clamp-none">
                   {reason}
                 </ItemDescription>
+                {checkOf(slug) ? (
+                  <ItemDescription className="line-clamp-none">
+                    The shop: {checkOf(slug)}
+                  </ItemDescription>
+                ) : null}
               </ItemContent>
             </Item>
           ))}

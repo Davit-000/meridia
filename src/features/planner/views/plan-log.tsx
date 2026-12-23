@@ -9,7 +9,7 @@ import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 
 const names = new Intl.ListFormat('en-GB', {type: 'conjunction'});
 
-/** The instruments a lookup returned, in words. The chart shows the same. */
+/** The instruments a lookup returned, in words. */
 export const foundIn = ({name, status, found}: PlanStep) => {
   if (status !== 'done') return undefined;
   if (found.length > 0) {

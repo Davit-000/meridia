@@ -1,19 +1,22 @@
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
+import type {TripSlug} from '#/features/trips/data/trips';
 
 import {formOptions} from '@tanstack/react-form';
 
 import {TripSchema} from '#/features/planner/forms/trip-form/trip-form.schema';
 import {keepTrip} from '#/features/planner/utils/kept-trip';
+import {TRIPS} from '#/features/trips/data/trips';
 
-const EMPTY_TRIP: Trip = {
-  description: '',
-  days: 2,
+/** What the form starts with for a place. */
+export const briefFor = (place: TripSlug): Trip => ({
   budgetUsd: undefined,
   maxWeightGrams: undefined,
-};
+  ...TRIPS[place].brief,
+  place,
+});
 
 export const tripFormPresets = formOptions({
-  defaultValues: EMPTY_TRIP,
+  defaultValues: briefFor('aragats'),
   validators: {onSubmit: TripSchema},
   listeners: {onChange: ({formApi}) => keepTrip(formApi.state.values)},
 });

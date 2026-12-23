@@ -7,14 +7,19 @@ import {Text} from '#/components/common/text';
 import {Badge} from '#/components/ui/badge';
 import {formatPrice, formatWeight} from '#/utils/format';
 
-const DELAYS = ['delay-0', 'delay-200', 'delay-400'];
+const DELAYS = ['delay-0', 'delay-200', 'delay-400', 'delay-600'];
 
-type ShopChecksProps = Readonly<{trip: Trip}>;
+type ShopChecksProps = Readonly<{
+  trip: Trip;
+  /** The forecast was there to check against. */
+  forecast: boolean;
+}>;
 
 /** What `planProblem` checked before it let the plan through. */
-export const ShopChecks: FC<ShopChecksProps> = ({trip}) => {
+export const ShopChecks: FC<ShopChecksProps> = ({trip, forecast}) => {
   const {budgetUsd, maxWeightGrams} = trip;
   const checks = [
+    forecast ? 'Works in the forecast' : null,
     'All in stock',
     budgetUsd ? `Within ${formatPrice(budgetUsd)}` : null,
     maxWeightGrams ? `Within ${formatWeight(maxWeightGrams)}` : null,

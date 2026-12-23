@@ -11,9 +11,9 @@ type TourStop = Readonly<{
 export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   {
     title: 'Watch a plan being made',
-    text: 'Take an example trip and press Plan my kit. The AI’s light flies to each instrument that a tool call returned. The route is drawn once the shop has checked the plan.',
+    text: 'Choose a path and press Plan my kit. The AI’s light walks the real path. Each time it stops, you see the forecast there, or whether an instrument can work in it.',
     to: '/',
-    open: 'Open the chart',
+    open: 'Open the map',
   },
   {
     title: 'Reserve it with a passkey',
