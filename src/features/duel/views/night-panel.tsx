@@ -50,7 +50,7 @@ export const NightPanel: FC<NightPanelProps> = ({
       {over ? (
         <Result run={run} onAgain={onAgain} onPlayAi={onPlayAi} />
       ) : (
-        <>
+        <div className="flex flex-col gap-4 @6xl/page:w-[29rem] @6xl/page:flex-row @6xl/page:justify-between">
           <div className="flex min-h-28 items-start justify-between gap-4 @6xl/page:min-h-24">
             <div role="status">
               <Text className="font-semibold">{now.title}</Text>
@@ -65,7 +65,7 @@ export const NightPanel: FC<NightPanelProps> = ({
             <FastForwardIcon data-icon="inline-start" />
             Show who won
           </Button>
-        </>
+        </div>
       )}
       <ScoreBoard
         duel={duel}

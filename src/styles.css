@@ -43,6 +43,9 @@
   --wood: #7fa06a;
   --ice: #ffffff;
   --assistant-width: 27rem;
+  /* The notice of the scripted demo, and the room that it takes while it is on. */
+  --notice: 2.25rem;
+  --notice-room: 0px;
 
   /* AI Connect's parts follow the theme. */
   --aic-font: var(--font-sans);
@@ -197,6 +200,7 @@
 
   html {
     scroll-padding-top: 1.5rem;
+    scroll-padding-bottom: calc(var(--notice) + 0.5rem);
   }
 
   body {

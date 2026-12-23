@@ -40,7 +40,11 @@ export const ScoreBoard: FC<ScoreBoardProps> = ({
     );
 
   return (
-    <div className="grid grid-cols-2 gap-x-5">
+    <div
+      data-testid="score-board"
+      // Wide enough beside the map for a name and its badge on one line.
+      className="grid grid-cols-2 gap-x-5 @6xl/page:w-[29rem]"
+    >
       {(['mine', 'theirs'] as const).map((side) => (
         <div key={side} role="group" aria-label={names[side]}>
           <Text className="flex items-center gap-2 text-sm font-semibold">
