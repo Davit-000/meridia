@@ -7,6 +7,7 @@ import {useNavigate} from '@tanstack/react-router';
 import {AiTaskStatus} from '#/components/common/ai-task-status';
 import {InputGroupButton} from '#/components/ui/input-group';
 import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
+import {EXAMPLE_SEARCH} from '#/features/catalog/data/example-search';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
@@ -84,7 +85,7 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
         {(field) => (
           <field.TextareaField
             label="Name a reading, or describe the job"
-            placeholder="Wind on a ridge, under $150, nothing that needs charging"
+            placeholder={EXAMPLE_SEARCH}
             maxLength={400}
             onKeyDown={submitOnEnter}
             actions={

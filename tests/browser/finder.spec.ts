@@ -46,6 +46,19 @@ test('offers to connect, and a demo to those who have no AI', async ({
   ).toBeVisible();
 });
 
+testWithAi('finds something for its own example', async ({page}) => {
+  await page.goto('/catalog');
+  await expect(header(page)).toContainText('Your AI');
+  const field = page.getByLabel(DESCRIPTION);
+  await field.fill((await field.getAttribute('placeholder')) ?? '');
+  await page.getByRole('button', {name: 'Find with AI'}).click();
+  await expect(
+    page
+      .getByRole('region', {name: 'Catalog'})
+      .getByRole('heading', {level: 3, name: 'Summit Anemometer'}),
+  ).toBeVisible();
+});
+
 testWithAi('turns a description into filters to take off', async ({page}) => {
   const filters = page.getByRole('group', {name: 'Active filters'});
   await page.goto('/catalog');

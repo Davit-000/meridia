@@ -2,8 +2,10 @@ import {describe, expect, it} from 'vitest';
 
 import type {CatalogFilters} from '#/features/catalog/utils/catalog-filters';
 import {CatalogSearchSchema} from '#/features/catalog/schemas/catalog-filters-schema';
+import {EXAMPLE_SEARCH} from '#/features/catalog/data/example-search';
 import {INSTRUMENTS} from '#/features/catalog/data/instruments';
 import {searchCatalog} from '#/features/catalog/utils/search-catalog';
+import {filtersIn} from '#/features/scripted-demo/utils/read-wishes';
 
 const FULL = Object.fromEntries(INSTRUMENTS.map(({slug}) => [slug, 1]));
 
@@ -36,6 +38,12 @@ describe('searching the catalog', () => {
   it('leaves out what is not in stock only when asked', () => {
     expect(slugs({inStock: true}, {})).toEqual([]);
     expect(slugs({}, {})).toHaveLength(INSTRUMENTS.length);
+  });
+
+  it('finds something for the example in the search field', () => {
+    // As keywords, and as the filters that the description asks for.
+    expect(slugs({query: EXAMPLE_SEARCH})[0]).toBe('summit-anemometer');
+    expect(slugs(filtersIn(EXAMPLE_SEARCH))).toEqual(['summit-anemometer']);
   });
 
   it('finds nothing for a word it does not know', () => {
