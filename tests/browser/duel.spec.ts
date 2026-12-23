@@ -319,6 +319,13 @@ test('leaves a visitor alone who went on while the AI packs', async ({
   const search = page.getByLabel('Name a reading, or describe the job');
   await search.fill('wind');
   await page.evaluate(() => window.scrollTo(0, 1800));
+  // The page notices with its next frames that the game is out of view. Nobody
+  // scrolls and gets an answer within one of them.
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 5; frame += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
   const before = await page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.dispatchEvent(new Event('test:answer')));
 
