@@ -22,9 +22,9 @@ export const placeNote = (map: HTMLElement) => {
   const stop = map.querySelector('[data-noted] > circle');
   if (!note || !stop || note.offsetWidth === 0) return;
   const boxesOf = (parts: string) =>
-    [...(map.parentElement?.querySelectorAll(parts) ?? [])].map((part) =>
-      part.getBoundingClientRect(),
-    );
+    [...(map.parentElement?.querySelectorAll(parts) ?? [])]
+      .map((part) => part.getBoundingClientRect())
+      .filter(({width: shown}) => shown > 0);
   const page = map.getBoundingClientRect();
   const padding = parseFloat(getComputedStyle(map).paddingLeft);
   const room: Box = {
@@ -41,7 +41,7 @@ export const placeNote = (map: HTMLElement) => {
   const names = boxesOf(
     '[data-stop]:not([data-noted]) > [data-part="name"]:not([style*="opacity: 0"])',
   );
-  const others = boxesOf('[data-keep-clear]:not([data-part])');
+  const clock = boxesOf('[data-part="clock"]');
 
   const {offsetWidth: width, offsetHeight: height} = note;
   const middle = {
@@ -69,7 +69,11 @@ export const placeNote = (map: HTMLElement) => {
       left,
       top,
       cost:
-        8 * covers([own]) + 4 * covers([...stops, ...others]) + covers(names),
+        // Never over the clock: one of the lower corners is always free of it.
+        1000 * covers(clock) +
+        8 * covers([own]) +
+        4 * covers(stops) +
+        covers(names),
     };
   });
   const least = Math.min(...places.map(({cost}) => cost));

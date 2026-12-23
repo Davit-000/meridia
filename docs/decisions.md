@@ -274,7 +274,7 @@ Two sets of missions failed before: in the first, one simple rule packed the bes
 
 **Where the night comes from.** `scripts/find-test-nights.ts` asked Open-Meteo's archive once, for 2016 to 2025, and wrote three nights down. A weather model worked these values out, and the page never calls them measured. They are under CC BY 4.0 and credited beside the numbers. The site asks for no past weather.
 
-**The night looks like no forecast.** It has colours of its own in both themes, its date in place of the title, and a clock. The ground is white above the height at which it froze at that hour, worked out from the lowest and the highest stop.
+**The night looks like no forecast.** It has colours of its own in both themes, its date in place of the title, and a clock. On a phone the clock stands below the map, so that it never lies over what a failure says. The ground is white above the height at which it froze at that hour, worked out from the lowest and the highest stop.
 
 **Free answers.** The AI's kit takes one request, and one more if the shop refuses it. The night takes none. When the AI fails or is stopped, the visitor's kit stays, and fixed rules can play instead. They are named as no AI. They do not think of the cold, and beat 48 to 67% of the full kits, so that a visitor who does think of it can win.
 

@@ -35,22 +35,27 @@ export const namesOn = (page: Page) =>
     };
   });
 
-const meet = (a: Box, b: Box) =>
-  a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+const meet = (a: Box, b: Box, touching: number) =>
+  a.right - touching > b.left &&
+  a.left + touching < b.right &&
+  a.bottom - touching > b.top &&
+  a.top + touching < b.bottom;
 
 /** What is wrong with the names, in words. */
-export const faultsOf = async (page: Page) => {
+export const faultsOf = async (page: Page, touching = 0) => {
   const {map: edge, names, note} = await namesOn(page);
   return names.flatMap((name, index) => [
-    ...(note && meet(name, note) ? [`the note lies on ${name.name}`] : []),
+    ...(note && meet(name, note, touching)
+      ? [`the note lies on ${name.name}`]
+      : []),
     ...names
       .slice(index + 1)
-      .filter((other) => meet(name, other))
+      .filter((other) => meet(name, other, touching))
       .map((other) => `${name.name} lies on ${other.name}`),
-    ...(name.left < edge.left ||
-    name.right > edge.right ||
-    name.top < edge.top ||
-    name.bottom > edge.bottom
+    ...(name.left + touching < edge.left ||
+    name.right - touching > edge.right ||
+    name.top + touching < edge.top ||
+    name.bottom - touching > edge.bottom
       ? [`${name.name} leaves the map`]
       : []),
   ]);

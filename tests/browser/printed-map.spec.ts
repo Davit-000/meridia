@@ -1,4 +1,5 @@
 import {faultsOf, namesOn} from './map-names';
+import {expectClearBoxes} from './night-box';
 import {expect, map, openPlanner, test, testWithAi} from './site';
 
 // These tests run without 3D, so what they see is the printed map.
@@ -29,6 +30,18 @@ for (const [device, viewport] of [
         const shown = (await namesOn(page)).names.map((box) => box.name);
         expect(shown.join()).toContain(from);
         expect(shown.join()).toContain(to);
+      });
+    }
+
+    for (const path of [
+      'Mount Aragats',
+      'Seven Sisters',
+      'Hornisgrinde',
+    ] as const) {
+      test(`keeps the box of a failure clear on ${path}`, async ({page}) => {
+        await page.goto('/', {waitUntil: 'networkidle'});
+
+        await expectClearBoxes(page, path);
       });
     }
 

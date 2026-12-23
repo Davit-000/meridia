@@ -10,6 +10,7 @@ import {Button} from '#/components/ui/button';
 import {bestPoints, judge} from '#/features/duel/utils/duel-rules';
 import {costOf} from '#/features/duel/utils/night-beats';
 import {verdictWords} from '#/features/duel/utils/verdict-words';
+import {NightClock} from '#/features/duel/views/night-clock';
 import {ScoreBoard} from '#/features/duel/views/score-board';
 import {modelUse} from '#/integrations/ai-connect/trace';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
@@ -32,12 +33,15 @@ export const NightPanel: FC<NightPanelProps> = ({run, night, onAgain}) => {
         <Result run={run} rival={rival} onAgain={onAgain} />
       ) : (
         <>
-          <div role="status" className="min-h-24">
-            <Text className="font-semibold">{now.title}</Text>
-            <Text className="text-sm tabular-nums">{now.detail}</Text>
-            <Text className="text-sm font-semibold tabular-nums">
-              {costOf(now, rival)}
-            </Text>
+          <div className="flex min-h-28 items-start justify-between gap-4 @6xl/page:min-h-24">
+            <div role="status">
+              <Text className="font-semibold">{now.title}</Text>
+              <Text className="text-sm tabular-nums">{now.detail}</Text>
+              <Text className="text-sm font-semibold tabular-nums">
+                {costOf(now, rival)}
+              </Text>
+            </div>
+            <NightClock hour={now.hour} className="text-3xl @6xl/page:hidden" />
           </div>
           <Button variant="outline" className="self-start" onClick={night.skip}>
             <FastForwardIcon data-icon="inline-start" />

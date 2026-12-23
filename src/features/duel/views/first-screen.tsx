@@ -7,10 +7,10 @@ import {Button} from '#/components/ui/button';
 import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
 import {useShowPart} from '#/features/duel/hooks/use-show-part';
-import {clockAt} from '#/features/duel/utils/night-beats';
 import {useDuel} from '#/features/duel/views/duel-provider';
 import {FailureList} from '#/features/duel/views/failure-list';
 import {KitReport} from '#/features/duel/views/kit-report';
+import {NightClock} from '#/features/duel/views/night-clock';
 import {NightNote} from '#/features/duel/views/night-note';
 import {NightPanel} from '#/features/duel/views/night-panel';
 import {NightTable} from '#/features/duel/views/night-table';
@@ -141,13 +141,10 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
         night={night !== null}
         overMap={
           night ? (
-            <div
-              aria-hidden="true"
-              data-keep-clear
-              className="absolute top-4 right-4 rounded-lg bg-background/75 px-2 text-right font-display text-3xl tabular-nums @6xl/page:top-10 @6xl/page:right-10 @6xl/page:text-5xl"
-            >
-              {clockAt(night.now.hour)}
-            </div>
+            <NightClock
+              hour={night.now.hour}
+              className="absolute top-10 right-10 hidden rounded-lg bg-background/75 px-2 text-5xl @6xl/page:block"
+            />
           ) : null
         }
         panelLabel={isPlan && !night ? 'Your trip' : 'The game'}
