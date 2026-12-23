@@ -2,6 +2,7 @@ import type {FC} from 'react';
 
 import {MapPinOffIcon} from 'lucide-react';
 
+import {Heading} from '#/components/common/heading';
 import {ButtonLink} from '#/components/router/button-link';
 import {
   Empty,
@@ -19,7 +20,11 @@ export const BrokenChallenge: FC = () => (
       <EmptyMedia variant="icon">
         <MapPinOffIcon />
       </EmptyMedia>
-      <EmptyTitle>There is no game in this link</EmptyTitle>
+      <EmptyTitle>
+        <Heading level={1} size="inherit">
+          There is no game in this link
+        </Heading>
+      </EmptyTitle>
       <EmptyDescription>
         A part of it may be missing, or the game has changed since it was sent.
         Ask your friend to send it again, or pack against an AI.

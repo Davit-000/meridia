@@ -1,5 +1,7 @@
 import type {Page} from '@playwright/test';
 
+import AxeBuilder from '@axe-core/playwright';
+
 import {expect, test} from './site';
 
 const pack = async (page: Page, ...names: Array<string>) => {
@@ -118,7 +120,11 @@ for (const [what, address] of [
     await page.goto(address);
 
     const main = page.getByRole('main');
-    await expect(main).toContainText('There is no game in this link');
+    await expect(page.getByRole('heading', {level: 1})).toHaveText(
+      'There is no game in this link',
+    );
+    const {violations} = await new AxeBuilder({page}).analyze();
+    expect(violations.map(({id}) => id)).toEqual([]);
     await expect(main).not.toContainText('You lost');
     await main.getByRole('link', {name: 'Play against an AI'}).click();
     await expect(page.getByRole('button', {name: 'Pack my kit'})).toBeVisible();
