@@ -1,12 +1,12 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. Describe a trip, and watch an AI plan the kit for it on a chart. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. Describe a trip, and watch an AI plan the kit for it: its light flies over a relief of the island as the real lookups run. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
 TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
 
-![A planned kit: a line on the chart joins its three instruments, with the price and the weight below](docs/screenshots/plan.png)
+![A planned kit: arcs over the island join its three instruments, with the price and the weight below](docs/screenshots/plan.png)
 
 ## Set up
 
@@ -122,6 +122,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
 - Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
+- The island needs WebGL 2 and a graphics chip. Other browsers keep the flat chart, with the same plan on it.
 - The picture of a shared link, `public/share.png`, is a screenshot of the chart. It does not follow changes to it.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
 

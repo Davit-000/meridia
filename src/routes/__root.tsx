@@ -24,7 +24,7 @@ type RouterContext = Readonly<{
 
 const TITLE = 'Meridian Instruments';
 const DESCRIPTION =
-  'Field instruments for ridges, rivers and coasts. Describe a trip and watch an AI plan the kit on a chart, with no AI key in the shop.';
+  'Field instruments for ridges, rivers and coasts. Describe a trip and watch an AI plan the kit across the island, with no AI key in the shop.';
 
 /** Previews of a shared link need whole addresses. */
 const origin = createIsomorphicFn()
@@ -48,7 +48,7 @@ const sharing = (path: string) => {
     {
       property: 'og:image:alt',
       content:
-        'A nautical chart of a coast. A magenta line joins the three instruments of a planned kit.',
+        'An island in the colours of a nautical chart. Magenta arcs join the three instruments of a planned kit.',
     },
     // Reads the title, the description and the image from the tags above.
     {name: 'twitter:card', content: 'summary_large_image'},

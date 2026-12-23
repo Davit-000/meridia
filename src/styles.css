@@ -40,6 +40,7 @@
   --contour: #c9ac62;
   --river: #4d9fbe;
   --lamp: #ffd98a;
+  --wood: #7fa06a;
   --assistant-width: 27rem;
 
   /* AI Connect's parts follow the theme. */
@@ -74,6 +75,7 @@
   --land: #4a4229;
   --contour: #8a7845;
   --river: #5db4d6;
+  --wood: #47684a;
 
   /* Again, for a part that is dark on a light page: it would get the values that
      these had there. */
@@ -113,6 +115,7 @@
   --color-contour: var(--contour);
   --color-river: var(--river);
   --color-lamp: var(--lamp);
+  --color-wood: var(--wood);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

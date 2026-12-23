@@ -15,6 +15,10 @@ const total = (page: Page) => page.getByTestId('kit-total');
 testWithAi('plans a kit on the chart and reserves it', async ({page}) => {
   await page.goto('/');
   await planExample(page, 'Tide pools');
+  // The chart takes a few seconds to play what the lookups returned.
+  await expect(page.getByText('The shop checked it:')).toBeVisible({
+    timeout: 15_000,
+  });
 
   for (const name of [
     'Tide Gauge Mini',
@@ -50,6 +54,7 @@ testWithAi('plans a kit on the chart and reserves it', async ({page}) => {
 });
 
 testWithAi('works out for itself what a limit keeps out', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await expect(header(page)).toContainText('Your AI');
   await page.getByLabel(/Where are you going/).fill('Tide pools on a coast');
@@ -72,6 +77,7 @@ testWithAi('works out for itself what a limit keeps out', async ({page}) => {
 });
 
 testWithAi('goes on while the visitor looks around', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await planExample(page, 'Windy ridge');
   await page.getByRole('link', {name: 'Guides', exact: true}).click();

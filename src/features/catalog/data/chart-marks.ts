@@ -13,7 +13,7 @@ export const MARKS: ReadonlyArray<Mark> = [
   {slug: 'slope-clinometer', x: 508, y: 222, side: 'right'},
   {slug: 'pocket-seismograph', x: 372, y: 212, side: 'left'},
   {slug: 'outcrop-hardness-kit', x: 330, y: 74, side: 'right'},
-  {slug: 'night-compass', x: 552, y: 112, side: 'left'},
+  {slug: 'night-compass', x: 552, y: 112, side: 'right'},
   {slug: 'trail-barometer', x: 396, y: 268, side: 'left'},
   {slug: 'canopy-hygrometer', x: 608, y: 318, side: 'left'},
   {slug: 'dusk-lux-meter', x: 604, y: 374, side: 'left'},

@@ -40,8 +40,12 @@ _Avoid_: Suggestion, recommendation
 One call of a reading **Tool** while a **Plan** is made. The chart shows what it returned.
 
 **Chart**:
-The drawing of a coast with each **Instrument** where it is used.
+The coast with each **Instrument** where it is used. It is sent as a printed chart and rises to an island in the browser.
 _Avoid_: Map
+
+**Guide light**:
+The light on the **Chart** that stands for the AI. It goes to each **Instrument** that a **Lookup** returned.
+_Avoid_: Drone, cursor
 
 **Free answers**:
 What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models.
