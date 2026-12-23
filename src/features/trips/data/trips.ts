@@ -56,7 +56,8 @@ export const TRIPS: Readonly<Record<TripSlug, RealTrip>> = {
       description:
         'We climb to the south summit. We need our height, the wind and the angle of the steep part, and a warning when the pressure drops.',
       days: 2,
-      budgetUsd: 550,
+      // Above $500 a second person has to approve it.
+      budgetUsd: 500,
     },
   },
   'seven-sisters': {

@@ -9,7 +9,12 @@ import {ErrorAlert} from '#/components/common/error-alert';
 import {LoadingButton} from '#/components/common/loading-button';
 import {Text} from '#/components/common/text';
 import {useReserveKitMutation} from '#/features/reservations/mutations/use-reserve-kit-mutation';
+import {
+  SECOND_PERSON_ABOVE_USD,
+  needsSecondPerson,
+} from '#/features/reservations/utils/kit';
 import {problemOf} from '#/features/shop-tools/utils/call-shop';
+import {formatPrice} from '#/utils/format';
 
 type ReserveKitButtonProps = Readonly<{
   items: ReadonlyArray<KitItem>;
@@ -28,14 +33,17 @@ export const ReserveKitButton: FC<ReserveKitButtonProps> = ({
 
   const reserve = () =>
     mutate(items, {
-      onSuccess: ({id}) =>
-        toast.success(`Reserved as ${id}`, {
+      onSuccess: (reservation) => {
+        // A second person decides, and `SecondApproval` shows how it goes.
+        if (!reservation) return;
+        toast.success(`Reserved as ${reservation.id}`, {
           description: 'Held for 48 hours.',
           action: {
             label: 'View',
             onClick: () => void router.navigate({to: '/reservations'}),
           },
-        }),
+        });
+      },
     });
 
   if (outOfStock && !error) return null;
@@ -53,7 +61,10 @@ export const ReserveKitButton: FC<ReserveKitButtonProps> = ({
             {label}
           </LoadingButton>
           <Text variant="small">
-            Your passkey confirms it. Held for 48 hours, paid when you collect.
+            {needsSecondPerson(items)
+              ? `Above ${formatPrice(SECOND_PERSON_ABOVE_USD)} it takes two: your passkey, then someone else on their phone.`
+              : 'Your passkey confirms it.'}{' '}
+            Held for 48 hours, paid when you collect.
           </Text>
         </>
       )}

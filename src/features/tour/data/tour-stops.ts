@@ -17,7 +17,7 @@ export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   },
   {
     title: 'Reserve it with a passkey',
-    text: 'Press Reserve this kit. Your device confirms it, and the server signs a token for that kit alone, good for one use. No AI can reserve without you, and nothing is charged.',
+    text: 'Press Reserve this kit. Your device confirms it, and the server signs a token for that kit alone, good for one use. No AI can reserve without you, and nothing is charged. Above $500 it also takes a second person, which you can try under Reservations.',
     to: '/',
     open: 'Back to the plan',
   },

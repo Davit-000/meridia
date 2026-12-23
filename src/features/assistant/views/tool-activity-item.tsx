@@ -5,6 +5,7 @@ import {isToolError} from '@tensorpass/aiconnect';
 
 import {ToolStep} from '#/components/common/tool-step';
 import {ApprovalCard} from '#/features/assistant/views/approval-card';
+import {SecondApprovalCard} from '#/features/assistant/views/second-approval-card';
 import {TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
 
 const NOTES: Partial<
@@ -28,6 +29,10 @@ export const ToolActivityItem: FC<ToolActivityItemProps> = ({
 
   if (pending && live && activity.decide) {
     return <ApprovalCard activity={activity} title={title} />;
+  }
+
+  if (approval?.ticket) {
+    return <SecondApprovalCard activity={activity} id={approval.ticket.id} />;
   }
 
   const note =

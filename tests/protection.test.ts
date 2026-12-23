@@ -2,6 +2,10 @@ import {expect, it} from 'vitest';
 
 import {env} from '#/env.server';
 import {beginApproval} from '#/features/reservations/server/approvals';
+import {
+  decideRequest,
+  openRequest,
+} from '#/features/reservations/server/second-approval';
 
 import {newVisitor, send} from './support/site';
 
@@ -12,12 +16,10 @@ it.each([
   'refuses a server function to a site given away by %s',
   async (_by, headers) => {
     const {cookie} = await newVisitor();
-    const response = await send(beginApproval.url, cookie, {
-      method: 'POST',
-      headers,
-    });
-
-    expect(response.status).toBe(403);
+    for (const {url} of [beginApproval, openRequest, decideRequest]) {
+      const response = await send(url, cookie, {method: 'POST', headers});
+      expect(response.status).toBe(403);
+    }
   },
 );
 
@@ -30,6 +32,15 @@ it.each(['GET', 'DELETE', 'OPTIONS'])(
     expect(response.headers.get('allow')).toBe('POST');
   },
 );
+
+it('decides on nothing when its address is only opened', async () => {
+  const {cookie} = await newVisitor();
+  const response = await send(decideRequest.url, cookie, {
+    headers: {'sec-fetch-site': 'same-origin'},
+  });
+
+  expect(response.ok).toBe(false);
+});
 
 it('asks a caller that asks too often to wait', async () => {
   const call = () => send('/api/mcp', '', {method: 'POST'});

@@ -36,6 +36,8 @@ Choose a path, press **Plan my kit**, and reserve the kit with a passkey. **Take
 - _Reserve the Night Compass_, then confirm with a passkey
 - _Cancel my reservation_
 
+Then try a kit that takes two people: under **Reservations**, press **Reserve it with someone** and let someone scan the code. Alone, press **Rehearse both sides here**, or open the link in a private window.
+
 Open **Under the hood** to see the connection, the model requests and the tool calls of the tab.
 
 ## How AI Connect is used
@@ -48,6 +50,7 @@ Open **Under the hood** to see the connection, the model requests and the tool c
 | Free answers    | A visitor with no account gets a plan that fits into 3 requests                                   | `ConnectionState`, `answeringState`         | [connection-for.ts](src/integrations/ai-connect/connection-for.ts)          |
 | Tools           | One MCP server for the page and for connectors, joined with two tools of the open page            | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
 | Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                            | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
+| Second person   | A kit above $500 also needs someone else, on their own phone                                      | `cosign`, `requestCosign`, `cosignOutcome`  | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
 | Approval tokens | A one-time token for the exact call the passkey confirmed                                         | `issueApprovalToken`, `verifyApprovalToken` | [approvals.server.ts](src/features/reservations/server/approvals.server.ts) |
 | Guards          | An answer that promises a discount is stopped                                                     | `GuardPolicy`                               | [guards.ts](src/features/shop-tools/utils/guards.ts)                        |
 | Late connection | A task started before connecting begins once the visitor connects                                 | `answeringState`, `openPicker`              | [use-visitor-ai.ts](src/integrations/ai-connect/use-visitor-ai.ts)          |
@@ -64,6 +67,17 @@ Open **Under the hood** to see the connection, the model requests and the tool c
 A model that was talked into reserving cannot get past step 2. The token works once, for one visitor and one set of arguments; [tests/mcp.test.ts](tests/mcp.test.ts) covers each case. A caller without the visitor's cookie, such as a connector in Claude or ChatGPT, gets only the five reading tools.
 
 ![The assistant asking for a passkey before it reserves](docs/screenshots/approval.png)
+
+### Above $500, with a second person
+
+1. After the passkey, the server spends the token and stores the kit as a request. Nothing is reserved yet.
+2. The laptop shows a QR code. The secret in its link is behind the `#`, the database has only its hash, and it lasts ten minutes.
+3. The second person opens it on their phone, sees the kit and its price, and slides two lights into line to approve.
+4. The server checks stock and price again and reserves the kit for the visitor who asked, in one transaction. The laptop shows the code by itself.
+
+Opening the link approves nothing, and the browser that asked cannot approve. The shop has no accounts, so it cannot tell who the second person is: whoever has the link counts, also the same person on another device. [tests/second-approval.test.ts](tests/second-approval.test.ts) covers every ending.
+
+![The laptop and the phone, both with the two lights in line](docs/screenshots/second-person.png)
 
 ## Put it online for free
 
@@ -119,6 +133,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 
 - The automated tests never call a real model. They prove the wiring, not how well a given model follows the prompts.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
+- A second person is whoever has the link. The limit of $500 is for one kit, so two smaller ones need only a passkey each.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
 - Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
