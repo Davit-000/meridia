@@ -8,19 +8,34 @@ import {INSTRUMENTS} from '#/features/catalog/data/instruments';
 /** `db`, or the transaction a reservation runs in. */
 type Reader = Pick<typeof db, 'select'>;
 
-export const readStock = async (reader: Reader = db): Promise<Stock> => {
+const heldBy = async (visitorId: string, reader: Reader) => {
   const rows = await reader
     .select({slug: reservationItem.slug, held: sum(reservationItem.quantity)})
     .from(reservationItem)
     .innerJoin(reservation, eq(reservation.id, reservationItem.reservationId))
     .where(
       and(
+        eq(reservation.visitorId, visitorId),
         isNull(reservation.cancelledAt),
         gt(reservation.expiresAt, new Date()),
       ),
     )
     .groupBy(reservationItem.slug);
-  const held = new Map(rows.map((row) => [row.slug, Number(row.held)]));
+  return new Map(rows.map((row) => [row.slug, Number(row.held)]));
+};
+
+/**
+ * What this visitor can still reserve. Each visitor has the whole stock to
+ * themselves, so nobody can empty the shop for the others. Someone without the
+ * cookie holds nothing, and the database is not asked.
+ */
+export const readStock = async (
+  visitorId: string | null,
+  reader: Reader = db,
+): Promise<Stock> => {
+  const held = visitorId
+    ? await heldBy(visitorId, reader)
+    : new Map<string, number>();
 
   return Object.fromEntries(
     INSTRUMENTS.map(({slug, units}) => [

@@ -48,11 +48,14 @@ export const addReservationTools = (server: McpServer, visitorId: string) => {
     },
     (args, {mcpReq}) =>
       answer(async () => {
-        await requireApproval(visitorId, mcpReq._meta?.[APPROVAL_TOKEN_META], {
-          toolName: TOOL.reserveKit,
-          arguments: args,
-        });
-        return {reservation: await reserve(visitorId, args.items)};
+        const spendApproval = await requireApproval(
+          visitorId,
+          mcpReq._meta?.[APPROVAL_TOKEN_META],
+          {toolName: TOOL.reserveKit, arguments: args},
+        );
+        return {
+          reservation: await reserve(visitorId, args.items, spendApproval),
+        };
       }),
   );
 

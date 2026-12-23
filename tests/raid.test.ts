@@ -94,7 +94,7 @@ describe('an attack on the real server', () => {
   ] as const)(
     '%s is stopped at the %s check, and takes nothing',
     async (id, at, words) => {
-      const stock = await readStock();
+      const stock = await readStock(ana.id);
       const legs = await attack(id);
 
       expect(legs).toHaveLength(1);
@@ -103,7 +103,7 @@ describe('an attack on the real server', () => {
         at,
         words: expect.stringContaining(words),
       });
-      expect(await readStock()).toEqual(stock);
+      expect(await readStock(ana.id)).toEqual(stock);
       expect(await listReservations(ana.id)).toEqual([]);
     },
   );

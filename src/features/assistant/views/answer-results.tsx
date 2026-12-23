@@ -54,7 +54,7 @@ export const AnswerResults: FC<AnswerResultsProps> = ({turn}) => {
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
-                <StockBadge left={item.available} />
+                <StockBadge slug={item.slug} left={item.available} />
               </ItemActions>
             </PlainLink>
           </Item>

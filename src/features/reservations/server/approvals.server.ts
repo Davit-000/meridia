@@ -18,6 +18,7 @@ import type {
   RegistrationResponseJSON,
 } from '@simplewebauthn/server';
 import type {ApprovalTokenStore} from '@tensorpass/aiconnect/approval-token';
+import type {Transaction} from '#/db/client.server';
 import {db} from '#/db/client.server';
 import {approvalChallenge, passkey, spentToken} from '#/db/schema/approvals';
 import {env} from '#/env.server';
@@ -212,40 +213,55 @@ export const finishApproval = async (
   );
 };
 
+/** Finds nothing wrong with a token that it sees twice. Only for a first look. */
+const NO_LEDGER: ApprovalTokenStore = {consume: () => Promise.resolve(true)};
+
 /** Remembers used tokens in the database, so a restart does not revive them. */
-const tokenStore: ApprovalTokenStore = {
+const ledgerIn = (tx: Transaction): ApprovalTokenStore => ({
   consume: async (id, expiresAt) => {
-    await db.delete(spentToken).where(lte(spentToken.expiresAt, new Date()));
-    const taken = await db
+    const taken = await tx
       .insert(spentToken)
       .values({id, expiresAt: new Date(expiresAt)})
       .onConflictDoNothing()
       .returning();
     return taken.length === 1;
   },
-};
+});
 
-/** Lets the call go on only with an unused token for exactly this call. */
+/** Spends an approval in the transaction of the write that it allows. */
+export type SpendApproval = (tx: Transaction) => Promise<void>;
+
+/**
+ * Checks that a token is for exactly this call, and returns what spends it. The
+ * write has to run that in its own transaction: a kit that is refused after it
+ * gives the approval back, and of two calls with one token only one goes on.
+ */
 export const requireApproval = async (
   visitorId: string,
   token: unknown,
   call: ApprovedCall,
-) => {
+): Promise<SpendApproval> => {
   if (typeof token !== 'string') {
     throw new Refusal(
       'The visitor has to confirm this with a passkey on the Meridian site.',
     );
   }
-  try {
-    await verifyApprovalToken(
-      token,
-      {...call, visitorId},
-      {key: env.APPROVAL_TOKEN_KEY, store: tokenStore},
-    );
-  } catch (error) {
-    if (!(error instanceof ApprovalTokenError)) throw error;
-    throw new Refusal(
-      `The approval was refused (${error.reason}). Nothing was reserved.`,
-    );
-  }
+  const verify = async (store: ApprovalTokenStore) => {
+    try {
+      await verifyApprovalToken(
+        token,
+        {...call, visitorId},
+        {key: env.APPROVAL_TOKEN_KEY, store},
+      );
+    } catch (error) {
+      if (!(error instanceof ApprovalTokenError)) throw error;
+      throw new Refusal(
+        `The approval was refused (${error.reason}). Nothing was reserved.`,
+      );
+    }
+  };
+
+  await verify(NO_LEDGER);
+  await db.delete(spentToken).where(lte(spentToken.expiresAt, new Date()));
+  return (tx) => verify(ledgerIn(tx));
 };

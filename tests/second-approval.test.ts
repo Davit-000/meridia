@@ -10,6 +10,7 @@ import {approvalRequest} from '#/db/schema/approvals';
 import {env} from '#/env.server';
 import {readStock} from '#/features/catalog/server/stock.server';
 import {
+  cancelReservation,
   listReservations,
   reserve,
 } from '#/features/reservations/server/reservations.server';
@@ -57,7 +58,7 @@ const ask = async (visitorId = 'ana', items = CLASS_KIT) => {
 
 const nothingIsHeld = async () => {
   expect(await listReservations('ana')).toEqual([]);
-  expect((await readStock())['night-compass']).toBe(24);
+  expect((await readStock('ana'))['night-compass']).toBe(24);
 };
 
 beforeEach(emptyDb);
@@ -138,6 +139,36 @@ describe('asking', () => {
     await expect(askSecondPerson('ana', sold, token)).rejects.toThrow(
       'out of stock',
     );
+  });
+
+  it('keeps the token of a kit that it refuses, for a try after that', async () => {
+    const held = [];
+    for (let count = 0; count < 5; count += 1) {
+      held.push(await reserve('ana', [{slug: 'dusk-lux-meter', quantity: 1}]));
+    }
+    const token = tokenFor('ana', CLASS_KIT);
+    await expect(askSecondPerson('ana', CLASS_KIT, token)).rejects.toThrow(
+      '5 reservations',
+    );
+
+    await cancelReservation('ana', held[0]!.id);
+    expect(await askSecondPerson('ana', CLASS_KIT, token)).toMatchObject({
+      id: expect.any(String),
+    });
+  });
+
+  it('takes one of two calls that bring the same token at once', async () => {
+    const token = tokenFor('ana', CLASS_KIT);
+    const results = await Promise.allSettled([
+      askSecondPerson('ana', CLASS_KIT, token),
+      askSecondPerson('ana', CLASS_KIT, token),
+    ]);
+
+    expect(results.map(({status}) => status).sort()).toEqual([
+      'fulfilled',
+      'rejected',
+    ]);
+    expect(await db.select().from(approvalRequest)).toHaveLength(1);
   });
 
   it('stores no secret that opens the link', async () => {
@@ -322,10 +353,22 @@ describe('ending without a decision', () => {
     expect((await withdrawRequest('ana', id))?.state).toBe('approved');
   });
 
-  it('tells both when the stock went to someone else meanwhile', async () => {
+  it('is not touched by what others reserve meanwhile', async () => {
+    const {secret} = await ask('ana', TWO_SEISMOGRAPHS);
+    await reserve('ben', [{slug: 'pocket-seismograph', quantity: 1}]);
+    await reserve('ben', [{slug: 'pocket-seismograph', quantity: 1}]);
+
+    expect(await decideRequest('ben', secret, 'approve')).toMatchObject({
+      state: 'approved',
+    });
+    expect((await readStock('ana'))['pocket-seismograph']).toBe(1);
+    expect((await readStock('ben'))['pocket-seismograph']).toBe(1);
+  });
+
+  it('tells both when the visitor who asked took the units meanwhile', async () => {
     const {id, secret} = await ask('ana', TWO_SEISMOGRAPHS);
-    await reserve('cem', [{slug: 'pocket-seismograph', quantity: 1}]);
-    await reserve('cem', [{slug: 'pocket-seismograph', quantity: 1}]);
+    await reserve('ana', [{slug: 'pocket-seismograph', quantity: 1}]);
+    await reserve('ana', [{slug: 'pocket-seismograph', quantity: 1}]);
 
     const problem = 'Only 1 of the Pocket Seismograph can be reserved.';
     expect(await decideRequest('ben', secret, 'approve')).toMatchObject({
@@ -336,7 +379,7 @@ describe('ending without a decision', () => {
       state: 'failed',
       problem,
     });
-    expect(await listReservations('ana')).toEqual([]);
+    expect(await listReservations('ana')).toHaveLength(2);
   });
 
   it('reserves nothing at a price the second person was not shown', async () => {

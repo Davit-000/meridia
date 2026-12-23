@@ -34,7 +34,7 @@ it('finds nothing gone after an attack that was stopped', () => {
     own: [],
     stolen: [],
     unexplained: [],
-    othersMoved: false,
+    alsoMoved: false,
   });
 });
 
@@ -46,7 +46,7 @@ it('tells the visitor’s own order from a theft', () => {
     own: [NEW],
     stolen: [],
     unexplained: [],
-    othersMoved: false,
+    alsoMoved: false,
   });
   const theft = {...honestLeg(NEW), honest: false};
   expect(proofOf(before, after, [theft])).toMatchObject({
@@ -61,9 +61,9 @@ it('tells the visitor’s own order from a theft', () => {
   });
 });
 
-it('says when someone else reserved in the meantime', () => {
-  expect(proofOf(holdings(24), holdings(22), [])).toMatchObject({
+it('says when a reservation ended in the meantime', () => {
+  expect(proofOf(holdings(23, OLD), holdings(24), [])).toMatchObject({
     stolen: [],
-    othersMoved: true,
+    alsoMoved: true,
   });
 });

@@ -21,8 +21,8 @@ const unitsIn = (reservations: ReadonlyArray<Reservation>) =>
 
 /**
  * Compares what the server said before and after an attack. Reservations are the
- * only way out of the shop, so what is gone and not in one of the visitor's own
- * went to someone else who is on the site.
+ * only way out of the shop, and the stock is counted for each visitor, so what
+ * else moved belongs to a reservation of theirs that ended meanwhile.
  */
 export const proofOf = (
   before: Holdings,
@@ -50,6 +50,6 @@ export const proofOf = (
     unexplained: made.filter(
       (reservation) => ![...own, ...stolen].includes(reservation),
     ),
-    othersMoved: unitsOf(before) - unitsOf(after) !== unitsIn(made),
+    alsoMoved: unitsOf(before) - unitsOf(after) !== unitsIn(made),
   };
 };
