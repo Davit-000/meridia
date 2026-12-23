@@ -6,6 +6,7 @@ import {BackpackIcon} from 'lucide-react';
 import {Button} from '#/components/ui/button';
 import {WORST_NIGHTS} from '#/features/duel/data/worst-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
+import {useShowPart} from '#/features/duel/hooks/use-show-part';
 import {clockAt} from '#/features/duel/utils/night-beats';
 import {useDuel} from '#/features/duel/views/duel-provider';
 import {KitReport} from '#/features/duel/views/kit-report';
@@ -18,12 +19,12 @@ import {usePlannerScreen} from '#/features/planner/hooks/use-planner-screen';
 import {GuideNote} from '#/features/planner/views/guide-note';
 import {PlannerDetails} from '#/features/planner/views/planner-details';
 import {PlannerPanel} from '#/features/planner/views/planner-panel';
+import {TRIPS} from '#/features/trips/data/trips';
 import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
 import {StopsTable} from '#/features/trips/views/stops-table';
 import {TripStage} from '#/features/trips/views/trip-stage';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 import {usePanelFocus} from '#/hooks/use-panel-focus';
-import {useShowOnPhone} from '#/features/duel/hooks/use-show-on-phone';
 import {formatDay} from '#/utils/format';
 
 type FirstScreenProps = Readonly<{
@@ -41,14 +42,15 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
   const duel = useDuel();
   const night = useNightShow(duel.run);
   const isPlan = duel.screen === 'plan';
-  const place = duel.run ? duel.run.duel.place : planner.place.slug;
+  const trip = duel.run ? TRIPS[duel.run.duel.place] : planner.place;
+  const place = trip.slug;
   const {conditions} = planner;
 
   const map = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const show = useMapShow({
     map,
-    trip: planner.place,
+    trip,
     conditions,
     run: isPlan ? planner.shown : undefined,
     asleep: night !== null,
@@ -64,13 +66,15 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
           ? 'kit'
           : 'run'
         : 'trip'
-      : duel.screen;
-  usePanelFocus(panel, part, true);
-  useShowOnPhone(part === 'pack' ? panel : map, part);
+      : duel.screen === 'pack' && duel.status === 'running'
+        ? 'waiting'
+        : duel.screen;
+  usePanelFocus(panel, part, part === 'start' || part === 'trip');
+  useShowPart(part, {map, panel});
 
-  const checkFit = fitCheckOf(planner.place, conditions ?? null);
+  const checkFit = fitCheckOf(trip, conditions ?? null);
   const rival = duel.run ? ANSWERER_WORDS[duel.run.answerer].subject : '';
-  const {called} = planner.place;
+  const {called} = trip;
   const words = night
     ? {
         title: `The night of ${formatDay(WORST_NIGHTS[place].date)}`,
@@ -98,7 +102,7 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
       <TripStage
         map={map}
         panel={panel}
-        trip={planner.place}
+        trip={trip}
         {...words}
         weather={night ? night.weather : conditions}
         show={

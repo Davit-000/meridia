@@ -4,7 +4,8 @@ import {useEffect, useRef} from 'react';
 
 /**
  * Moves the focus to a part of the page whose content was exchanged, since the
- * button that was pressed is gone. `always` for a part that a press opened.
+ * button that was pressed is gone. A visitor who is busy elsewhere keeps it,
+ * unless only a press can end this part, which `always` says.
  */
 export const usePanelFocus = (
   panel: RefObject<HTMLElement | null>,

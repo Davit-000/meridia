@@ -200,6 +200,65 @@ test('loses no kit when the AI fails halfway', async ({page}) => {
   await expect(again(page)).toBeVisible();
 });
 
+/** A wallet whose model takes its time, until the test lets it answer. */
+const announceSlowAi = () => {
+  const link = {
+    connected: true,
+    providerName: 'Slow AI',
+    model: 'slow',
+    reads: {image: false, pdf: false},
+  };
+  const detail = {
+    isAIWallet: true,
+    host: 'extension',
+    onLink: () => () => {},
+    request: async (method: string) => {
+      if (method !== 'chat') return link;
+      await new Promise((resolve) =>
+        window.addEventListener('test:answer', resolve, {once: true}),
+      );
+      const items = [{slug: 'ridge-altimeter', reason: 'It counts most.'}];
+      return {
+        message: {role: 'assistant', content: JSON.stringify({items})},
+        finishReason: 'stop',
+        model: 'slow',
+        usage: {inputTokens: 900, outputTokens: 60},
+      };
+    },
+  };
+  const announce = () =>
+    window.dispatchEvent(new CustomEvent('aiwallet:announce', {detail}));
+  window.addEventListener('aiwallet:request', announce);
+  announce();
+};
+
+test('leaves a visitor alone who went on while the AI packs', async ({
+  page,
+}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.addInitScript(announceSlowAi);
+  await start(page);
+  await pack(page, 'Night Compass');
+  await page.getByRole('button', {name: 'Now my AI packs'}).click();
+  await expect(page.getByText('Your AI is packing.')).toBeVisible();
+  // The button that was pressed is gone.
+  await expect(page.getByRole('group', {name: 'The game'})).toBeFocused();
+
+  const search = page.getByLabel('Name a reading, or describe the job');
+  await search.fill('wind');
+  await page.evaluate(() => window.scrollTo(0, 1800));
+  const before = await page.evaluate(() => window.scrollY);
+  await page.evaluate(() => window.dispatchEvent(new Event('test:answer')));
+
+  const other = page.getByRole('region', {name: 'Your AI’s kit'});
+  await expect(other).toContainText('Why it was packed: It counts most.');
+  await expect(search).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before / 2);
+  await expect(page.getByRole('group', {name: 'The game'})).toContainText(
+    '1 model request, 960 tokens. It ran on your account',
+  );
+});
+
 for (const path of ['Mount Aragats', 'Seven Sisters', 'Hornisgrinde']) {
   testWithAi(`keeps names apart on the night of ${path}`, async ({page}) => {
     await page.setViewportSize({width: 375, height: 812});
