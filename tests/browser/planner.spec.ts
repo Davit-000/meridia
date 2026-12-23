@@ -192,7 +192,7 @@ testWithAi.describe('on a phone, without motion', () => {
 });
 
 test('leads an old link to the planner home', async ({page}) => {
-  await page.goto('/planner');
+  await page.goto('/planner', {waitUntil: 'networkidle'});
 
   await expect(page).toHaveURL('/');
   await openPlanner(page);

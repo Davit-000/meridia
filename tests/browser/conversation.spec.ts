@@ -1,4 +1,12 @@
-import {ask, assistant, expect, header, test, testWithAi} from './site';
+import {
+  ask,
+  assistant,
+  expect,
+  header,
+  openPlanner,
+  test,
+  testWithAi,
+} from './site';
 
 test('keeps a question until the visitor connected an AI', async ({page}) => {
   const panel = assistant(page);
@@ -151,7 +159,8 @@ testWithAi(
 
 test('does not pass scripted answers on to a real AI', async ({page}) => {
   const panel = assistant(page);
-  await page.goto('/');
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await openPlanner(page);
   await page
     .getByRole('button', {name: 'Try it with a scripted stand-in'})
     .click();

@@ -10,13 +10,15 @@ import {
   ItemTitle,
 } from '#/components/ui/item';
 
-type NightNoteProps = Readonly<{
-  beat: NightBeat;
-  names: Readonly<Record<Side, string>>;
-}>;
+const OUT_OF: Readonly<Record<Side, string>> = {
+  mine: 'Out of your kit',
+  theirs: 'Out of the other kit',
+};
+
+type NightNoteProps = Readonly<{beat: NightBeat}>;
 
 /** What the two lights are at: a stop, or an instrument that gives up there. */
-export const NightNote: FC<NightNoteProps> = ({beat, names}) => (
+export const NightNote: FC<NightNoteProps> = ({beat}) => (
   <div data-keep-clear className="rounded-lg bg-card">
     <Item variant="outline" size="sm" className="px-3 py-2">
       <ItemContent className="gap-0.5">
@@ -25,8 +27,8 @@ export const NightNote: FC<NightNoteProps> = ({beat, names}) => (
           {beat.failed ? (
             <Badge variant="destructive">
               {beat.failed.sides.length > 1
-                ? 'Out in both kits'
-                : `Out, ${names[beat.failed.sides[0]!]}`}
+                ? 'Out of both kits'
+                : OUT_OF[beat.failed.sides[0]!]}
             </Badge>
           ) : null}
         </ItemTitle>

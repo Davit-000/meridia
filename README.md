@@ -34,6 +34,8 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 Press **Pack my kit**, tap what you would take, and let your AI pack against you. Each instrument brings its points at every stop where it still works. Below the result, reserve either kit that suits today's forecast.
 
+![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
+
 Then press **Or just have a kit planned** and **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** leads through it. Then ask the assistant to:
 
 - _Compare instruments for a river survey_

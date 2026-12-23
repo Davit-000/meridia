@@ -1,4 +1,4 @@
-import {expect, header, test, testWithAi} from './site';
+import {expect, header, openPlanner, test, testWithAi} from './site';
 
 const DESCRIPTION = 'Name a reading, or describe the job';
 
@@ -23,7 +23,8 @@ test('offers to connect, and a demo to those who have no AI', async ({
   const offer = page.getByRole('button', {
     name: 'Try it with a scripted stand-in',
   });
-  await page.goto('/');
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await openPlanner(page);
   // The offer appears once the page looked for a wallet, so it is ready.
   await expect(offer).toBeVisible();
   await page.getByLabel(DESCRIPTION).fill('tide under $200');

@@ -69,7 +69,9 @@ const costOf = ({answerer, requests}: DuelRun) => {
 
 const Result: FC<ResultProps> = ({run, rival, onAgain}) => {
   const {duel} = run;
-  const {title, why} = verdictWords(duel, judge(duel), rival);
+  const verdict = judge(duel);
+  const {title, why} = verdictWords(duel, verdict, rival);
+  const best = bestPoints(duel.place);
 
   return (
     <div className="flex flex-col items-start gap-2">
@@ -78,7 +80,10 @@ const Result: FC<ResultProps> = ({run, rival, onAgain}) => {
           {title}
         </Heading>
         <Text>
-          {why} The best possible kit brings {bestPoints(duel.place)}.
+          {why}{' '}
+          {Math.max(verdict.mine.points, verdict.theirs.points) < best
+            ? `The best possible kit brings ${best}.`
+            : 'No other kit brings more.'}
         </Text>
       </div>
       <Button onClick={onAgain}>

@@ -29,7 +29,9 @@ export const NightTable: FC<NightTableProps> = ({place}) => {
       <Table className="tabular-nums">
         <TableHeader>
           <TableRow>
-            <TableHead>Night of {formatDay(date)}</TableHead>
+            <TableHead className="whitespace-normal">
+              Night of {formatDay(date)}
+            </TableHead>
             <TableHead className="text-right">At</TableHead>
             <TableHead className="text-right">Cold</TableHead>
             <TableHead className="text-right">Gusts</TableHead>

@@ -107,10 +107,7 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
                 scene: night.scene,
                 note:
                   night.over || night.now.stop === undefined ? null : (
-                    <NightNote
-                      beat={night.now}
-                      names={{mine: 'you', theirs: rival}}
-                    />
+                    <NightNote beat={night.now} />
                   ),
                 noteAt: night.over ? undefined : night.now.stop,
                 playing: !night.over,
