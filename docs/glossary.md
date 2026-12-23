@@ -28,6 +28,22 @@ Something a model can call. Most are on the MCP server; two act on the open page
 **Approval token**:
 Proof, good for one use, that a **Visitor** confirmed one call with their passkey.
 
+**Second person**:
+Whoever opens a **Request for approval** in another browser than the **Visitor**'s and decides on it. The shop cannot tell who they are.
+_Avoid_: Approver, manager, co-signer
+
+**Request for approval**:
+A **Kit** above $500 that the **Visitor**'s passkey confirmed and that waits for a **Second person**. It takes one decision within ten minutes, and reserves nothing before that.
+_Avoid_: Ticket, invitation
+
+**Leading lights**:
+The two lights of the harbour on both screens, one for each person. They stand in line once the **Second person** approves.
+_Avoid_: Lighthouses, beacons
+
+**Rehearsal**:
+Both screens of a **Request for approval** in one window, for someone alone. The shop is not asked, and nothing is reserved.
+_Avoid_: Demo mode, simulation
+
 **Trip**:
 What a **Visitor** describes to have a **Kit** planned: where they go, for how long, and the limits on price and weight.
 _Avoid_: Journey, project

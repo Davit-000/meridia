@@ -10,6 +10,10 @@ import {cn} from '#/utils/cn';
 const FRAME_MS = 1000 / 30;
 /** Enough for soft light, and a quarter of the work on a sharp phone screen. */
 const MAX_DENSITY = 1.5;
+/** Fewer pixels for a graphics chip that cannot keep up, and then the drawing. */
+const MIN_DENSITY = 0.4;
+const SLOW_MS = 70;
+const SLOW_FRAMES = 12;
 
 /** What the drawing without WebGL and the names of the lights follow. */
 const styleOf = (scene: HarbourScene, horizon: number, aspect: number) => {
@@ -62,11 +66,24 @@ export const NightHarbour: FC<NightHarbourProps> = ({
     const box = frame.current;
     const picture = canvas.current;
     if (!box || !picture) return;
-    const renderer = createHarbourRenderer(picture);
+    let renderer = createHarbourRenderer(picture);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let shown = target.current;
     let last = performance.now();
     let request = 0;
+    let density = Math.min(window.devicePixelRatio, MAX_DENSITY);
+    let slowFrames = 0;
+
+    const relieve = (ms: number) => {
+      if (!renderer) return;
+      slowFrames = ms > SLOW_MS ? slowFrames + 1 : 0;
+      if (slowFrames < SLOW_FRAMES) return;
+      slowFrames = 0;
+      density /= 2;
+      if (density > MIN_DENSITY) return;
+      delete picture.dataset.drawn;
+      renderer = null;
+    };
 
     const draw = () => {
       const {clientWidth, clientHeight} = box;
@@ -78,7 +95,6 @@ export const NightHarbour: FC<NightHarbourProps> = ({
         box.style.setProperty(name, value);
       }
       if (!renderer) return;
-      const density = Math.min(window.devicePixelRatio, MAX_DENSITY);
       const width = Math.round(clientWidth * density);
       const height = Math.round(clientHeight * density);
       if (picture.width !== width || picture.height !== height) {
@@ -98,6 +114,7 @@ export const NightHarbour: FC<NightHarbourProps> = ({
     const tick = (now: number) => {
       request = requestAnimationFrame(tick);
       if (still.matches || now - last < FRAME_MS - 2) return;
+      relieve(now - last);
       shown = easeScene(shown, target.current, Math.min(now - last, 100));
       last = now;
       draw();

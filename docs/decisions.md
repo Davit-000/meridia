@@ -153,3 +153,25 @@ The light only spaces out what already happened, so the chart can be a few secon
 We wrote the renderer ourselves, about 300 lines, in place of a 3D library of several hundred kilobytes. It loads after the page and adds nothing to the server's work. The server still sends the printed chart, which stays where a browser has no WebGL 2 or needs more than 40 ms for one picture. The marks are the same links in both.
 
 **Consequences:** the coast is in the code twice, as a drawing and as the heights made from it. A visitor who asked for less motion gets the island with everything in place at once.
+
+---
+
+## D16 — A dear kit needs a second person
+
+**Decided:** 2026-12-23
+
+**Decision.** A kit above $500 is reserved only after the visitor's passkey and the yes of a second person on another device. The server decides by its own prices, in `reserve` itself, so no way to reserve goes around it. The example trips stay below: the largest budget is $450. AI Connect's `cosign` does it in the chat, and the page's buttons take the same path.
+
+The passkey's token is spent when the request is stored, with exactly that kit. The yes reserves it for the visitor who asked, in one transaction, with stock and price checked again. A request takes one decision and ends after ten minutes.
+
+**The link.** Its secret stands behind the `#`, so it is in no server's log, and a program that only fetches the link learns nothing and opens nothing. The secret is worked out from the request's id and our key. The database has only its hash, and the visitor who comes back gets the same code again. Approving is a slide or a button, sent from our own page only.
+
+**No passkey on the phone.** It would show that someone is there, which the slide shows as well. It could not show who, since the shop has never seen them, and it would leave a passkey for a stranger's shop on their phone.
+
+**What the shop cannot know.** Without accounts, whoever has the link counts as the second person. The browser that asked is refused, but one person with two devices, or with a private window, can play both. The limit is for one kit: two kits of $400 need no second person, and a passkey each.
+
+**The picture.** Two leading lights in a harbour at night, since sailors know that they are safe when the two stand in line. The phone brings them into line, and the laptop follows. Both flash by the clock, so they do it together with nothing sent between them. The window is dark in both themes, and the code is always dark on white, for scanners.
+
+**Watching on free plans.** The laptop asks each 1 to 1.5 seconds at first and each 2.5 to 5 later, less than 500 times in ten minutes, and not at all while the tab is hidden. Cloudflare gives 100,000 requests a day and Hyperdrive as many queries, so about 200 requests that nobody answers use up a day. Neon's 100 hours of the smallest unit a month last for about 1,600 of them, since it sleeps five minutes after the last question. These questions have a rate limit of their own, so a laptop and phones on one address do not use up the one for writes.
+
+**Revisit if:** the site gets that many visitors, or gets accounts.

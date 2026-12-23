@@ -105,13 +105,16 @@ void main() {
     float swell = noise(sea * vec2(0.45, 0.8) + vec2(0.0, u_time * 0.8));
     float chop = noise(sea * vec2(1.3, 2.1) + vec2(u_time * 0.5, u_time * 1.7));
     float ripple = noise(sea * vec2(3.1, 5.7) + vec2(-u_time * 0.7, u_time * 2.6));
+    // Up close the waves would grow into blobs, so finer ones break them up.
+    float fine = noise(vec2((p.x + u_shift * 0.16) * 13.0, p.y * 78.0 - u_time * 1.5));
+    ripple = mix(ripple, fine, smoothstep(0.10, 0.36, down) * 0.85);
     float wave = mix(0.5, swell * 0.45 + chop * 0.35 + ripple * 0.20, 0.35 + 0.65 * blur);
     c = mix(HAZE * 0.82, DEEP * 0.92, smoothstep(0.0, 0.36, down));
     c += HAZE * (wave - 0.45) * 0.34 * smoothstep(0.0, 0.12, down);
     c += DAWN * dawn * 0.42 * exp(-down * 5.0) * exp(-abs(p.x) * 1.6) * (0.5 + wave);
 
     float sway = (wave - 0.5) * (0.030 + down * 0.34);
-    float glint = smoothstep(0.42, 0.72, chop * 0.45 + swell * 0.25 + ripple * 0.35);
+    float glint = smoothstep(0.42, 0.72, chop * 0.40 + swell * 0.20 + ripple * 0.45);
     float wide = 0.010 + down * 0.085;
     float a = (p.x - u_front.x + sway) / wide;
     float b = (p.x - u_rear.x + sway * 1.15) / (wide * 1.15);

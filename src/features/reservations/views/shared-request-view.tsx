@@ -17,6 +17,7 @@ import {
 } from '#/features/reservations/utils/harbour-scene';
 import {KitLines} from '#/features/reservations/views/kit-lines';
 import {NightHarbour} from '#/features/reservations/views/night-harbour';
+import {cn} from '#/utils/cn';
 
 type Waiting = Extract<SharedRequest, {state: 'waiting'}>;
 type Decide = (decision: 'approve' | 'refuse') => void;
@@ -196,7 +197,11 @@ export const SharedRequestView: FC<SharedRequestViewProps> = ({
           </Heading>
           <div
             aria-live="polite"
-            className="mx-auto mt-[max(26cqh,calc(37cqh-6rem))] flex w-full max-w-md flex-col gap-4 rounded-xl border bg-background/75 p-5 empty:hidden"
+            className={cn(
+              'mx-auto flex w-full max-w-md flex-col gap-4 rounded-xl border bg-background/75 p-5 empty:hidden',
+              // Low at the end, so the lit way in is seen.
+              ending ? 'mt-auto' : 'mt-[max(26cqh,calc(37cqh-6rem))]',
+            )}
           >
             {waiting ? (
               <Decision

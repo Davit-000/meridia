@@ -72,6 +72,5 @@ export const createHarbourRenderer = (canvas: HTMLCanvasElement) => {
       gl.uniform1f(uniforms.fog, scene.fog);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    release: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };
 };
