@@ -117,9 +117,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           }
         : {
             title: `Out-pack your AI on ${called}`,
-            lead: 'You each pack a kit, and one past night tests both.',
-            credit:
-              'Your AI can be ChatGPT, Claude or Gemini. Meridian pays $0 for it and holds no AI key.',
+            lead: 'You each pack a kit, and one past night tests both. Your AI can be ChatGPT, Claude or Gemini. Meridian pays $0 for it and holds no AI key.',
           };
 
   return (

@@ -33,8 +33,6 @@ type TripStageProps = Readonly<{
   trip: RealTrip;
   title: string;
   lead: string;
-  /** Whose AI it runs on, and who pays. */
-  credit?: string;
   weather?: MapWeather;
   show: StageShow;
   /** Another path cannot be chosen now. */
@@ -60,7 +58,6 @@ export const TripStage: FC<TripStageProps> = ({
   trip,
   title,
   lead,
-  credit,
   weather,
   show,
   busy,
@@ -92,7 +89,7 @@ export const TripStage: FC<TripStageProps> = ({
         variant="muted"
         className="min-h-[3lh] max-w-none text-sm @lg/page:min-h-[2lh] @3xl/page:text-base @6xl/page:min-h-0"
       >
-        {lead} {credit}
+        {lead}
       </Text>
       {onChoose ? (
         // Beside the map, a night at work needs this room for its score.

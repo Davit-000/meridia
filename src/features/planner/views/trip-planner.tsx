@@ -37,8 +37,7 @@ export const TripPlanner: FC = () => {
         panel={panel}
         trip={place}
         title={`Watch an AI pack for ${place.called}`}
-        lead="Your own AI, such as ChatGPT, Claude or Gemini, picks the kit. The shop checks it against the forecast."
-        credit="Meridian pays $0 and holds no AI key."
+        lead="Your own AI, such as ChatGPT, Claude or Gemini, picks the kit. The shop checks it against the forecast. Meridian pays $0 and holds no AI key."
         weather={conditions}
         show={{...show, note: note ? <LightNote {...note} /> : null}}
         busy={working}
