@@ -10,9 +10,9 @@ import {WalletRequestError} from '@tensorpass/aiconnect';
 
 import {
   SCRIPTED_MODEL,
-  isPlanner,
   scriptedReply,
 } from '#/features/scripted-demo/utils/scripted-model';
+import {isPlanner} from '#/features/scripted-demo/utils/scripted-planner';
 
 const PIECE_DELAY_MS = 16;
 /** The rules take no time. Without a pause nobody could follow a plan. */

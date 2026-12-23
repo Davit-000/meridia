@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 
-import {filtersIn} from '#/features/scripted-demo/utils/scripted-model';
+import {filtersIn} from '#/features/scripted-demo/utils/read-wishes';
 
 it('reads a place, a price and a wish for no battery', () => {
   const text = 'Wind on a ridge, under $150, nothing that needs charging';
