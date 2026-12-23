@@ -27,7 +27,7 @@ export const GuideNote: FC<GuideNoteProps> = ({title, detail, fits}) => (
             </Badge>
           )}
         </ItemTitle>
-        <ItemDescription className="line-clamp-none tabular-nums">
+        <ItemDescription className="line-clamp-none text-pretty tabular-nums">
           {detail}
         </ItemDescription>
       </ItemContent>

@@ -15,6 +15,8 @@ export type TripSlug = (typeof TRIP_SLUGS)[number];
 export type RealTrip = Readonly<{
   slug: TripSlug;
   name: string;
+  /** The name in a sentence, where it takes an article. */
+  called: string;
   region: string;
   metresPerUnit: number;
   centre: readonly [number, number];
@@ -46,6 +48,7 @@ export const TRIPS: Readonly<Record<TripSlug, RealTrip>> = {
     ...aragats,
     slug: 'aragats',
     name: 'Mount Aragats',
+    called: 'Mount Aragats',
     region: 'Armenia, to the south summit',
     stops: stopsAlong(aragats.path, {
       start: 'Lake Kari',
@@ -65,6 +68,7 @@ export const TRIPS: Readonly<Record<TripSlug, RealTrip>> = {
     ...sisters,
     slug: 'seven-sisters',
     name: 'Seven Sisters',
+    called: 'the Seven Sisters',
     region: 'England, over the chalk cliffs',
     stops: stopsAlong(sisters.path, {
       start: 'Cuckmere Haven',
@@ -88,6 +92,7 @@ export const TRIPS: Readonly<Record<TripSlug, RealTrip>> = {
     ...hornisgrinde,
     slug: 'hornisgrinde',
     name: 'Hornisgrinde',
+    called: 'Hornisgrinde',
     region: 'Germany, in the Black Forest',
     stops: stopsAlong(hornisgrinde.path, {
       start: 'Mummelsee',

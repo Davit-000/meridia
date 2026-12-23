@@ -1,6 +1,5 @@
 import {createFileRoute} from '@tanstack/react-router';
 
-import {PageHeader} from '#/components/common/page-header';
 import {PageSection} from '#/components/common/page-section';
 import {Text} from '#/components/common/text';
 import {FinderForm} from '#/features/catalog/forms/finder-form/finder-form';
@@ -30,15 +29,7 @@ function HomePage() {
 
   return (
     <>
-      <TripPlanner
-        header={
-          <PageHeader
-            title="Pick a real path. Watch the AI pack for it."
-            description="The AI answers from your browser, and this shop holds no key for it. The shop checks each pick against the real heights and today’s forecast."
-            action={<TourButton />}
-          />
-        }
-      />
+      <TripPlanner tour={<TourButton />} />
 
       <PageSection
         id="catalog"

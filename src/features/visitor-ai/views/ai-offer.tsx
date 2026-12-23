@@ -3,6 +3,7 @@ import type {FC} from 'react';
 import {GiftIcon} from 'lucide-react';
 import {useAiConnect} from '@tensorpass/aiconnect-react';
 
+import {Text} from '#/components/common/text';
 import {
   Item,
   ItemContent,
@@ -18,17 +19,28 @@ type AiOfferProps = Readonly<{
   requests?: number;
   /** What one of them is called. */
   task?: string;
+  /** Without a frame, where there is little room. */
+  compact?: boolean;
 }>;
 
 /** How a visitor with no AI connected can go on: free answers, then the script. */
-export const AiOffer: FC<AiOfferProps> = ({requests = 1, task}) => {
+export const AiOffer: FC<AiOfferProps> = ({
+  requests = 1,
+  task,
+  compact = false,
+}) => {
   const {state} = useAiConnect();
   const free = state.status === 'noWallet' ? state.free : undefined;
   const offer = free && freeOffer(free, requests, task);
 
   return (
     <div className="flex flex-col gap-3 empty:hidden">
-      {offer ? (
+      {offer && compact ? (
+        <Text variant="small">
+          {offer.title}. {offer.description}
+        </Text>
+      ) : null}
+      {offer && !compact ? (
         <Item variant="muted" size="sm" className="items-start text-left">
           <ItemMedia variant="icon">
             <GiftIcon />

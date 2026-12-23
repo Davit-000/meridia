@@ -2,6 +2,8 @@ import type {Moment} from '#/features/planner/utils/plan-moments';
 import type {PlanRun} from '#/features/planner/utils/plan-run';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 
+import {useState} from 'react';
+
 import {useReveal} from '#/hooks/use-reveal';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {momentsOf} from '#/features/planner/utils/plan-moments';
@@ -38,16 +40,17 @@ export const usePlanStage = (run?: PlanRun) => {
     if (!moment) return 0;
     return moment.fits === undefined ? STOP_MS : CHECK_MS;
   };
-  const reached = useReveal(
-    moments.length,
-    (index) => stay(index - 1),
-    run?.id,
-  );
-  const left = useReveal(
+  /** The run whose moments the visitor did not want to wait for. */
+  const [skipped, setSkipped] = useState<number>();
+  const skips = run !== undefined && skipped === run.id;
+  const shown = useReveal(moments.length, (index) => stay(index - 1), run?.id);
+  const reached = skips ? moments.length : shown;
+  const seen = useReveal(
     reached,
     (index) => (index < reached - 1 ? 0 : stay(index)),
     run?.id,
   );
+  const left = skips ? moments.length : seen;
   const caughtUp = left === moments.length;
   const plan = caughtUp ? run?.plan : undefined;
   const now: Moment | undefined = moments[reached - 1];
@@ -61,17 +64,21 @@ export const usePlanStage = (run?: PlanRun) => {
   );
   const scene: MapScene = {
     light: plan && trip ? trip.path.at(-1)![2] : (now?.metres ?? 0),
+    paceMs: 0,
+    byAi: true,
     following,
+    near: false,
+    moving: false,
     known,
     searching: Boolean(now?.searched) && !caughtUp,
   };
 
   return {
+    /** Shows the end at once. */
+    skip: () => setSkipped(run?.id),
     scene,
     note: following && !caughtUp ? now : undefined,
     plan,
-    /** The checked plan is on the map. */
-    arrived: plan !== undefined,
     usedAt: run && plan ? usedAtStops(run) : undefined,
   };
 };

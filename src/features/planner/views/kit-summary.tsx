@@ -4,9 +4,18 @@ import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 
 import {Text} from '#/components/common/text';
 import {ShopChecks} from '#/features/planner/views/shop-checks';
-import {kitTotals} from '#/features/reservations/utils/kit';
+import {kitLines, kitTotals} from '#/features/reservations/utils/kit';
 import {ReserveKitButton} from '#/features/reservations/views/reserve-kit-button';
 import {formatPrice, formatWeight} from '#/utils/format';
+
+const list = new Intl.ListFormat('en-GB', {type: 'conjunction'});
+
+const namesOf = (items: KitPlan['items']) =>
+  list.format(
+    kitLines(items).map(({instrument, quantity}) =>
+      quantity > 1 ? `${quantity} × ${instrument.name}` : instrument.name,
+    ),
+  );
 
 /** What the kit comes to, and the limit the visitor set for it. */
 const Total: FC<{amount: string; limit?: string}> = ({amount, limit}) => (
@@ -48,13 +57,14 @@ export const KitSummary: FC<KitSummaryProps> = ({
           />
         </div>
       </Text>
-      <ShopChecks trip={trip} forecast={conditions !== null} />
-      <div className="py-3">
+      <Text className="text-sm @3xl/page:text-base">{namesOf(items)}</Text>
+      <div className="py-2">
         <ReserveKitButton
           items={items.map(({slug, quantity}) => ({slug, quantity}))}
           label="Reserve this kit"
         />
       </div>
+      <ShopChecks trip={trip} forecast={conditions !== null} />
     </div>
   );
 };

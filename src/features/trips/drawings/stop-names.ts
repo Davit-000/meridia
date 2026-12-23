@@ -41,6 +41,8 @@ export const arrangeNames = (
         return (
           box.left > page.left - 8 &&
           box.right < page.right + 24 &&
+          box.top > page.top + 4 &&
+          box.bottom < page.bottom - 4 &&
           [
             ...kept,
             ...numbers.flatMap((other) =>
@@ -55,7 +57,8 @@ export const arrangeNames = (
           )
         );
       });
-      name.style.opacity = fits ? '' : '0';
-      if (fits) kept.push(name.getBoundingClientRect());
+      const shown = fits && !flag.dataset.noted;
+      name.style.opacity = shown ? '' : '0';
+      if (shown) kept.push(name.getBoundingClientRect());
     });
 };

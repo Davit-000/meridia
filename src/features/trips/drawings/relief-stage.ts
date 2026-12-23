@@ -13,7 +13,12 @@ import {pointAt} from '#/features/trips/utils/trip-stops';
 type Spot = {x: number; y: number; z: number};
 
 const TILT = 0.92;
+/** Lower over the ground, for a walk along the path. */
+const LOW_TILT = 1.04;
 const LIGHT_HEIGHT = 16;
+/** How long the ring of a search is seen. */
+const PING_SECONDS = 1.5;
+
 const FLAG_HEIGHT = 20;
 /** Without a graphics chip, one picture takes longer and holds up the page. */
 const TOO_SLOW_MS = 40;
@@ -44,7 +49,11 @@ export const openReliefStage = (
 
   let scene: MapScene = {
     light: 0,
+    paceMs: 0,
+    byAi: false,
     following: false,
+    near: false,
+    moving: false,
     known: new Set(),
     searching: false,
   };
@@ -69,23 +78,58 @@ export const openReliefStage = (
   };
   const fog = new Eased(0, 0.9);
   const light = new Eased(0, 0.9);
+  const ai = new Eased(0, 0.8);
   const lights = trip.stops.map(() => new Eased(0, 0.6));
-  const all = [...Object.values(camera), fog, light, ...lights];
+  const all = [...Object.values(camera), fog, light, ai, ...lights];
   const ping = {since: -9};
+  /** The walk to the next stop, at the pace of the slider below the map. */
+  const way = {
+    from: 0,
+    to: -1,
+    since: 0,
+    seconds: 1,
+    restart(start: number, {light: to, paceMs}: MapScene) {
+      Object.assign(this, {
+        from: start,
+        to,
+        since: 0,
+        seconds: paceMs / 1000,
+      });
+    },
+    step(delta: number) {
+      this.since += delta;
+      const done = Math.min(1, this.since / this.seconds);
+      const eased = done * done * (3 - 2 * done);
+      light.jump(this.from + (this.to - this.from) * eased);
+    },
+  };
   let risen = still;
+
+  /** The camera goes where the light is now, or where the AI sent it. */
+  const follow = () => {
+    const narrow = map.clientWidth < 600;
+    const goal = onPath(scene.following ? scene.light : light.value);
+    const share = scene.following ? (narrow ? 0.4 : 0.6) : scene.near ? 0.6 : 0;
+    camera.x.target = MIDDLE.x + (goal.x - MIDDLE.x) * share;
+    camera.y.target = MIDDLE.y + (goal.y - MIDDLE.y) * share;
+  };
 
   const aim = () => {
     const narrow = map.clientWidth < 600;
-    light.target = scene.light;
-    const goal = onPath(scene.light);
-    const share = scene.following ? (narrow ? 0.4 : 0.6) : 0;
-    camera.x.target = MIDDLE.x + (goal.x - MIDDLE.x) * share;
-    camera.y.target = MIDDLE.y + (goal.y - MIDDLE.y) * share;
-    camera.zoom.target = scene.following ? (narrow ? 1.1 : 1.3) : 1.08;
+    if (scene.paceMs === 0) way.to = -1;
+    if (scene.paceMs === 0 || still) light.target = scene.light;
+    else if (scene.light !== way.to) way.restart(light.value, scene);
+    ai.target = scene.byAi ? 1 : 0;
+    // The AI is quick. A walk takes its time.
+    const calm = scene.following ? 1.4 : 2.6;
+    camera.x.seconds = camera.y.seconds = camera.zoom.seconds = calm;
+    const close = scene.following ? 1.3 : scene.near ? 1.42 : 1.08;
+    camera.zoom.target = narrow ? 1 + (close - 1) * 0.6 : close;
     if (risen) {
-      camera.tilt.target = TILT;
+      camera.tilt.target = scene.near ? LOW_TILT : TILT;
       camera.relief.target = 1;
     }
+    follow();
     fog.target = scene.following ? 0.85 : 0;
     lights.forEach((glow, index) => {
       glow.target = scene.known.has(index) ? 1 : 0;
@@ -114,6 +158,7 @@ export const openReliefStage = (
       window: frameWindow,
       time,
       fog: fog.value,
+      ai: ai.value,
       walked: light.value,
       lights: [
         ...trip.stops.map(({x, y}, index) => ({
@@ -127,7 +172,7 @@ export const openReliefStage = (
         x: own.x,
         y: own.y,
         radius: since * 190,
-        strength: still ? 0 : Math.max(0, 1 - since / 1.5),
+        strength: still ? 0 : Math.max(0, 1 - since / PING_SECONDS),
       },
     });
 
@@ -157,7 +202,12 @@ export const openReliefStage = (
         map.clientWidth - half,
         Math.max(half, inside + at.x * unit),
       );
-      const y = Math.max(note.offsetHeight + 4, at.y * unit - 24);
+      const top =
+        svg.getBoundingClientRect().top - map.getBoundingClientRect().top;
+      const height = note.offsetHeight;
+      const over = top + at.y * unit - 24;
+      // Without room above the light, it goes below.
+      const y = over > height + 4 ? over : over + 48 + height;
       note.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };
@@ -188,24 +238,29 @@ export const openReliefStage = (
     measure();
   };
 
-  let quiet = 0;
-  let odd = false;
   const tick = (now: number) => {
-    frame = requestAnimationFrame(tick);
     const delta = Math.min(0.05, (now - last) / 1000);
-    quiet = scene.following ? 0 : quiet + delta;
-    // At rest, half the frames are enough.
-    odd = !odd;
-    if (odd && quiet > 4 && delta < 0.03) return;
     last = now;
-    time += delta;
-    if (scene.following) spare(delta);
-    camera.yaw.target = turned + 0.1 * Math.sin(time * 0.2);
+    const ringing = time - ping.since < PING_SECONDS;
+    const alive = scene.moving || scene.following || ringing;
+    if (alive) {
+      time += delta;
+      spare(delta);
+    }
+    follow();
+    camera.yaw.target = turned + 0.3 * Math.sin(time * 0.13);
     all.forEach((value) => value.step(delta));
+    if (scene.paceMs > 0 && alive) way.step(delta);
     show();
+    // With nothing left to move, the graphics chip can rest.
+    const resting = !alive && risen && all.every(({settled}) => settled);
+    frame = resting ? 0 : requestAnimationFrame(tick);
   };
 
   const showStill = () => {
+    light.jump();
+    follow();
+    camera.yaw.target = turned;
     all.forEach((value) => value.jump());
     show();
   };
@@ -251,6 +306,7 @@ export const openReliefStage = (
       risen = true;
       aim();
       refresh();
+      wake();
     },
     still ? 0 : 450,
   );
@@ -276,8 +332,8 @@ export const openReliefStage = (
     // A finger scrolls the page. Only a mouse turns the map.
     if (event.pointerType !== 'mouse' || event.buttons !== 1) return;
     turned -= event.movementX * 0.005;
-    camera.yaw.target = turned;
     refresh();
+    wake();
   };
   map.addEventListener('pointermove', drag);
 
@@ -285,7 +341,9 @@ export const openReliefStage = (
     show: (next: MapScene) => {
       scene = next;
       aim();
+      show();
       refresh();
+      wake();
     },
     close: () => {
       clearTimeout(rise);

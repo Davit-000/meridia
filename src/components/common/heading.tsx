@@ -8,6 +8,7 @@ import {cn} from '#/utils/cn';
 const headingVariants = cva('', {
   variants: {
     size: {
+      stage: 'font-display text-3xl @3xl/page:text-4xl @6xl/page:text-5xl',
       page: 'font-display text-4xl @3xl/page:text-5xl',
       section: 'font-display text-2xl',
       card: 'text-lg leading-snug font-semibold',
