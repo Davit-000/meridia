@@ -8,6 +8,7 @@ import {
   listReservations,
   reserve,
 } from '#/features/reservations/server/reservations.server';
+import {SECOND_PERSON_ABOVE_USD} from '#/features/reservations/utils/kit';
 import {
   TOOL,
   TOOL_TITLES,
@@ -19,6 +20,7 @@ import {
   WRITES,
   answer,
 } from '#/features/shop-tools/server/tool-answer.server';
+import {formatPrice} from '#/utils/format';
 
 export const addReservationTools = (server: McpServer, visitorId: string) => {
   server.registerTool(
@@ -39,8 +41,7 @@ export const addReservationTools = (server: McpServer, visitorId: string) => {
     TOOL.reserveKit,
     {
       title: TOOL_TITLES[TOOL.reserveKit],
-      description:
-        'Hold units for this visitor for 48 hours, to pay for and collect in the shop. Call it only when the visitor asked to reserve. The visitor confirms it with a passkey, so call it directly instead of asking for a yes in the chat first.',
+      description: `Hold units for this visitor for 48 hours, to pay for and collect in the shop. Call it only when the visitor asked to reserve. The visitor confirms it with a passkey, so call it directly instead of asking for a yes in the chat first. Above ${formatPrice(SECOND_PERSON_ABOVE_USD)} a second person decides after that on their own device, so a kit that waits for them is not reserved yet.`,
       annotations: {...WRITES, destructiveHint: false},
       inputSchema: ToolInputs.reserveKit,
       outputSchema: ToolResults.reserveKit,

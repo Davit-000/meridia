@@ -45,6 +45,12 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
     file: 'features/assistant/utils/approval-policy.ts',
   },
   {
+    part: 'Second person',
+    does: 'A kit above $500 also needs someone else, on their own phone. The chat goes on, and shows what they decided.',
+    api: 'cosign, requestCosign, cosignOutcome',
+    file: 'features/assistant/utils/approval-policy.ts',
+  },
+  {
     part: 'Approval tokens',
     does: 'The server signs a one-time token for the call the passkey confirmed, and the tool spends it.',
     api: 'issueApprovalToken, verifyApprovalToken',
