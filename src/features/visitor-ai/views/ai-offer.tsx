@@ -16,13 +16,15 @@ import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
 type AiOfferProps = Readonly<{
   /** The most requests that what stands beside the offer can take. */
   requests?: number;
+  /** What one of them is called. */
+  task?: string;
 }>;
 
 /** How a visitor with no AI connected can go on: free answers, then the script. */
-export const AiOffer: FC<AiOfferProps> = ({requests = 1}) => {
+export const AiOffer: FC<AiOfferProps> = ({requests = 1, task}) => {
   const {state} = useAiConnect();
   const free = state.status === 'noWallet' ? state.free : undefined;
-  const offer = free && freeOffer(free, requests);
+  const offer = free && freeOffer(free, requests, task);
 
   return (
     <div className="flex flex-col gap-3 empty:hidden">

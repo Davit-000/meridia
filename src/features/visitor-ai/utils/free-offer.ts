@@ -8,10 +8,11 @@ const answers = (count: number) =>
 
 type Offer = Readonly<{title: string; description: string}>;
 
-/** What to tell a visitor of the free answers, for a task of this many requests. */
+/** What to tell a visitor of the free answers, for a task of so many requests. */
 export const freeOffer = (
   {left, ended}: FreeAnswersState,
   requests: number,
+  task = 'plan',
 ): Offer | null => {
   if (ended) {
     return ended === 'free_used'
@@ -26,7 +27,7 @@ export const freeOffer = (
   if (count < requests) {
     return {
       title: `You have ${answers(count)} left`,
-      description: `A plan can take ${requests}, so it needs your own AI. One is enough for a search in the catalog below.`,
+      description: `One ${task} can take ${requests}, so it needs your own AI. One is enough for a search in the catalog.`,
     };
   }
   return {
@@ -34,6 +35,6 @@ export const freeOffer = (
       left === null
         ? `No AI account? Your first ${answers(count)} are on TensorPass`
         : `You have ${answers(count)} left, with no account`,
-    description: `${requests > 1 ? `One plan can take all ${requests}. ` : ''}They come from free models, whose providers may train on what you write.`,
+    description: `${requests > 1 ? `One ${task} can take all ${requests}. ` : ''}They come from free models, whose providers may train on what you write.`,
   };
 };
