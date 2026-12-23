@@ -23,7 +23,6 @@ const PAGES = [
   '/reservations',
   '/under-the-hood',
   '/challenge/aragats#wc',
-  '/for-tensorpass',
   '/challenge/aragats',
 ];
 

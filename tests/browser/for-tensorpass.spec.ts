@@ -1,3 +1,5 @@
+import AxeBuilder from '@axe-core/playwright';
+
 import type {Page} from '@playwright/test';
 
 import {expect, header, test} from './site';
@@ -60,6 +62,25 @@ test('each step of the path leads to what it describes', async ({page}) => {
     await expect(page).toHaveURL('/for-tensorpass');
   }
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`is accessible and fits a phone in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 360, height: 740});
+    await page.emulateMedia({colorScheme, reducedMotion: 'reduce'});
+    await page.goto('/for-tensorpass', {waitUntil: 'networkidle'});
+    const {violations} = await new AxeBuilder({page}).analyze();
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+
+    expect(violations.map(({id, nodes}) => `${id}: ${nodes[0]?.html}`)).toEqual(
+      [],
+    );
+    expect(width).toBeLessThanOrEqual(360);
+  });
+}
 
 test('shows code for a site of one’s own, and the way to the quickstart', async ({
   page,
