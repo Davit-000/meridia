@@ -1,9 +1,10 @@
 import {createServerFn} from '@tanstack/react-start';
 
 import {listReservations} from '#/features/reservations/server/reservations.server';
-import {visitorIdOf} from '#/features/visitor/server/visitor.server';
+import {anyReader} from '#/features/visitor/server/visitor-only';
 
-export const getReservations = createServerFn({method: 'GET'}).handler(() => {
-  const visitorId = visitorIdOf();
-  return visitorId ? listReservations(visitorId) : [];
-});
+export const getReservations = createServerFn({method: 'GET'})
+  .middleware([anyReader])
+  .handler(({context: {visitorId}}) =>
+    visitorId ? listReservations(visitorId) : [],
+  );

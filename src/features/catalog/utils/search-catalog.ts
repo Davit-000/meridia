@@ -6,6 +6,11 @@ import {rank} from '#/utils/rank';
 /** Units free to reserve, by slug. A slug that is missing has none. */
 export type Stock = Readonly<Record<string, number>>;
 
+/** What someone who has reserved nothing can reserve. */
+export const FULL_STOCK: Stock = Object.fromEntries(
+  INSTRUMENTS.map(({slug, units}) => [slug, units]),
+);
+
 export const searchCatalog = (filters: CatalogFilters, stock: Stock) => {
   const {query, category, environment, batteryFree, inStock} = filters;
   const {maxPriceUsd = Infinity, maxWeightGrams = Infinity} = filters;

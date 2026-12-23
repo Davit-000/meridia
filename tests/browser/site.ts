@@ -40,7 +40,7 @@ export const test = base.extend<{clean: void; weather: void}>({
   // Playwright wants a pattern here, even for no fixtures.
   // eslint-disable-next-line no-empty-pattern
   extraHTTPHeaders: async ({}, provide, {testId}) => {
-    await provide({'cf-connecting-ip': `2001:db8::${testId.slice(-4)}`});
+    await provide({'cf-connecting-ip': `2001:db8:0:${testId.slice(-4)}::1`});
   },
   clean: [
     async ({page}, provide) => {

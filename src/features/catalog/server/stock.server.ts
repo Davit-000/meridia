@@ -4,6 +4,7 @@ import type {Stock} from '#/features/catalog/utils/search-catalog';
 import {db} from '#/db/client.server';
 import {reservation, reservationItem} from '#/db/schema/reservations';
 import {INSTRUMENTS} from '#/features/catalog/data/instruments';
+import {FULL_STOCK} from '#/features/catalog/utils/search-catalog';
 
 /** `db`, or the transaction a reservation runs in. */
 type Reader = Pick<typeof db, 'select'>;
@@ -33,9 +34,8 @@ export const readStock = async (
   visitorId: string | null,
   reader: Reader = db,
 ): Promise<Stock> => {
-  const held = visitorId
-    ? await heldBy(visitorId, reader)
-    : new Map<string, number>();
+  if (!visitorId) return FULL_STOCK;
+  const held = await heldBy(visitorId, reader);
 
   return Object.fromEntries(
     INSTRUMENTS.map(({slug, units}) => [

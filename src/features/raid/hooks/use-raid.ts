@@ -82,6 +82,7 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
         queryClient.query({...stockQuery, staleTime: 0}),
         queryClient.query({...reservationsQuery, staleTime: 0}),
       ]);
+      if (!stock) throw new Error('The stock is unknown');
       return {stock, reservations};
     } catch (error) {
       console.warn('The shop did not tell what it holds:', error);

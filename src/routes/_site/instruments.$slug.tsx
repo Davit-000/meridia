@@ -21,6 +21,7 @@ import {
 import {InstrumentFacts} from '#/features/catalog/views/instrument-facts';
 import {MeasureScale} from '#/features/catalog/views/measure-scale';
 import {StockBadge} from '#/features/catalog/views/stock-badge';
+import {StockNotice} from '#/features/catalog/views/stock-notice';
 import {guidesFor} from '#/features/guides/data/guides';
 import {GuideList} from '#/features/guides/views/guide-list';
 import {ReserveKitButton} from '#/features/reservations/views/reserve-kit-button';
@@ -46,7 +47,7 @@ function InstrumentPage() {
   const instrument = Route.useLoaderData();
   const {data: stock} = useStockSuspenseQuery();
   const {slug, name} = instrument;
-  const left = stock[slug] ?? 0;
+  const left = stock?.[slug];
   const guides = guidesFor(slug);
 
   return (
@@ -67,7 +68,7 @@ function InstrumentPage() {
               <Text variant="price">{formatPrice(instrument.priceUsd)}</Text>
             </CardTitle>
             <CardAction>
-              <StockBadge left={left} />
+              <StockBadge slug={slug} left={left} />
             </CardAction>
           </CardHeader>
           <CardContent className="empty:hidden">
@@ -76,8 +77,9 @@ function InstrumentPage() {
               key={slug}
               items={[{slug, quantity: 1}]}
               label="Reserve one"
-              outOfStock={left === 0}
+              outOfStock={!left}
             />
+            {stock ? null : <StockNotice />}
           </CardContent>
           <CardFooter>
             <AskButton

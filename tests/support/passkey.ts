@@ -2,9 +2,10 @@ import {
   createHash,
   generateKeyPairSync,
   randomBytes,
-  sign,
-  type KeyObject,
+  sign
+  
 } from 'node:crypto';
+import type {KeyObject} from 'node:crypto';
 import {isoCBOR} from '@simplewebauthn/server/helpers';
 
 const ORIGIN = 'http://localhost:5173';
