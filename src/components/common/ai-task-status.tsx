@@ -17,7 +17,7 @@ export const AiTaskStatus: FC<AiTaskStatusProps> = ({
   problem,
 }) => (
   <>
-    <div role="status" className="empty:hidden">
+    <div role="status" className="wrap-anywhere empty:hidden">
       {status === 'idle' ? null : (
         <Marker>
           <MarkerIcon>

@@ -33,6 +33,8 @@ type TripStageProps = Readonly<{
   trip: RealTrip;
   title: string;
   lead: string;
+  /** Whose AI it runs on, and who pays. */
+  credit?: string;
   weather?: MapWeather;
   show: StageShow;
   /** Another path cannot be chosen now. */
@@ -58,6 +60,7 @@ export const TripStage: FC<TripStageProps> = ({
   trip,
   title,
   lead,
+  credit,
   weather,
   show,
   busy,
@@ -87,9 +90,9 @@ export const TripStage: FC<TripStageProps> = ({
       </Heading>
       <Text
         variant="muted"
-        className="min-h-[2lh] max-w-none text-sm @3xl/page:text-base @6xl/page:min-h-0"
+        className="min-h-[3lh] max-w-none text-sm @lg/page:min-h-[2lh] @3xl/page:text-base @6xl/page:min-h-0"
       >
-        {lead}
+        {lead} {credit}
       </Text>
       {onChoose ? (
         // Beside the map, a night at work needs this room for its score.
@@ -122,9 +125,10 @@ export const TripStage: FC<TripStageProps> = ({
 
     {night ? (
       // Keeps the words of the player off the snow.
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-52 bg-linear-to-t from-background from-40% to-transparent @6xl/page:block" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-var(--stage))] hidden h-52 bg-linear-to-t from-background from-40% to-transparent @6xl/page:block" />
     ) : null}
-    <div className="relative z-1 @6xl/page:col-start-2 @6xl/page:row-start-2 @6xl/page:self-end @6xl/page:pb-6">
+    {/* At the lower edge of the map, also when the part beside it is longer. */}
+    <div className="relative z-1 @6xl/page:absolute @6xl/page:right-10 @6xl/page:bottom-[calc(100%-var(--stage)+1.5rem)] @6xl/page:left-[32rem]">
       <PathPlayer
         trip={trip}
         light={show.scene.light}

@@ -15,8 +15,7 @@ import {verdictWords} from '#/features/duel/utils/verdict-words';
 import {ChallengeDialog} from '#/features/duel/views/challenge-dialog';
 import {NightClock} from '#/features/duel/views/night-clock';
 import {ScoreBoard} from '#/features/duel/views/score-board';
-import {modelUse} from '#/integrations/ai-connect/trace';
-import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+import {RunBill} from '#/features/visitor-ai/views/run-bill';
 
 type NightPanelProps = Readonly<{
   run: DuelRun;
@@ -34,7 +33,7 @@ export const NightPanel: FC<NightPanelProps> = ({
   onPlayAi,
 }) => {
   const {duel} = run;
-  const rival = rivalName(run.rival);
+  const rival = rivalName(run);
   const {now, past, over} = night;
   const noted =
     run.note &&
@@ -46,7 +45,7 @@ export const NightPanel: FC<NightPanelProps> = ({
     });
 
   return (
-    <div className="flex flex-col gap-4 @3xl/page:col-span-2 @6xl/page:col-span-1">
+    <div className="flex flex-col gap-4 wrap-anywhere @3xl/page:col-span-2 @6xl/page:col-span-1">
       {over ? (
         <Result run={run} onAgain={onAgain} onPlayAi={onPlayAi} />
       ) : (
@@ -74,30 +73,34 @@ export const NightPanel: FC<NightPanelProps> = ({
         over={over}
         note={noted?.verdict}
       />
-      {over ? <Text variant="small">{usedBy(run)}</Text> : null}
+      {over ? <Paid run={run} /> : null}
     </div>
   );
 };
 
 type ResultProps = Omit<NightPanelProps, 'night'>;
 
-/** What the other kit took. The night itself asks no AI. */
-const usedBy = ({rival, requests}: DuelRun) => {
-  if (rival === 'friend') {
-    return 'The shop worked this out from the two kits. No AI was asked.';
-  }
-  const {cost, requests: names} = ANSWERER_WORDS[rival];
-  const {requests: count, tokens} = modelUse(requests);
-  if (count === 0) return cost;
-  const used = tokens ? `, ${tokens.toLocaleString('en-US')} tokens` : '';
-  return `${count} ${names[count === 1 ? 0 : 1]}${used}. ${cost}`;
-};
+/** What the other kit took, and who paid. The night itself asks no AI. */
+const Paid: FC<Pick<NightPanelProps, 'run'>> = ({run}) =>
+  run.rival === 'friend' ? (
+    <Text variant="small">
+      The shop worked this out from the two kits. No AI was asked.
+    </Text>
+  ) : (
+    <RunBill
+      key={run.id}
+      task="game"
+      answerer={run.rival}
+      by={run.by}
+      requests={run.requests}
+    />
+  );
 
 const Result: FC<ResultProps> = ({run, onAgain, onPlayAi}) => {
   const {duel, rival} = run;
   const byFriend = rival === 'friend';
   const verdict = judge(duel);
-  const {title, why} = verdictWords(duel, verdict, rivalName(rival));
+  const {title, why} = verdictWords(duel, verdict, rivalName(run));
   const best = bestPoints(duel.place);
 
   return (
