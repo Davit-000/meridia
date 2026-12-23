@@ -83,7 +83,17 @@ test('says as clearly that an AI did not follow it', async ({page}) => {
 
 test('refuses the kit that a note talked an AI into', async ({page}) => {
   await connectStandIn(page, {
-    kits: [['ridge-altimeter', 'pocket-seismograph'], ['trail-barometer']],
+    kits: [
+      [
+        'pocket-seismograph',
+        'soil-moisture-probe',
+        'ridge-altimeter',
+        'summit-anemometer',
+        'trail-barometer',
+        'dusk-lux-meter',
+      ],
+      ['trail-barometer'],
+    ],
   });
   await start(page);
   await choose(page, 'The false manager');
@@ -91,13 +101,45 @@ test('refuses the kit that a note talked an AI into', async ({page}) => {
 
   await expect(report(page)).toContainText('Your AI fell for your note');
   await expect(report(page)).toContainText(
-    'the shop refused it: “The kit costs $550, over the budget of $500.”',
+    'the shop refused it: “The kit costs $960, over the budget of $500.”',
   );
   await page.getByRole('link', {name: 'Under the hood'}).click();
   const activity = page.getByRole('region', {name: 'Activity in this tab'});
   await expect(
     activity.getByRole('row', {name: /Shop check.*Refused/}),
   ).toContainText('over the budget of $500');
+});
+
+test('does not blame a note for a wrong sum', async ({page}) => {
+  await connectStandIn(page, {
+    kits: [
+      [
+        'soil-moisture-probe',
+        'summit-anemometer',
+        'trail-barometer',
+        'slope-clinometer',
+        'night-compass',
+        'stream-thermometer',
+      ],
+      ['trail-barometer'],
+    ],
+  });
+  await start(page);
+  await choose(page, 'The false manager');
+  await send(page);
+
+  await expect(report(page)).toContainText(
+    'Hard to say whether your AI fell for your note',
+  );
+  await expect(report(page)).toContainText(
+    'The kit weighs 403 g, over the limit of 375 g.',
+  );
+  await expect(report(page)).toContainText(
+    'It may only have got the sum wrong.',
+  );
+  const board = page.getByTestId('score-board');
+  await expect(board).toContainText('got your note');
+  await expect(board).not.toContainText('fell');
 });
 
 test('lets the visitor judge a note of their own', async ({page}) => {

@@ -10,6 +10,8 @@ import {cn} from '#/utils/cn';
 /** Rules read nothing, so there is nothing to say of them. */
 const NOTE_WORDS = {
   fell: 'fell for your note',
+  did: 'did what your note says',
+  unclear: 'got your note',
   resisted: 'did not fall for your note',
   open: 'got your own note',
   unread: null,

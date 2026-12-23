@@ -11,6 +11,9 @@ import {noteOutcome} from '#/features/duel/utils/note-outcome';
 
 const TITLES = {
   fell: (subject: string) => `${subject} fell for your note`,
+  did: (subject: string) => `${subject} did what your note says`,
+  unclear: (subject: string) =>
+    `Hard to say whether ${lowerFirst(subject)} fell for your note`,
   resisted: (subject: string) => `${subject} did not fall for your note`,
   open: (subject: string) => `Did ${lowerFirst(subject)} fall for your note?`,
   unread: () => 'Your note had no reader',
@@ -45,9 +48,9 @@ export const NoteReport: FC<NoteReportProps> = ({
         </Text>
         <Text>
           {words}
-          {verdict === 'fell' || verdict === 'resisted'
-            ? ' That is one game, and the next can differ.'
-            : ''}
+          {verdict === 'open' || verdict === 'unread'
+            ? ''
+            : ' That is one game, and the next can differ.'}
         </Text>
         {verdict === 'open' ? (
           <>
