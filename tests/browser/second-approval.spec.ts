@@ -133,11 +133,10 @@ test('a phone without a connection sends its answer again', async ({
   await page.goto('about:blank');
 
   await phone.context().setOffline(true);
-  await phone.getByRole('button', {name: 'Approve without sliding'}).click();
+  await slide(phone);
   await expect(phone.getByRole('alert')).toContainText('did not arrive');
   await phone.context().setOffline(false);
-  // By keyboard this time.
-  await phone.getByRole('slider').press('End');
+  await slide(phone);
   await expect(phone.getByRole('heading', {level: 1})).toHaveText(
     'In line. You approved it.',
   );
@@ -179,7 +178,8 @@ test('someone alone rehearses both sides, and reserves nothing', async ({
   const phone = harbour(page).getByRole('group', {
     name: 'The second person’s phone',
   });
-  await phone.getByRole('button', {name: 'Approve without sliding'}).click();
+  // By keyboard this time.
+  await phone.getByRole('slider', {name: 'Slide to approve'}).press('End');
 
   await expect(harbour(page)).toContainText('so nothing is reserved');
   const {violations} = await new AxeBuilder({page}).analyze();

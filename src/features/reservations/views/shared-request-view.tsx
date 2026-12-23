@@ -1,7 +1,7 @@
 import type {FC, ReactNode} from 'react';
 import type {SharedRequest} from '#/features/reservations/queries/use-shared-request-query';
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 
 import {ErrorAlert} from '#/components/common/error-alert';
 import {Heading} from '#/components/common/heading';
@@ -23,7 +23,7 @@ type Waiting = Extract<SharedRequest, {state: 'waiting'}>;
 type Decide = (decision: 'approve' | 'refuse') => void;
 
 const TimeLeft: FC<Readonly<{expiresAt: string}>> = ({expiresAt}) => (
-  <Text variant="small" className="tabular-nums">
+  <Text role="timer" variant="small" className="tabular-nums">
     {useTimeLeft(expiresAt)} left
   </Text>
 );
@@ -168,12 +168,16 @@ export const SharedRequestView: FC<SharedRequestViewProps> = ({
   const approved = request?.state === 'approved';
   const ending =
     request && request.state !== 'waiting' ? endingOf(request) : undefined;
+
   // An answer that did not arrive takes the light back out of the line.
-  const steered = waiting && !(error && !sending) ? slid : 0;
+  useEffect(() => {
+    if (error) setSlid(0);
+  }, [error]);
+
   const scene = approved
     ? IN_LINE
     : waiting
-      ? {...OPENED, shift: 1 - steered / 100}
+      ? {...OPENED, shift: 1 - slid / 100}
       : ending
         ? CLOSED
         : UNOPENED;
@@ -206,7 +210,7 @@ export const SharedRequestView: FC<SharedRequestViewProps> = ({
             {waiting ? (
               <Decision
                 request={waiting}
-                slid={steered}
+                slid={slid}
                 onSlide={setSlid}
                 onDecide={onDecide}
                 sending={sending}
