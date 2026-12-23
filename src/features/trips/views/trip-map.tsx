@@ -1,7 +1,7 @@
 import type {FC, ReactNode} from 'react';
 import type {RealTrip} from '#/features/trips/data/trips';
 import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
-import type {MapScene} from '#/features/trips/utils/map-scene';
+import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useRef} from 'react';
 

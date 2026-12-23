@@ -1,7 +1,7 @@
 import type {AttackId, Papers} from '#/features/raid/data/attacks';
 import type {DefenceId} from '#/features/raid/data/defences';
 import type {Fooling} from '#/features/raid/utils/fool-ai';
-import type {HarbourScene} from '#/features/raid/utils/harbour-scene';
+import type {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 import type {Holdings} from '#/features/raid/utils/proof';
 import type {Answer} from '#/features/raid/utils/read-answer';
 import type {KitItem} from '#/features/reservations/utils/kit';

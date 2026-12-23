@@ -1,8 +1,8 @@
-import type {Terrain} from '#/features/trips/utils/terrain';
-import type {ChartView} from '#/features/trips/utils/relief-camera';
+import type {Terrain} from '#/features/trips/drawings/terrain';
+import type {ChartView} from '#/features/trips/drawings/relief-camera';
 
-import {NUMBERS_PER_CORNER} from '#/features/trips/utils/terrain';
-import {EYE_DISTANCE, MIDDLE} from '#/features/trips/utils/relief-camera';
+import {NUMBERS_PER_CORNER} from '#/features/trips/drawings/terrain';
+import {EYE_DISTANCE, MIDDLE} from '#/features/trips/drawings/relief-camera';
 
 /** The most lights the shader takes: one for each stop, and the AI's own. */
 export const MAX_LIGHTS = 8;

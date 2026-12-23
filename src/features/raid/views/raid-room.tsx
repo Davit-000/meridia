@@ -1,6 +1,6 @@
 import type {FC} from 'react';
 import type {AttackId} from '#/features/raid/data/attacks';
-import type {HarbourScene} from '#/features/raid/utils/harbour-scene';
+import type {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 
 import {useCallback, useRef, useState} from 'react';
 import {useSelector} from '@tanstack/react-store';

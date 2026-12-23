@@ -1,10 +1,10 @@
 import type {RealTrip} from '#/features/trips/data/trips';
-import type {MapScene} from '#/features/trips/utils/map-scene';
-import type {ChartView} from '#/features/trips/utils/relief-camera';
-import type {Terrain} from '#/features/trips/utils/terrain';
+import type {MapScene} from '#/features/trips/drawings/map-scene';
+import type {ChartView} from '#/features/trips/drawings/relief-camera';
+import type {Terrain} from '#/features/trips/drawings/terrain';
 
-import {FLAT, MIDDLE, project} from '#/features/trips/utils/relief-camera';
-import {createReliefRenderer} from '#/features/trips/utils/relief-renderer';
+import {FLAT, MIDDLE, project} from '#/features/trips/drawings/relief-camera';
+import {createReliefRenderer} from '#/features/trips/drawings/relief-renderer';
 import {pointAt} from '#/features/trips/utils/trip-stops';
 
 type Spot = {x: number; y: number; z: number};

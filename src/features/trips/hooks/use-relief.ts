@@ -1,7 +1,7 @@
 import type {RefObject} from 'react';
 import type {RealTrip} from '#/features/trips/data/trips';
-import type {MapScene} from '#/features/trips/utils/map-scene';
-import type {openReliefStage} from '#/features/trips/utils/relief-stage';
+import type {MapScene} from '#/features/trips/drawings/map-scene';
+import type {openReliefStage} from '#/features/trips/drawings/relief-stage';
 
 import {useEffect, useRef} from 'react';
 
@@ -20,8 +20,8 @@ export const useRelief = (
     const leaving = new AbortController();
     const open = async () => {
       const [{openReliefStage}, {buildTerrain}, file] = await Promise.all([
-        import('#/features/trips/utils/relief-stage'),
-        import('#/features/trips/utils/terrain'),
+        import('#/features/trips/drawings/relief-stage'),
+        import('#/features/trips/drawings/terrain'),
         fetch(`/trips/${trip.slug}.bin`, {signal: leaving.signal}),
       ]);
       if (!file.ok) return;

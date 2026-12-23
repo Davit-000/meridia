@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 
-import {FLAT, project} from '#/features/trips/utils/relief-camera';
+import {FLAT, project} from '#/features/trips/drawings/relief-camera';
 
 it('draws the flat chart exactly where the printed one is', () => {
   expect(project(FLAT, 206, 288, 0)).toMatchObject({x: 206, y: 288});

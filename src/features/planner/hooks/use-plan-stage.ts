@@ -1,6 +1,6 @@
 import type {Moment} from '#/features/planner/utils/plan-moments';
 import type {PlanRun} from '#/features/planner/views/planner-provider';
-import type {MapScene} from '#/features/trips/utils/map-scene';
+import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useReveal} from '#/components/common/use-reveal';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
