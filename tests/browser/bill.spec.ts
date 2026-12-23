@@ -12,7 +12,7 @@ import {
 
 const bill = (page: Page) => page.getByRole('region', {name: 'The bill'});
 const noBill = (page: Page) => page.getByRole('region', {name: 'No bill'});
-const again = (page: Page) => page.getByRole('button', {name: 'Play again'});
+const again = (page: Page) => page.getByRole('button', {name: 'Play again', exact: true});
 
 const pack = async (page: Page) => {
   await page.getByRole('button', {name: 'Pack my kit'}).click();

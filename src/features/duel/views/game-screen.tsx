@@ -1,9 +1,8 @@
 import type {FC, ReactNode} from 'react';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
-import type {DuelRun} from '#/features/duel/utils/duel-run';
 import type {TripSlug} from '#/features/trips/data/trips';
 
-import {useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import {useNavigate} from '@tanstack/react-router';
 import {BackpackIcon} from 'lucide-react';
 
@@ -12,6 +11,7 @@ import {Button} from '#/components/ui/button';
 import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
 import {DUEL_REQUESTS, rivalName} from '#/features/duel/utils/duel-run';
+import {dismissGame} from '#/features/duel/utils/game-notice';
 import {useShowPart} from '#/features/duel/hooks/use-show-part';
 import {ChallengePanel} from '#/features/duel/views/challenge-panel';
 import {useDuel} from '#/features/duel/views/duel-provider';
@@ -59,27 +59,27 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const duel = useDuel();
   const chosen = useChosenPlace();
   const navigate = useNavigate();
-  // A game against an AI is on the home page, and one against a friend on the
-  // page of exactly this challenge.
-  const isHere = (one: DuelRun) =>
-    challenge
-      ? one.rival === 'friend' &&
-        one.duel.place === challenge.place &&
-        one.duel.theirs.join() === challenge.kit?.join()
-      : one.rival !== 'friend';
   const packsAt = challenge ? undefined : duel.packsAt;
   useStayAt(packsAt);
   const asked = challenge?.place ?? packsAt ?? chosen;
+  const game = duel.gameAt(asked, challenge !== undefined);
+  // Against a friend, it belongs to exactly this challenge.
   const run =
-    duel.run && isHere(duel.run) && duel.run.duel.place === asked
-      ? duel.run
-      : undefined;
+    challenge && game?.duel.theirs.join() !== challenge.kit?.join()
+      ? undefined
+      : game;
   const night = useNightShow(run);
   const screen = challenge && duel.screen ? 'pack' : duel.screen;
   const trip = TRIPS[asked];
   const place = trip.slug;
   const {days} = trip.brief;
   const {data: conditions, isError} = useConditionsQuery(place, days);
+
+  // Whoever sees the game needs no message about it.
+  const seenAt = run && !challenge ? place : undefined;
+  useEffect(() => {
+    if (seenAt) dismissGame(seenAt);
+  }, [seenAt]);
 
   const map = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -89,7 +89,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
     ? night.over
       ? 'result'
       : 'night'
-    : screen === 'pack' && duel.status === 'running'
+    : screen === 'pack' && !challenge && duel.status === 'running'
       ? 'waiting'
       : screen;
   usePanelFocus(panel, part, part === 'start');
@@ -152,7 +152,8 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           challenge
             ? undefined
             : (next) => {
-                duel.clear();
+                // One on another path stays there until it is seen.
+                if (run && next !== place) duel.clear(run);
                 choosePlace(next);
               }
         }
@@ -171,9 +172,9 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           <NightPanel
             run={run}
             night={night}
-            onAgain={duel.clear}
+            onAgain={() => duel.clear(run)}
             onPlayAi={() => {
-              duel.clear();
+              duel.clear(run);
               duel.show('pack');
               choosePlace(place);
               void navigate({to: '/'});

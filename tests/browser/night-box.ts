@@ -61,7 +61,7 @@ export const expectClearBoxes = async (
   }
   await page.clock.install();
   await page.getByRole('button', {name: 'Play against fixed rules'}).click();
-  const end = page.getByRole('button', {name: 'Play again'});
+  const end = page.getByRole('button', {name: 'Play again', exact: true});
   const seen = new Set<string>();
   const faults = new Set<string>();
   await expect(async () => {
