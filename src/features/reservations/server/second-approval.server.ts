@@ -16,11 +16,11 @@ import {
   kitTotals,
   needsSecondPerson,
 } from '#/features/reservations/utils/kit';
+import {REQUEST_LIFE_MS} from '#/features/reservations/utils/watch-interval';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 import {formatPrice} from '#/utils/format';
 import {Refusal} from '#/utils/refusal';
 
-const LIFE_MS = 10 * 60 * 1000;
 /** A laptop that was closed can still read how its request ended. */
 const KEEP_MS = 24 * 60 * 60 * 1000;
 
@@ -41,7 +41,8 @@ const hashOf = (secret: string) =>
   createHash('sha256').update(secret).digest('hex');
 
 const stateOf = ({outcome, expiresAt}: Row) =>
-  outcome ?? (expiresAt > new Date() ? 'waiting' : 'expired');
+  outcome ??
+  (expiresAt > new Date() ? ('waiting' as const) : ('expired' as const));
 
 /** What the visitor who asked may see. */
 const forVisitor = (row: Row) => ({
@@ -121,7 +122,7 @@ export const askSecondPerson = async (
     secretHash: hashOf(secretOf(id)),
     items: [...items],
     priceUsd: kitTotals(items).priceUsd,
-    expiresAt: new Date(now + LIFE_MS),
+    expiresAt: new Date(now + REQUEST_LIFE_MS),
   });
   return {id};
 };

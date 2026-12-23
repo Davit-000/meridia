@@ -192,6 +192,11 @@ const search = (round: Round, limit: number): Reply | null => {
     : null;
 };
 
+const quantityIn = (text: string) => {
+  if (/\b(?:three|3)\b/i.test(text)) return 3;
+  return /\b(?:two|2)\b/i.test(text) ? 2 : 1;
+};
+
 const reserveTurn = (round: Round): Reply => {
   const reserved = ToolResults.reserveKit.safeParse(
     round.result(TOOL.reserveKit)?.json,
@@ -200,6 +205,11 @@ const reserveTurn = (round: Round): Reply => {
     return say(
       `Reserved. Your code is **${reserved.id}**, and the shop holds it until ${formatMoment(reserved.expiresAt)}.`,
       'You pay when you collect. It is listed under [Reservations](/reservations).',
+    );
+  }
+  if (round.result(TOOL.reserveKit)?.text.includes('waiting for approval')) {
+    return say(
+      'Your passkey confirmed it, and nothing is reserved yet. A kit this expensive takes a second person. Let someone else scan the code with their phone.',
     );
   }
   if (round.result(TOOL.reserveKit)) {
@@ -211,7 +221,9 @@ const reserveTurn = (round: Round): Reply => {
     search(round, 1) ??
     ask(
       call(TOOL.reserveKit, {
-        items: [{slug: round.found[0]!.slug, quantity: 1}],
+        items: [
+          {slug: round.found[0]!.slug, quantity: quantityIn(round.question)},
+        ],
       }),
     )
   );

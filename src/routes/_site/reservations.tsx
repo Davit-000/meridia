@@ -5,6 +5,7 @@ import {
   reservationsQuery,
   useReservationsSuspenseQuery,
 } from '#/features/reservations/queries/use-reservations-suspense-query';
+import {KitForTwo} from '#/features/reservations/views/kit-for-two';
 import {ReservationList} from '#/features/reservations/views/reservation-list';
 
 export const Route = createFileRoute('/_site/reservations')({
@@ -24,6 +25,9 @@ function ReservationsPage() {
         description="Kept for this browser only. Each one holds its units for 48 hours."
       />
       <ReservationList reservations={reservations} />
+      <div className="max-w-2xl">
+        <KitForTwo />
+      </div>
     </>
   );
 }
