@@ -1,38 +1,40 @@
 import type {TraceEntry} from '#/integrations/ai-connect/trace';
 
 /**
- * A plan and its reservation as the scripted demo ran them, newest first like
- * the trace itself. The rules answered and no model, so there are no tokens.
+ * A plan for the Seven Sisters and its reservation as the scripted demo ran
+ * them, newest first like the trace itself. The rules answered and no model, so
+ * there are no tokens. Copied from `traceAtom` and not written by hand: when the
+ * steps of a plan change, `tests/browser/tour.spec.ts` asks for a new recording.
  */
 export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
   {
-    id: 11,
+    id: 12,
     surface: 'Page',
     name: 'reserve_kit',
     detail:
       '{"items":[{"slug":"tide-gauge-mini","quantity":1},{"slug":"stream-thermometer","quantity":1},{"slug":"clarity-tube","quantity":1}]}',
     status: 'done',
-    ms: 8,
+    ms: 12,
   },
   {
-    id: 10,
+    id: 11,
     surface: 'Page',
     name: 'Passkey',
     detail:
       '{"items":[{"slug":"tide-gauge-mini","quantity":1},{"slug":"stream-thermometer","quantity":1},{"slug":"clarity-tube","quantity":1}]}',
     status: 'done',
-    ms: 38,
+    ms: 35,
   },
   {
-    id: 9,
+    id: 10,
     surface: 'Kit planner',
     name: 'Structured answer',
     detail: 'rules, not a model',
     status: 'done',
-    ms: 601,
+    ms: 602,
   },
   {
-    id: 8,
+    id: 9,
     surface: 'Kit planner',
     name: 'Model step',
     detail: 'rules, not a model',
@@ -40,31 +42,31 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     ms: 723,
   },
   {
-    id: 7,
+    id: 8,
     surface: 'Kit planner',
     name: 'get_guide',
     detail: '{"slug":"water-surveys"}',
     status: 'done',
-    ms: 3,
+    ms: 6,
+  },
+  {
+    id: 7,
+    surface: 'Kit planner',
+    name: 'get_instrument',
+    detail: '{"slug":"stream-thermometer"}',
+    status: 'done',
+    ms: 8,
   },
   {
     id: 6,
     surface: 'Kit planner',
     name: 'get_instrument',
-    detail: '{"slug":"stream-thermometer"}',
+    detail: '{"slug":"tide-gauge-mini"}',
     status: 'done',
-    ms: 4,
+    ms: 6,
   },
   {
     id: 5,
-    surface: 'Kit planner',
-    name: 'get_instrument',
-    detail: '{"slug":"tide-gauge-mini"}',
-    status: 'done',
-    ms: 5,
-  },
-  {
-    id: 4,
     surface: 'Kit planner',
     name: 'Model step',
     detail:
@@ -73,29 +75,37 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     ms: 602,
   },
   {
-    id: 3,
+    id: 4,
     surface: 'Kit planner',
     name: 'search_guides',
-    detail:
-      '{"query":"surveying tide pool rocky coast water temperature clarity sample"}',
+    detail: '{"query":"rock pool cliff tide water temperature clear"}',
     status: 'done',
-    ms: 4,
+    ms: 9,
+  },
+  {
+    id: 3,
+    surface: 'Kit planner',
+    name: 'search_instruments',
+    detail:
+      '{"query":"rock pool cliff tide water temperature clear","environment":"coast","inStock":true,"limit":8}',
+    status: 'done',
+    ms: 8,
   },
   {
     id: 2,
     surface: 'Kit planner',
-    name: 'search_instruments',
-    detail:
-      '{"query":"surveying tide pool rocky coast water temperature clarity sample","environment":"coast","inStock":true,"limit":8}',
+    name: 'get_trip_conditions',
+    detail: '{}',
     status: 'done',
-    ms: 5,
+    ms: 0,
   },
   {
     id: 1,
     surface: 'Kit planner',
     name: 'Model step',
-    detail: 'rules, not a model asked for search_instruments, search_guides',
+    detail:
+      'rules, not a model asked for get_trip_conditions, search_instruments, search_guides',
     status: 'done',
-    ms: 601,
+    ms: 602,
   },
 ];

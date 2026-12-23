@@ -101,9 +101,9 @@ export const ActivityCard: FC = () => {
       description={
         <>
           <Badge variant="secondary">Example, not yours</Badge> Recorded with
-          the scripted demo: a plan for tide pools, then its reservation. Your
-          own activity takes its place as soon as you plan a kit or ask
-          something.
+          the scripted demo: a kit for the Seven Sisters, planned with the
+          forecast of that day, then its reservation. Your own activity takes
+          its place as soon as you plan a kit or ask something.
         </>
       }
       action={
