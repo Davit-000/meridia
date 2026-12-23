@@ -345,3 +345,33 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 **Old addresses.** `/planner` is a page again. It was a permanent redirect, but was sent with `no-store`, so no browser has kept it. `/?query=…` and the other filters lead to `/catalog` with the same filters, by a temporary redirect: a permanent one could hide the game from a browser for good. What follows a `#` never reaches a server, so the page itself leads `/#catalog` on.
 
 **Consequences:** the home page asks the database for no stock any more. Each first page of a visit asks for the visitor's reservations once instead, after it is shown. The tour has a stop more, since the second person has a place of its own in it.
+
+---
+
+## D24 — The demo says what AI Connect does
+
+**Decided:** 2026-12-24
+
+**Decision.** The demo used AI Connect everywhere and named it almost nowhere. Three things change that: a credit where a protection does its work, a way to the quickstart, and a page for the people who make AI Connect.
+
+**The credit.** Each verdict of **Rob us** ends with who stopped the attack and with what. It follows what happened and not what the attack was made for, as the verdict does. `credits.ts` has the whole mapping, and `tests/raid.test.ts` checks it on the real server.
+
+| Stopped by                     | Whose work                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| The AI                         | The visitor's own AI. AI Connect seals the guide as data, but nobody can tell whether that helped |
+| A guard                        | AI Connect. For the rule against discounts, both                                                  |
+| The page                       | Both: AI Connect's gate holds the call, by a rule of the shop                                     |
+| The harbour mouth, the customs | The shop: its cookie, its check of an order, and that it asks for an approval at all              |
+| The seal                       | Both: AI Connect's check, the shop's key                                                          |
+| The cargo check                | AI Connect: its approval is bound to one visitor and one kit                                      |
+| The ledger                     | Both: AI Connect's check uses an approval once, the shop's database remembers it                  |
+
+An attack that nothing judged gets no credit. The assistant's card for a passkey and the kit for two people have one line each, and nothing else has one: a badge on everything would say nothing.
+
+**The page.** `/for-tensorpass` is linked from the footer and the README and is in no menu, since it is for a few readers. Search engines are asked to leave it out. It speaks in the first person for the maker of the demo, so its words change only with their consent.
+
+**The findings** on it were each run against 0.1.26 and AI Connect's `main`, and each has a test here that passes only while it is true. Something we could not reproduce, or that is already reported there, is not on the page. So an upgrade that solves one fails a test, and the finding goes.
+
+**The example** for a site of one's own is a file that the type checker reads and a test draws. The page shows that same file.
+
+**Consequences:** what is and is not tested stands in `testing.ts` and is written by hand. It has to change when a real account, a real phone or another browser has been tried.
