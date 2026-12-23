@@ -1,9 +1,8 @@
 import type {RealTrip} from '#/features/trips/data/trips';
 
+import {GRID, contourStep} from '#/features/trips/data/map-frame';
 import {pointAt} from '#/features/trips/utils/trip-stops';
 
-/** The grid of the files in `public/trips`: see `scripts/make-trips.ts`. */
-const GRID = {left: -64, top: -112, step: 4, columns: 213, rows: 187};
 const CELLS = GRID.columns * GRID.rows;
 
 /** On land the shore only has to be near or not. */
@@ -149,7 +148,7 @@ export const buildTerrain = (
   return {
     corners: new Float32Array(corners),
     triangles: new Uint32Array(triangles),
-    contour: highest - lowest > 900 ? 100 : 25,
+    contour: contourStep(lowest, highest),
     heightAt,
   };
 };

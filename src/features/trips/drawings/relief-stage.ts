@@ -1,10 +1,13 @@
 import type {RealTrip} from '#/features/trips/data/trips';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
-import type {ChartView} from '#/features/trips/drawings/relief-camera';
+import type {MapView} from '#/features/trips/drawings/relief-camera';
 import type {Terrain} from '#/features/trips/drawings/terrain';
 
+import {FRAME} from '#/features/trips/data/map-frame';
+import {Eased} from '#/features/trips/drawings/eased';
 import {FLAT, MIDDLE, project} from '#/features/trips/drawings/relief-camera';
 import {createReliefRenderer} from '#/features/trips/drawings/relief-renderer';
+import {arrangeNames} from '#/features/trips/drawings/stop-names';
 import {pointAt} from '#/features/trips/utils/trip-stops';
 
 type Spot = {x: number; y: number; z: number};
@@ -14,37 +17,6 @@ const LIGHT_HEIGHT = 16;
 const FLAG_HEIGHT = 20;
 /** Without a graphics chip, one picture takes longer and holds up the page. */
 const TOO_SLOW_MS = 40;
-
-/** Moves a number to its target and slows down before it, at any frame rate. */
-class Eased {
-  value: number;
-  target: number;
-  private speed = 0;
-
-  constructor(
-    value: number,
-    /** Seconds it takes, about. */
-    private readonly seconds: number,
-  ) {
-    this.value = value;
-    this.target = value;
-  }
-
-  jump(to = this.target) {
-    this.value = this.target = to;
-    this.speed = 0;
-  }
-
-  step(delta: number) {
-    const pull = 2 / this.seconds;
-    const x = pull * delta;
-    const slow = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-    const away = this.value - this.target;
-    const push = (this.speed + pull * away) * delta;
-    this.speed = (this.speed - pull * push) * slow;
-    this.value = this.target + (away + push) * slow;
-  }
-}
 
 /**
  * Raises the printed map of a trip to its real relief, and moves what lies on
@@ -84,7 +56,7 @@ export const openReliefStage = (
   let unit = 1;
   let detail = 1;
   let pictures = 0;
-  let frameWindow = {left: 0, top: 0, width: 720, height: 540};
+  let frameWindow = {left: 0, top: 0, ...FRAME};
 
   const from = still ? {...FLAT, tilt: TILT, relief: 1} : FLAT;
   const camera = {
@@ -121,67 +93,8 @@ export const openReliefStage = (
     if (scene.searching && time - ping.since > 1.6) ping.since = time;
   };
 
-  /**
-   * Writes each name on the side that has room. Where neither has, the less
-   * important name goes: its number stays, and the table explains it.
-   */
-  const arrangeNames = () => {
-    const nearest = trip.stops.reduce((a, b) =>
-      Math.abs(b.metres - scene.light) < Math.abs(a.metres - scene.light)
-        ? b
-        : a,
-    );
-    const page = map.getBoundingClientRect();
-    const flags = [...map.querySelectorAll<SVGElement>('[data-stop]')];
-    const numbers = flags.map((flag) => ({
-      flag,
-      box: flag.querySelector('circle')!.getBoundingClientRect(),
-    }));
-    const kept: Array<DOMRect> = [];
-    flags
-      .map((flag) => {
-        const stop = trip.stops[Number(flag.dataset.stop)]!;
-        const name = flag.querySelector<SVGElement>('[data-part="name"]')!;
-        const important =
-          (scene.following && stop === nearest ? 4 : 0) +
-          (name.dataset.used ? 2 : 0) +
-          (stop.kind === 'steepest' ? 0 : 1);
-        return {flag, name, important};
-      })
-      .toSorted((a, b) => b.important - a.important)
-      .forEach(({flag, name}) => {
-        const texts = name.querySelectorAll('text');
-        const right = flag.getAttribute('text-anchor') !== 'end';
-        const fits = [right, !right].some((onRight) => {
-          flag.setAttribute('text-anchor', onRight ? 'start' : 'end');
-          texts.forEach((text) =>
-            text.setAttribute('x', onRight ? '16' : '-16'),
-          );
-          const box = name.getBoundingClientRect();
-          return (
-            box.left > page.left - 8 &&
-            box.right < page.right + 24 &&
-            [
-              ...kept,
-              ...numbers.flatMap((other) =>
-                other.flag === flag ? [] : other.box,
-              ),
-            ].every(
-              (other) =>
-                box.right < other.left ||
-                box.left > other.right ||
-                box.bottom < other.top ||
-                box.top > other.bottom,
-            )
-          );
-        });
-        name.style.opacity = fits ? '' : '0';
-        if (fits) kept.push(name.getBoundingClientRect());
-      });
-  };
-
   const show = () => {
-    const view: ChartView = {
+    const view: MapView = {
       x: camera.x.value,
       y: camera.y.value,
       zoom: camera.zoom.value,
@@ -230,7 +143,7 @@ export const openReliefStage = (
     });
     // Measuring text is slow, and names do not jump from one picture to the next.
     pictures += 1;
-    if (still || pictures % 8 === 1) arrangeNames();
+    if (still || pictures % 8 === 1) arrangeNames(map, trip.stops, scene);
     const at = draw(own);
     part('light')?.setAttribute('transform', `translate(${at.x} ${at.y})`);
     const foot = draw(ground);
@@ -253,7 +166,7 @@ export const openReliefStage = (
     const paper = svg.getBoundingClientRect();
     const sheet = canvas.getBoundingClientRect();
     if (paper.width === 0) return;
-    unit = paper.width / 720;
+    unit = paper.width / FRAME.width;
     frameWindow = {
       left: (sheet.left - paper.left) / unit,
       top: (sheet.top - paper.top) / unit,

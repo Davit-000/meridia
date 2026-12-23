@@ -4,9 +4,13 @@
 import {mkdir, writeFile} from 'node:fs/promises';
 import {inflateSync} from 'node:zlib';
 
-/** The drawing is 720 by 540 units. The terrain goes on past its edges. */
-const FRAME = {width: 720, height: 540};
-const GRID = {left: -64, top: -112, step: 4, columns: 213, rows: 187};
+import {
+  FRAME,
+  GRID,
+  METRES_PER_DEGREE,
+  contourStep,
+} from '../src/features/trips/data/map-frame.ts';
+
 const AGENT = {'User-Agent': 'meridian-demo-build-script'};
 
 type LonLat = readonly [number, number];
@@ -139,8 +143,6 @@ const heightAt = async ([lon, lat]: LonLat, zoom: number) => {
   const [u, v] = [x - left, y - top];
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
 };
-
-const METRES_PER_DEGREE = 111_195;
 
 /** Between the world and the drawing. North is up, and a unit is `metresPerUnit`. */
 const mapOf = ({centre, metresPerUnit}: Source) => {
@@ -392,7 +394,7 @@ const make = async (source: Source) => {
     file.writeUInt8(isWood ? 1 : 0, cells * 3 + index);
   }
 
-  const every = Math.max(...heights) - Math.min(...heights) > 900 ? 100 : 25;
+  const every = contourStep(Math.min(...heights), Math.max(...heights));
   // An area can be far larger than the map.
   const inFrame = (value: number, low: number, long: number) =>
     Math.min(low + long + 40, Math.max(low - 40, value));

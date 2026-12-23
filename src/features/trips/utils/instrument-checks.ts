@@ -7,7 +7,7 @@ import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {formatUnit} from '#/utils/format';
 
 /** What the shop found out about one instrument on one trip. */
-export type InstrumentCheck = Readonly<{
+type InstrumentCheck = Readonly<{
   fits: boolean;
   /** Where the trip asks most of it. */
   stop: TripStop;

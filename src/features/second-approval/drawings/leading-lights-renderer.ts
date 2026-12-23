@@ -8,13 +8,7 @@ import {
   FRAGMENT,
   VERTEX,
 } from '#/features/second-approval/drawings/leading-lights-shader';
-
-const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
-  const shader = gl.createShader(type)!;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  return shader;
-};
+import {startProgram} from '#/utils/webgl';
 
 /** Draws the harbour on a canvas, or null in a browser without WebGL 2. */
 export const createLightsRenderer = (canvas: HTMLCanvasElement) => {
@@ -24,15 +18,8 @@ export const createLightsRenderer = (canvas: HTMLCanvasElement) => {
   });
   if (!gl) return null;
 
-  const program = gl.createProgram();
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn('The harbour was not drawn:', gl.getProgramInfoLog(program));
-    return null;
-  }
-  gl.useProgram(program);
+  const program = startProgram(gl, VERTEX, FRAGMENT);
+  if (!program) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(
     gl.ARRAY_BUFFER,

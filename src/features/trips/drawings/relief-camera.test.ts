@@ -2,12 +2,12 @@ import {expect, it} from 'vitest';
 
 import {FLAT, project} from '#/features/trips/drawings/relief-camera';
 
-it('draws the flat chart exactly where the printed one is', () => {
+it('draws the flat map exactly where the printed one is', () => {
   expect(project(FLAT, 206, 288, 0)).toMatchObject({x: 206, y: 288});
   expect(project(FLAT, 640, 60, 0)).toMatchObject({x: 640, y: 60});
 });
 
-it('lifts heights up the page once the chart is tilted', () => {
+it('lifts heights up the page once the map is tilted', () => {
   const tilted = {...FLAT, tilt: 0.9, relief: 1};
   const ground = project(tilted, 460, 178, 0);
   const summit = project(tilted, 460, 178, 90);

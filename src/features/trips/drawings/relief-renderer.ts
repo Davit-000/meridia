@@ -1,18 +1,19 @@
 import type {Terrain} from '#/features/trips/drawings/terrain';
-import type {ChartView} from '#/features/trips/drawings/relief-camera';
+import type {MapView} from '#/features/trips/drawings/relief-camera';
 
 import {NUMBERS_PER_CORNER} from '#/features/trips/drawings/terrain';
 import {EYE_DISTANCE, MIDDLE} from '#/features/trips/drawings/relief-camera';
+import {startProgram} from '#/utils/webgl';
 
 /** The most lights the shader takes: one for each stop, and the AI's own. */
-export const MAX_LIGHTS = 8;
+const MAX_LIGHTS = 8;
 
 const VERTEX = `#version 300 es
 layout(location=0) in vec4 place;   // x, y, z, distance to the shore
 layout(location=1) in vec4 ground;  // metres, slope, kind
 uniform vec4 look;    // x, y, zoom, yaw
 uniform vec2 pose;    // tilt, relief
-uniform vec4 window;  // left, top, width, height, in the units of the chart
+uniform vec4 window;  // left, top, width, height, in the units of the drawing
 out vec2 spot;
 out float height;
 out float coast;
@@ -160,11 +161,11 @@ const readColor = (style: CSSStyleDeclaration, name: string) => {
   return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);
 };
 
-export type Light = Readonly<{x: number; y: number; strength: number}>;
+type Light = Readonly<{x: number; y: number; strength: number}>;
 
-export type ReliefFrame = Readonly<{
-  view: ChartView;
-  /** The part of the chart that the canvas covers. */
+type ReliefFrame = Readonly<{
+  view: MapView;
+  /** The part of the drawing that the canvas covers. */
   window: Readonly<{left: number; top: number; width: number; height: number}>;
   time: number;
   /** 1 hides what no light is on. */
@@ -174,13 +175,6 @@ export type ReliefFrame = Readonly<{
   ping: Light & Readonly<{radius: number}>;
 }>;
 
-const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
-  const shader = gl.createShader(type)!;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  return shader;
-};
-
 /** Draws the terrain on a canvas, or null in a browser without WebGL 2. */
 export const createReliefRenderer = (
   canvas: HTMLCanvasElement,
@@ -188,18 +182,8 @@ export const createReliefRenderer = (
 ) => {
   const gl = canvas.getContext('webgl2', {antialias: true});
   if (!gl) return null;
-  const program = gl.createProgram();
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn(
-      'The terrain could not be drawn:',
-      gl.getProgramInfoLog(program),
-    );
-    return null;
-  }
-  gl.useProgram(program);
+  const program = startProgram(gl, VERTEX, FRAGMENT);
+  if (!program) return null;
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);

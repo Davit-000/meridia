@@ -5,6 +5,7 @@ import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useRef} from 'react';
 
+import {FRAME, GRID} from '#/features/trips/data/map-frame';
 import {useRelief} from '#/features/trips/hooks/use-relief';
 import {pointAt} from '#/features/trips/utils/trip-stops';
 
@@ -45,16 +46,16 @@ export const TripMap: FC<TripMapProps> = ({
     >
       <canvas className="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-500 group-data-relief/map:opacity-100 @2xl/page:-top-[8%] @2xl/page:-left-[4%] @2xl/page:h-[114%] @2xl/page:w-[109%]" />
       <svg
-        viewBox="0 0 720 540"
+        viewBox={`0 0 ${FRAME.width} ${FRAME.height}`}
         className="pointer-events-none relative -ml-[6%] block h-auto w-[112%] max-w-none overflow-hidden group-data-relief/map:overflow-visible @2xl/page:ml-0 @2xl/page:w-full"
       >
         <g className="transition-opacity duration-500 group-data-relief/map:opacity-0">
           <image
             href={`/trips/${trip.slug}.svg`}
-            x="-64"
-            y="-112"
-            width="852"
-            height="748"
+            x={GRID.left}
+            y={GRID.top}
+            width={GRID.columns * GRID.step}
+            height={GRID.rows * GRID.step}
           />
           <path
             d={line}
