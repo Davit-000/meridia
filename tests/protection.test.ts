@@ -5,7 +5,7 @@ import {beginApproval} from '#/features/reservations/server/approvals';
 import {
   decideRequest,
   openRequest,
-} from '#/features/reservations/server/second-approval';
+} from '#/features/second-approval/server/approval-requests.functions';
 
 import {newVisitor, send} from './support/site';
 

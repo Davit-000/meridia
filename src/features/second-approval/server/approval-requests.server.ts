@@ -16,7 +16,7 @@ import {
   kitTotals,
   needsSecondPerson,
 } from '#/features/reservations/utils/kit';
-import {REQUEST_LIFE_MS} from '#/features/reservations/utils/watch-interval';
+import {REQUEST_LIFE_MS} from '#/features/second-approval/utils/watch-interval';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 import {formatPrice} from '#/utils/format';
 import {Refusal} from '#/utils/refusal';

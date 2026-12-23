@@ -3,8 +3,8 @@ import type {KitItem} from '#/features/reservations/utils/kit';
 
 import {createAtom} from '@tanstack/react-store';
 
-import {whenOver} from '#/features/reservations/queries/use-own-request-query';
-import {askSecondPerson} from '#/features/reservations/server/second-approval';
+import {whenOver} from '#/features/second-approval/queries/use-own-request-query';
+import {askSecondPerson} from '#/features/second-approval/server/approval-requests.functions';
 import {NotConfirmed} from '#/features/reservations/utils/confirm-with-passkey';
 import {traced} from '#/integrations/ai-connect/trace';
 

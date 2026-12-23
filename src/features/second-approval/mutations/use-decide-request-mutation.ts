@@ -1,7 +1,7 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 
-import {sharedRequestQuery} from '#/features/reservations/queries/use-shared-request-query';
-import {decideRequest} from '#/features/reservations/server/second-approval';
+import {sharedRequestQuery} from '#/features/second-approval/queries/use-shared-request-query';
+import {decideRequest} from '#/features/second-approval/server/approval-requests.functions';
 
 /** The second person's answer. Sent again after a lost one, it counts once. */
 export const useDecideRequestMutation = (secret: string) => {

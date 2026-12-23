@@ -1,5 +1,5 @@
 import type {FC, ReactNode} from 'react';
-import type {SharedRequest} from '#/features/reservations/queries/use-shared-request-query';
+import type {SharedRequest} from '#/features/second-approval/queries/use-shared-request-query';
 
 import {useEffect, useState} from 'react';
 
@@ -8,15 +8,15 @@ import {Heading} from '#/components/common/heading';
 import {SlideToConfirm} from '#/components/common/slide-to-confirm';
 import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
-import {useTimeLeft} from '#/features/reservations/hooks/use-time-left';
+import {useTimeLeft} from '#/features/second-approval/hooks/use-time-left';
 import {
   CLOSED,
   IN_LINE,
   OPENED,
   UNOPENED,
-} from '#/features/reservations/utils/harbour-scene';
-import {KitLines} from '#/features/reservations/views/kit-lines';
-import {NightHarbour} from '#/features/reservations/views/night-harbour';
+} from '#/features/second-approval/drawings/leading-lights';
+import {KitLines} from '#/features/second-approval/views/kit-lines';
+import {NightHarbour} from '#/features/second-approval/views/night-harbour';
 import {cn} from '#/utils/cn';
 
 type Waiting = Extract<SharedRequest, {state: 'waiting'}>;

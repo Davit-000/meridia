@@ -2,8 +2,8 @@ import type {QueryClient} from '@tanstack/react-query';
 
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 
-import {ownRequestQuery} from '#/features/reservations/queries/use-own-request-query';
-import {withdrawRequest} from '#/features/reservations/server/second-approval';
+import {ownRequestQuery} from '#/features/second-approval/queries/use-own-request-query';
+import {withdrawRequest} from '#/features/second-approval/server/approval-requests.functions';
 
 /** Ends a request that still waits. One that is over stays as it ended. */
 export const withdraw = async (queryClient: QueryClient, id: string) => {

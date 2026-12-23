@@ -1,10 +1,13 @@
 import type {CSSProperties, FC, ReactNode} from 'react';
-import type {HarbourScene} from '#/features/reservations/utils/harbour-scene';
+import type {HarbourScene} from '#/features/second-approval/drawings/leading-lights';
 
 import {useEffect, useRef} from 'react';
 
-import {createHarbourRenderer} from '#/features/reservations/utils/harbour-renderer';
-import {easeScene, placesOf} from '#/features/reservations/utils/harbour-scene';
+import {createHarbourRenderer} from '#/features/second-approval/drawings/leading-lights-renderer';
+import {
+  easeScene,
+  placesOf,
+} from '#/features/second-approval/drawings/leading-lights';
 import {cn} from '#/utils/cn';
 
 const FRAME_MS = 1000 / 30;

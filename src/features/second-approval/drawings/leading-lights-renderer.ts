@@ -1,7 +1,13 @@
-import type {HarbourScene} from '#/features/reservations/utils/harbour-scene';
+import type {HarbourScene} from '#/features/second-approval/drawings/leading-lights';
 
-import {flashAt, placesOf} from '#/features/reservations/utils/harbour-scene';
-import {FRAGMENT, VERTEX} from '#/features/reservations/utils/harbour-shader';
+import {
+  flashAt,
+  placesOf,
+} from '#/features/second-approval/drawings/leading-lights';
+import {
+  FRAGMENT,
+  VERTEX,
+} from '#/features/second-approval/drawings/leading-lights-shader';
 
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type)!;

@@ -2,8 +2,8 @@ import type {QueryClient} from '@tanstack/react-query';
 
 import {QueryObserver, queryOptions, useQuery} from '@tanstack/react-query';
 
-import {readOwnRequest} from '#/features/reservations/server/second-approval';
-import {watchInterval} from '#/features/reservations/utils/watch-interval';
+import {readOwnRequest} from '#/features/second-approval/server/approval-requests.functions';
+import {watchInterval} from '#/features/second-approval/utils/watch-interval';
 
 /**
  * How a request to a second person stands. It is read again until it is over,

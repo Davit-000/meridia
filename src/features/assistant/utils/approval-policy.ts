@@ -1,11 +1,11 @@
 import type {QueryClient} from '@tanstack/react-query';
 import type {ApprovalPolicy, CosignOutcome} from '@tensorpass/aiconnect';
 
-import {withdraw} from '#/features/reservations/mutations/use-withdraw-request-mutation';
-import {whenOver} from '#/features/reservations/queries/use-own-request-query';
+import {withdraw} from '#/features/second-approval/mutations/use-withdraw-request-mutation';
+import {whenOver} from '#/features/second-approval/queries/use-own-request-query';
 import {confirmWithPasskey} from '#/features/reservations/utils/confirm-with-passkey';
 import {needsSecondPerson} from '#/features/reservations/utils/kit';
-import {requestSecondPerson} from '#/features/reservations/utils/second-approval';
+import {requestSecondPerson} from '#/features/second-approval/utils/request-window';
 import {traced} from '#/integrations/ai-connect/trace';
 import {TOOL, ToolInputs} from '#/features/shop-tools/schemas/tool-schemas';
 

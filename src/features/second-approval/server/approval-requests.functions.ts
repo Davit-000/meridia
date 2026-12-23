@@ -2,7 +2,7 @@ import {createMiddleware, createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 
 import {orProblem, visitorOnly} from '#/features/reservations/server/approvals';
-import * as requests from '#/features/reservations/server/second-approval.server';
+import * as requests from '#/features/second-approval/server/approval-requests.server';
 import {
   secondsToWatch,
   visitorIdOf,

@@ -6,9 +6,9 @@ import {toast} from 'sonner';
 
 import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
-import {useTimeLeft} from '#/features/reservations/hooks/use-time-left';
-import {linkOf} from '#/features/reservations/utils/second-approval';
-import {QrCode} from '#/features/reservations/views/qr-code';
+import {useTimeLeft} from '#/features/second-approval/hooks/use-time-left';
+import {linkOf} from '#/features/second-approval/utils/request-window';
+import {QrCode} from '#/features/second-approval/views/qr-code';
 
 type RequestLinkProps = Readonly<{secret: string; expiresAt: string}>;
 

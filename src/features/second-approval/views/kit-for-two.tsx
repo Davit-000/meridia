@@ -4,9 +4,9 @@ import {MonitorSmartphoneIcon} from 'lucide-react';
 
 import {SectionCard} from '#/components/common/section-card';
 import {Button} from '#/components/ui/button';
-import {CLASS_KIT} from '#/features/reservations/data/class-kit';
+import {CLASS_KIT} from '#/features/second-approval/data/class-kit';
 import {SECOND_PERSON_ABOVE_USD} from '#/features/reservations/utils/kit';
-import {rehearse} from '#/features/reservations/utils/second-approval';
+import {rehearse} from '#/features/second-approval/utils/request-window';
 import {KitTable} from '#/features/reservations/views/kit-table';
 import {ReserveKitButton} from '#/features/reservations/views/reserve-kit-button';
 import {formatPrice} from '#/utils/format';

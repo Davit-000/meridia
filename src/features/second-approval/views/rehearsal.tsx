@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import type {SharedRequest} from '#/features/reservations/queries/use-shared-request-query';
+import type {SharedRequest} from '#/features/second-approval/queries/use-shared-request-query';
 import type {KitItem} from '#/features/reservations/utils/kit';
 
 import {useEffect, useState} from 'react';
@@ -7,9 +7,9 @@ import {useEffect, useState} from 'react';
 import {Badge} from '#/components/ui/badge';
 import {Button} from '#/components/ui/button';
 import {kitTotals} from '#/features/reservations/utils/kit';
-import {REQUEST_LIFE_MS} from '#/features/reservations/utils/watch-interval';
-import {SecondApprovalView} from '#/features/reservations/views/second-approval-view';
-import {SharedRequestView} from '#/features/reservations/views/shared-request-view';
+import {REQUEST_LIFE_MS} from '#/features/second-approval/utils/watch-interval';
+import {SecondApprovalView} from '#/features/second-approval/views/second-approval-view';
+import {SharedRequestView} from '#/features/second-approval/views/shared-request-view';
 
 /** As long as it takes to scan a code. */
 const SCAN_MS = 1200;

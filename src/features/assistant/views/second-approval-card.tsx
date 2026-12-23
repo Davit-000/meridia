@@ -7,9 +7,9 @@ import {LoadingButton} from '#/components/common/loading-button';
 import {SectionCard} from '#/components/common/section-card';
 import {ButtonLink} from '#/components/router/button-link';
 import {Button} from '#/components/ui/button';
-import {useWithdrawRequestMutation} from '#/features/reservations/mutations/use-withdraw-request-mutation';
-import {useOwnRequestQuery} from '#/features/reservations/queries/use-own-request-query';
-import {showRequest} from '#/features/reservations/utils/second-approval';
+import {useWithdrawRequestMutation} from '#/features/second-approval/mutations/use-withdraw-request-mutation';
+import {useOwnRequestQuery} from '#/features/second-approval/queries/use-own-request-query';
+import {showRequest} from '#/features/second-approval/utils/request-window';
 import {KitTable} from '#/features/reservations/views/kit-table';
 import {ToolInputs} from '#/features/shop-tools/schemas/tool-schemas';
 

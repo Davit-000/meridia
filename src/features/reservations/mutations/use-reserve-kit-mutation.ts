@@ -6,7 +6,7 @@ import {useMutation, useQueryClient} from '@tanstack/react-query';
 
 import {confirmWithPasskey} from '#/features/reservations/utils/confirm-with-passkey';
 import {needsSecondPerson} from '#/features/reservations/utils/kit';
-import {requestSecondPerson} from '#/features/reservations/utils/second-approval';
+import {requestSecondPerson} from '#/features/second-approval/utils/request-window';
 import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
 import {callShop} from '#/features/shop-tools/utils/call-shop';
 import {traced} from '#/integrations/ai-connect/trace';

@@ -1,6 +1,6 @@
 import {queryOptions, useQuery} from '@tanstack/react-query';
 
-import {openRequest} from '#/features/reservations/server/second-approval';
+import {openRequest} from '#/features/second-approval/server/approval-requests.functions';
 
 /** Often enough to notice that the visitor withdrew it. */
 const LOOK_MS = 4000;

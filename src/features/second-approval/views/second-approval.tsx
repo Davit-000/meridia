@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import type {OwnRequest} from '#/features/reservations/queries/use-own-request-query';
+import type {OwnRequest} from '#/features/second-approval/queries/use-own-request-query';
 
 import {useEffect, useRef} from 'react';
 import {useSelector} from '@tanstack/react-store';
@@ -12,8 +12,8 @@ import {LoadingButton} from '#/components/common/loading-button';
 import {Button} from '#/components/ui/button';
 import {Dialog, DialogContent} from '#/components/ui/dialog';
 import {refreshShop} from '#/features/reservations/hooks/use-shop-refresh';
-import {useWithdrawRequestMutation} from '#/features/reservations/mutations/use-withdraw-request-mutation';
-import {useOwnRequestQuery} from '#/features/reservations/queries/use-own-request-query';
+import {useWithdrawRequestMutation} from '#/features/second-approval/mutations/use-withdraw-request-mutation';
+import {useOwnRequestQuery} from '#/features/second-approval/queries/use-own-request-query';
 import {
   endRehearsal,
   forgetRequest,
@@ -22,10 +22,10 @@ import {
   recallRequest,
   rehearse,
   showRequest,
-} from '#/features/reservations/utils/second-approval';
-import {Rehearsal} from '#/features/reservations/views/rehearsal';
-import {RequestLink} from '#/features/reservations/views/request-link';
-import {SecondApprovalView} from '#/features/reservations/views/second-approval-view';
+} from '#/features/second-approval/utils/request-window';
+import {Rehearsal} from '#/features/second-approval/views/rehearsal';
+import {RequestLink} from '#/features/second-approval/views/request-link';
+import {SecondApprovalView} from '#/features/second-approval/views/second-approval-view';
 
 const TOAST = 'second-approval';
 

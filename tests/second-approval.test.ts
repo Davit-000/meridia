@@ -19,7 +19,7 @@ import {
   openRequest,
   readOwnRequest,
   withdrawRequest,
-} from '#/features/reservations/server/second-approval.server';
+} from '#/features/second-approval/server/approval-requests.server';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 import {emptyDb} from './support/db';

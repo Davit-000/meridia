@@ -1,5 +1,5 @@
 import type {FC, ReactNode} from 'react';
-import type {OwnRequest} from '#/features/reservations/queries/use-own-request-query';
+import type {OwnRequest} from '#/features/second-approval/queries/use-own-request-query';
 
 import {Text} from '#/components/common/text';
 import {DialogDescription, DialogTitle} from '#/components/ui/dialog';
@@ -8,10 +8,10 @@ import {
   IN_LINE,
   OPENED,
   UNOPENED,
-} from '#/features/reservations/utils/harbour-scene';
+} from '#/features/second-approval/drawings/leading-lights';
 import {SECOND_PERSON_ABOVE_USD} from '#/features/reservations/utils/kit';
-import {KitLines} from '#/features/reservations/views/kit-lines';
-import {NightHarbour} from '#/features/reservations/views/night-harbour';
+import {KitLines} from '#/features/second-approval/views/kit-lines';
+import {NightHarbour} from '#/features/second-approval/views/night-harbour';
 import {formatPrice} from '#/utils/format';
 
 type Shown = Pick<

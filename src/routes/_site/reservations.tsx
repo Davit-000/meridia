@@ -5,7 +5,7 @@ import {
   reservationsQuery,
   useReservationsSuspenseQuery,
 } from '#/features/reservations/queries/use-reservations-suspense-query';
-import {KitForTwo} from '#/features/reservations/views/kit-for-two';
+import {KitForTwo} from '#/features/second-approval/views/kit-for-two';
 import {ReservationList} from '#/features/reservations/views/reservation-list';
 
 export const Route = createFileRoute('/_site/reservations')({

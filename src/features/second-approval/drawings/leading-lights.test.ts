@@ -6,7 +6,7 @@ import {
   easeScene,
   flashAt,
   placesOf,
-} from '#/features/reservations/utils/harbour-scene';
+} from '#/features/second-approval/drawings/leading-lights';
 
 it('puts one light over the other only on the line', () => {
   const off = placesOf(1, 0.4, 0.5);

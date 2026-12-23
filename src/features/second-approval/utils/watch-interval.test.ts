@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 import {
   REQUEST_LIFE_MS,
   watchInterval,
-} from '#/features/reservations/utils/watch-interval';
+} from '#/features/second-approval/utils/watch-interval';
 
 const START = Date.parse('2026-12-23T10:00:00Z');
 const expiresAt = '2026-12-23T10:10:00Z';
