@@ -1,4 +1,6 @@
-import {ask, assistant, expect, test, testWithAi} from './site';
+import type {Locator} from '@playwright/test';
+
+import {ask, assistant, expect, planTrip, test, testWithAi} from './site';
 
 const start = {name: /one-minute tour/};
 
@@ -49,4 +51,38 @@ testWithAi('shows an example until something happens', async ({page}) => {
   await expect(
     page.getByRole('region', {name: 'Activity in this tab'}),
   ).toContainText('compare_instruments');
+});
+
+/**
+ * The steps of an activity. What a lookup asked for counts too, but not the kit
+ * that was reserved, since the weather has a say in it.
+ */
+const stepsOf = (activity: Locator) =>
+  activity.locator('tbody tr').evaluateAll((rows) =>
+    rows.map((row) => {
+      const [part, step, detail] = [...row.children].map(
+        ({textContent}) => textContent,
+      );
+      return part === 'Page' ? [part, step] : [part, step, detail];
+    }),
+  );
+
+testWithAi('shows the steps that a plan takes today', async ({page}) => {
+  await page.goto('/under-the-hood');
+  const example = await stepsOf(
+    page.getByRole('region', {name: 'Example of the activity in a tab'}),
+  );
+
+  await page.goto('/');
+  await planTrip(page, 'Seven Sisters');
+  await page
+    .getByRole('button', {name: 'Reserve this kit'})
+    .click({timeout: 25_000});
+  await expect(page.getByText(/^Reserved as MR-/)).toBeVisible();
+  await page.getByRole('link', {name: 'Under the hood'}).click();
+  const activity = page.getByRole('region', {name: 'Activity in this tab'});
+  await expect(activity).toContainText('reserve_kit');
+
+  // When this fails, the example has to be recorded again.
+  expect(example).toEqual(await stepsOf(activity));
 });
