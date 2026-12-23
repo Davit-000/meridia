@@ -12,15 +12,17 @@ import {ToolInputs, TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 import {Refusal} from '#/utils/refusal';
 
 /** Gives the operation `context.visitorId` and the site's `context.origin`. */
-const visitorOnly = createMiddleware({type: 'function'}).server(({next}) => {
-  if (secondsToWait() > 0) throw new Error('Too many requests');
-  const visitorId = visitorIdOf();
-  if (!visitorId) throw new Error('No visitor cookie');
-  return next({context: {visitorId, origin: siteOrigin(getRequest())}});
-});
+export const visitorOnly = createMiddleware({type: 'function'}).server(
+  ({next}) => {
+    if (secondsToWait() > 0) throw new Error('Too many requests');
+    const visitorId = visitorIdOf();
+    if (!visitorId) throw new Error('No visitor cookie');
+    return next({context: {visitorId, origin: siteOrigin(getRequest())}});
+  },
+);
 
 /** Runs `work`, and turns a refusal into words to show. */
-const orProblem = async <T extends object>(work: () => Promise<T>) => {
+export const orProblem = async <T extends object>(work: () => Promise<T>) => {
   try {
     return await work();
   } catch (error) {

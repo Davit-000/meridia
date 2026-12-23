@@ -10,6 +10,7 @@ import type {Leg} from '#/features/raid/utils/run-attack';
 import {useRef, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 
+import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
 import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
 import {ATTACKS} from '#/features/raid/data/attacks';
 import {FIRST_ON_SERVER} from '#/features/raid/data/defences';
@@ -194,7 +195,12 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
         try {
           await run(attack, 0, 'bottle', async () => ({
             legs: [],
-            fooling: await foolAi({session, order, signal}),
+            fooling: await foolAi({
+              session,
+              order,
+              signal,
+              policy: approvalPolicy(queryClient),
+            }),
           }));
         } catch (error) {
           if (error instanceof NotConfirmed) {

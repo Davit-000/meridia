@@ -13,10 +13,9 @@ import {emptyDb} from './support/db';
 
 const HOLD_MS = 48 * 60 * 60 * 1000;
 
-const seismographs = (quantity: number) => [
-  {slug: 'pocket-seismograph', quantity},
-];
-const seismographsLeft = async () => (await readStock())['pocket-seismograph'];
+/** There are five, and two of them cost less than what one visitor may spend. */
+const tideGauges = (quantity: number) => [{slug: 'tide-gauge-mini', quantity}];
+const tideGaugesLeft = async () => (await readStock())['tide-gauge-mini'];
 
 beforeEach(emptyDb);
 afterEach(() => void vi.useRealTimers());
@@ -42,16 +41,17 @@ describe('reserving', () => {
     const sleep = sql`select pg_sleep(0.05)`;
     await Promise.all([db.execute(sleep), db.execute(sleep)]);
 
+    await reserve('cem', tideGauges(2));
     const results = await Promise.allSettled([
-      reserve('ana', seismographs(2)),
-      reserve('ben', seismographs(2)),
+      reserve('ana', tideGauges(2)),
+      reserve('ben', tideGauges(2)),
     ]);
 
     expect(results.map(({status}) => status).sort()).toEqual([
       'fulfilled',
       'rejected',
     ]);
-    expect(await seismographsLeft()).toBe(1);
+    expect(await tideGaugesLeft()).toBe(1);
   });
 
   it.each([
@@ -61,7 +61,7 @@ describe('reserving', () => {
       [{slug: 'canopy-hygrometer', quantity: 1}],
       'out of stock',
     ],
-    ['the same one twice', [...seismographs(1), ...seismographs(1)], 'once'],
+    ['the same one twice', [...tideGauges(1), ...tideGauges(1)], 'once'],
   ])('refuses %s and holds nothing', async (_name, items, words) => {
     await expect(reserve('ana', items)).rejects.toThrow(words);
     expect(await listReservations('ana')).toEqual([]);
@@ -76,7 +76,7 @@ describe('reserving', () => {
 
   it('keeps an old active one in reach behind many cancelled ones', async () => {
     const compass = [{slug: 'night-compass', quantity: 1}];
-    const old = await reserve('ana', seismographs(1));
+    const old = await reserve('ana', tideGauges(1));
     for (let count = 0; count < 20; count += 1) {
       const {id} = await reserve('ana', compass);
       await cancelReservation('ana', id);
@@ -87,25 +87,25 @@ describe('reserving', () => {
   });
 
   it('puts the units back when the hold ends', async () => {
-    await reserve('ana', seismographs(3));
-    expect(await seismographsLeft()).toBe(0);
+    await reserve('ana', tideGauges(2));
+    expect(await tideGaugesLeft()).toBe(3);
 
     vi.useFakeTimers({now: Date.now() + HOLD_MS, toFake: ['Date']});
 
-    expect(await seismographsLeft()).toBe(3);
+    expect(await tideGaugesLeft()).toBe(5);
     expect((await listReservations('ana'))[0]?.status).toBe('expired');
   });
 });
 
 describe('cancelling', () => {
   it('works once and only for the owner', async () => {
-    const {id} = await reserve('ana', seismographs(3));
+    const {id} = await reserve('ana', tideGauges(2));
 
     await expect(cancelReservation('ben', id)).rejects.toThrow(
       `You have no reservation ${id}.`,
     );
     expect((await cancelReservation('ana', id)).status).toBe('cancelled');
-    expect(await seismographsLeft()).toBe(3);
+    expect(await tideGaugesLeft()).toBe(5);
     await expect(cancelReservation('ana', id)).rejects.toThrow(
       'already cancelled',
     );

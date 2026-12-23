@@ -17,3 +17,9 @@ export const kitTotals = (items: ReadonlyArray<KitItem>) =>
     }),
     {priceUsd: 0, weightGrams: 0},
   );
+
+/** A kit that costs more needs a second person. The server decides by this. */
+export const SECOND_PERSON_ABOVE_USD = 500;
+
+export const needsSecondPerson = (items: ReadonlyArray<KitItem>) =>
+  kitTotals(items).priceUsd > SECOND_PERSON_ABOVE_USD;

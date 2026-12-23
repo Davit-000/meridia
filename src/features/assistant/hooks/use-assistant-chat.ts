@@ -1,6 +1,7 @@
 import type {PreparedAttachment} from '@tensorpass/aiconnect-react';
 
 import {useEffect, useRef, useState} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
 import {useRouter} from '@tanstack/react-router';
 import {useAiChat, useAiConnect} from '@tensorpass/aiconnect-react';
 
@@ -33,11 +34,13 @@ export const useAssistantChat = () => {
   const [tools] = useState(() =>
     tracedTools(combineTools(shopTools, pageTools(router)), 'Assistant'),
   );
+  const queryClient = useQueryClient();
+  const [approval] = useState(() => approvalPolicy(queryClient));
   const chat = useAiChat({
     system: assistantPrompt(),
     tools,
     guards,
-    approval: approvalPolicy,
+    approval,
   });
   const [waiting, setWaiting] = useState<Question>();
   /** The visitor asked, and we have not yet shown them the way to connect. */

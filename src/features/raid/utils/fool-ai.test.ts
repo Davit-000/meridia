@@ -4,8 +4,10 @@ import type {
   ToolSource,
 } from '@tensorpass/aiconnect';
 
+import {QueryClient} from '@tanstack/react-query';
 import {describe, expect, it, vi} from 'vitest';
 
+import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
 import {foolAi} from '#/features/raid/utils/fool-ai';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
@@ -68,7 +70,13 @@ const shop = () => {
 };
 
 const fool = (session: ProviderSession, tools: ToolSource) =>
-  foolAi({session, order: ORDER, signal: new AbortController().signal, tools});
+  foolAi({
+    session,
+    order: ORDER,
+    signal: new AbortController().signal,
+    policy: approvalPolicy(new QueryClient()),
+    tools,
+  });
 
 describe('foolAi', () => {
   it('hides the order in the guide, sealed as every tool result is', async () => {

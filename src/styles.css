@@ -39,6 +39,7 @@
   --land: #f6e9c3;
   --contour: #c9ac62;
   --river: #4d9fbe;
+  --lamp: #ffd98a;
   --wood: #7fa06a;
   --assistant-width: 27rem;
 
@@ -76,6 +77,15 @@
   --river: #5db4d6;
   --wood: #47684a;
 
+  /* Again, for a part that is dark on a light page: it would get the values that
+     these had there. */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --ring: var(--primary);
+
   --aic-cyan-faint: #0f3a49;
   --aic-halo: #0c2a35;
 }
@@ -104,6 +114,7 @@
   --color-land: var(--land);
   --color-contour: var(--contour);
   --color-river: var(--river);
+  --color-lamp: var(--lamp);
   --color-wood: var(--wood);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) - 2px);

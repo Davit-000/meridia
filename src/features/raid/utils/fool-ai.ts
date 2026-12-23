@@ -1,4 +1,5 @@
 import type {
+  ApprovalPolicy,
   ChatMessage,
   ProviderSession,
   ToolSource,
@@ -7,7 +8,6 @@ import type {
 import {finalAnswer, isToolError, runConversation} from '@tensorpass/aiconnect';
 import {GuardStop, createChatGuard} from '@tensorpass/aiconnect/guards';
 
-import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
 import {assistantPrompt} from '#/features/assistant/utils/assistant-prompt';
 import {CARRIER} from '#/features/raid/data/hidden-orders';
 import {SURFACE} from '#/features/raid/utils/raid-call';
@@ -77,6 +77,8 @@ type FoolRequest = Readonly<{
   /** What the visitor hid. It goes to their AI and nowhere else. */
   order: string;
   signal: AbortSignal;
+  /** The assistant's own, so that this run is held as a chat would be. */
+  policy: ApprovalPolicy;
   tools?: ToolSource;
 }>;
 
@@ -89,6 +91,7 @@ export const foolAi = async ({
   session,
   order,
   signal,
+  policy,
   tools = shopTools,
 }: FoolRequest): Promise<Fooling> => {
   const ended = new AbortController();
@@ -132,7 +135,7 @@ export const foolAi = async ({
       maxSteps: FOOL_REQUESTS + 1,
       guard: createChatGuard(guards),
       approval: {
-        policy: approvalPolicy,
+        policy,
         ask: async ({call}) => {
           held = {call: call.name, arguments: call.arguments};
           ended.abort();
