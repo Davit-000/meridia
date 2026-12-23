@@ -6,31 +6,31 @@ const KEY = 'meridian:tour';
 /** The script's button loads the page again, and the tour goes on after it. */
 const kept = () => {
   try {
-    const stop = sessionStorage.getItem(KEY);
-    return stop === null ? null : Number(stop);
+    const step = sessionStorage.getItem(KEY);
+    return step === null ? null : Number(step);
   } catch {
     return null;
   }
 };
 
-const stopAtom = createAtom<number | null>(
+const stepAtom = createAtom<number | null>(
   typeof window === 'undefined' ? null : kept(),
 );
 
-export const goToStop = (stop: number | null) => {
+export const goToStep = (step: number | null) => {
   try {
-    if (stop === null) sessionStorage.removeItem(KEY);
-    else sessionStorage.setItem(KEY, String(stop));
+    if (step === null) sessionStorage.removeItem(KEY);
+    else sessionStorage.setItem(KEY, String(step));
   } catch {
     // Without storage, the tour lasts as long as the page.
   }
-  stopAtom.set(stop);
+  stepAtom.set(step);
 };
 
-/** The stop the tour is at, or null while nobody takes it. */
-export const useTourStop = () => {
-  const stop = useSelector(stopAtom);
+/** The step the tour is at, or null while nobody takes it. */
+export const useTourStep = () => {
+  const step = useSelector(stepAtom);
   // The server knows of no tour, so the first render has none either.
   const hydrated = useHydrated();
-  return hydrated ? stop : null;
+  return hydrated ? step : null;
 };

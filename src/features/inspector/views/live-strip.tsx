@@ -16,8 +16,10 @@ import {ButtonLink} from '#/components/router/button-link';
 import {Spinner} from '#/components/ui/spinner';
 import {useLiveStep} from '#/features/inspector/hooks/use-live-step';
 import {isTool, stepWords} from '#/features/inspector/utils/step-words';
+import {useTourStep} from '#/features/tour/hooks/use-tour';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 import {MODEL_STEPS, SHOP_CHECK} from '#/integrations/ai-connect/trace';
+import {cn} from '#/utils/cn';
 
 const DETAILS = '/under-the-hood';
 
@@ -49,10 +51,18 @@ const useSeconds = (running: boolean) => {
 export const LiveStrip: FC = () => {
   const step = useLiveStep();
   const path = useLocation({select: ({pathname}) => pathname});
+  const touring = useTourStep() !== null;
   if (!step || path === DETAILS) return null;
 
   return (
-    <aside aria-label="At work now" className="sticky top-2 z-20 h-0">
+    <aside
+      aria-label="At work now"
+      className={cn(
+        'sticky top-2 z-20 h-0',
+        // A small window has room for one strip, and the tour needs it.
+        touring && '[@media(width<48rem)_and_(height<48rem)]:hidden',
+      )}
+    >
       <Step key={step.id} step={step} />
     </aside>
   );
