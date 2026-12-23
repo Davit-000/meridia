@@ -1,6 +1,6 @@
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
-import type {FitCheck} from '#/features/planner/utils/plan-findings';
+import type {FitCheck} from '#/features/trips/utils/instrument-checks';
 import type {Stock} from '#/features/catalog/utils/search-catalog';
 
 import {kitTotals} from '#/features/reservations/utils/kit';

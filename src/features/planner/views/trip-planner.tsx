@@ -1,6 +1,6 @@
 import type {FC, ReactNode} from 'react';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
-import type {PlanRun} from '#/features/planner/views/planner-provider';
+import type {PlanRun} from '#/features/planner/utils/plan-run';
 
 import {useEffect, useRef, useState} from 'react';
 import {MapPinXIcon, PencilIcon, SquareIcon} from 'lucide-react';
@@ -25,20 +25,17 @@ import {
 } from '#/components/ui/item';
 import {TripForm} from '#/features/planner/forms/trip-form/trip-form';
 import {usePlanStage} from '#/features/planner/hooks/use-plan-stage';
+import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
 import {LeftBehind} from '#/features/planner/views/left-behind';
 import {GuideNote} from '#/features/planner/views/guide-note';
 import {KitSummary} from '#/features/planner/views/kit-summary';
 import {PlanCard} from '#/features/planner/views/plan-card';
 import {PlanLog, foundIn} from '#/features/planner/views/plan-log';
-import {
-  BRIEF_PLAN_REQUESTS,
-  usePlanner,
-} from '#/features/planner/views/planner-provider';
+import {usePlanner} from '#/features/planner/views/planner-provider';
 import {RunMeter} from '#/features/planner/views/run-meter';
-import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {TRIPS} from '#/features/trips/data/trips';
 import {useConditionsQuery} from '#/features/trips/queries/use-conditions-query';
-import {checkFor} from '#/features/trips/utils/instrument-checks';
+import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
 import {HeightProfile} from '#/features/trips/views/height-profile';
 import {StopsTable} from '#/features/trips/views/stops-table';
 import {TripMap} from '#/features/trips/views/trip-map';
@@ -128,12 +125,7 @@ export const TripPlanner: FC<TripPlannerProps> = ({header}) => {
     isFree && walk.place === slug && walk.metres > 0
       ? walk.metres
       : (onTheMap?.scene.light ?? 0);
-  const checkText = (item: string) => {
-    const instrument = instrumentBySlug(item);
-    return instrument && run
-      ? checkFor(instrument, trip.stops, run.conditions)?.text
-      : undefined;
-  };
+  const checkFit = run && fitCheckOf(trip, run.conditions);
 
   const place = useRef<HTMLDivElement>(null);
   const newsPlace = useRef<HTMLDivElement>(null);
@@ -263,7 +255,10 @@ export const TripPlanner: FC<TripPlannerProps> = ({header}) => {
           {stage.arrived && stage.plan ? (
             <>
               {stage.plan.items.length > 0 ? (
-                <PlanCard plan={stage.plan} checkOf={checkText} />
+                <PlanCard
+                  plan={stage.plan}
+                  checkOf={(item) => checkFit?.(item)?.text}
+                />
               ) : (
                 <NoKit run={run} />
               )}

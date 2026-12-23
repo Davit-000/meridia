@@ -1,5 +1,5 @@
 import type {Moment} from '#/features/planner/utils/plan-moments';
-import type {PlanRun} from '#/features/planner/views/planner-provider';
+import type {PlanRun} from '#/features/planner/utils/plan-run';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useReveal} from '#/hooks/use-reveal';
@@ -75,5 +75,3 @@ export const usePlanStage = (run?: PlanRun) => {
     usedAt: run && plan ? usedAtStops(run) : undefined,
   };
 };
-
-export type PlanStage = ReturnType<typeof usePlanStage>;

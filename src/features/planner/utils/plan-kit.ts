@@ -4,7 +4,8 @@ import type {
   ToolSource,
 } from '@tensorpass/aiconnect';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
-import type {FitCheck} from '#/features/planner/utils/plan-findings';
+import type {PlanStep} from '#/features/planner/utils/plan-run';
+import type {FitCheck} from '#/features/trips/utils/instrument-checks';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
 import {finalAnswer, isToolError, runConversation} from '@tensorpass/aiconnect';
@@ -12,8 +13,9 @@ import {createChatGuard} from '@tensorpass/aiconnect/guards';
 
 import {KitPlanSchema} from '#/features/planner/schemas/kit-plan-schema';
 import {planProblem} from '#/features/planner/utils/plan-problem';
-import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
+import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 import {guards} from '#/features/shop-tools/utils/guards';
+import {instrumentsIn} from '#/features/shop-tools/utils/read-result';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
 import {
   askForStructured,
@@ -54,17 +56,6 @@ const plannerTools = onlyTools(shopTools, [
   TOOL.getGuide,
 ]);
 
-type Found = Readonly<{slug: string; available: number}>;
-
-export type PlanStep = Readonly<{
-  id: string;
-  name: string;
-  arguments: Record<string, unknown>;
-  status: 'running' | 'done' | 'failed';
-  /** The instruments its result holds, with the units free at that moment. */
-  found: ReadonlyArray<Found>;
-}>;
-
 const describeTrip = ({
   place,
   description,
@@ -84,18 +75,6 @@ const describeTrip = ({
       : 'Weight limit: none given',
   ].join('\n');
 
-/** The instruments a tool result holds. The guides' results hold none. */
-const instrumentsIn = (result: string): ReadonlyArray<Found> => {
-  if (isToolError(result)) return [];
-  const json: unknown = JSON.parse(result);
-  const one = ToolResults.getInstrument.safeParse(json).data;
-  const several = ToolResults.searchInstruments
-    .pick({instruments: true})
-    .safeParse(json).data;
-  const facts = one ? [one.instrument] : (several?.instruments ?? []);
-  return facts.map(({slug, available}) => ({slug, available}));
-};
-
 /**
  * The loop's last step offers no tools. Asking for the plan there saves the
  * request that would otherwise only sum up.
@@ -113,7 +92,7 @@ const concludingWithPlan = (session: ProviderSession): ProviderSession => ({
 type PlanRequest = Readonly<{
   session: ProviderSession;
   trip: Trip;
-  /** At most three requests to the model, for an account that has few. */
+  /** At most `BRIEF_PLAN_REQUESTS` to the model, for an account that has few. */
   brief: boolean;
   signal: AbortSignal;
   onStep: (step: PlanStep) => void;
@@ -159,7 +138,10 @@ export const planKit = async ({
     signal,
     onToolCall: (call) => onStep({...call, status: 'running', found: []}),
     onToolResult: (call, result) => {
-      const found = instrumentsIn(result);
+      const found = instrumentsIn(result).map(({slug, available}) => ({
+        slug,
+        available,
+      }));
       found.forEach(({slug, available}) => (stock[slug] = available));
       const status = isToolError(result) ? 'failed' : 'done';
       onStep({...call, status, found});

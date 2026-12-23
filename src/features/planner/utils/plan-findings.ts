@@ -1,13 +1,14 @@
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
+import type {PlanStep} from '#/features/planner/utils/plan-run';
+import type {FitCheck} from '#/features/trips/utils/instrument-checks';
 
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {kitTotals} from '#/features/reservations/utils/kit';
 import {formatPrice, formatWeight} from '#/utils/format';
 
 /** What became of one instrument that a lookup of the plan touched. */
-export type Finding = Readonly<{
+type Finding = Readonly<{
   slug: string;
   state: 'looking' | 'seen' | 'chosen' | 'passed';
   /** Why it stays behind, and who says so. Missing where nobody gave a reason. */
@@ -23,11 +24,6 @@ const namedIn = ({arguments: {slug, slugs}}: PlanStep) =>
       (named): named is string =>
         typeof named === 'string' && instrumentBySlug(named) !== undefined,
     );
-
-/** Whether an instrument can work on the trip, as far as the shop knows. */
-export type FitCheck = (
-  slug: string,
-) => Readonly<{fits: boolean; text: string}> | null;
 
 /** What the shop can tell for itself about an instrument that stays behind. */
 const shopReason = (

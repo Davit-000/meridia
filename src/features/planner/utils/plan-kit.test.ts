@@ -7,7 +7,7 @@ import type {
 
 import {describe, expect, it} from 'vitest';
 
-import type {PlanStep} from '#/features/planner/utils/plan-kit';
+import type {PlanStep} from '#/features/planner/utils/plan-run';
 import {planKit} from '#/features/planner/utils/plan-kit';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 
