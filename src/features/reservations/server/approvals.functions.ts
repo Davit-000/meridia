@@ -1,35 +1,10 @@
-import {createMiddleware, createServerFn} from '@tanstack/react-start';
-import {getRequest} from '@tanstack/react-start/server';
+import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 
 import * as approvals from '#/features/reservations/server/approvals.server';
-import {
-  secondsToWait,
-  siteOrigin,
-  visitorIdOf,
-} from '#/features/visitor/server/visitor.server';
+import {visitorOnly} from '#/features/visitor/server/visitor-only';
 import {ToolInputs, TOOL} from '#/features/shop-tools/schemas/tool-schemas';
-import {Refusal} from '#/utils/refusal';
-
-/** Gives the operation `context.visitorId` and the site's `context.origin`. */
-export const visitorOnly = createMiddleware({type: 'function'}).server(
-  ({next}) => {
-    if (secondsToWait() > 0) throw new Error('Too many requests');
-    const visitorId = visitorIdOf();
-    if (!visitorId) throw new Error('No visitor cookie');
-    return next({context: {visitorId, origin: siteOrigin(getRequest())}});
-  },
-);
-
-/** Runs `work`, and turns a refusal into words to show. */
-export const orProblem = async <T extends object>(work: () => Promise<T>) => {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof Refusal) return {problem: error.message};
-    throw error;
-  }
-};
+import {orProblem} from '#/utils/refusal';
 
 export const beginApproval = createServerFn({method: 'POST'})
   .middleware([visitorOnly])

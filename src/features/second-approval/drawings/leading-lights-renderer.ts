@@ -1,4 +1,4 @@
-import type {HarbourScene} from '#/features/second-approval/drawings/leading-lights';
+import type {LeadingLights} from '#/features/second-approval/drawings/leading-lights';
 
 import {
   flashAt,
@@ -17,7 +17,7 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
 };
 
 /** Draws the harbour on a canvas, or null in a browser without WebGL 2. */
-export const createHarbourRenderer = (canvas: HTMLCanvasElement) => {
+export const createLightsRenderer = (canvas: HTMLCanvasElement) => {
   const gl = canvas.getContext('webgl2', {
     antialias: false,
     powerPreference: 'low-power',
@@ -62,7 +62,7 @@ export const createHarbourRenderer = (canvas: HTMLCanvasElement) => {
   };
 
   return {
-    draw: (scene: HarbourScene, horizon: number, now: number) => {
+    draw: (scene: LeadingLights, horizon: number, now: number) => {
       const {width, height} = canvas;
       const {first, second} = placesOf(scene.shift, horizon, width / height);
       const flash = flashAt(now);

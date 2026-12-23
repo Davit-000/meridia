@@ -1,5 +1,5 @@
-/** What the harbour shows. The numbers run from 0 to 1. */
-export type HarbourScene = Readonly<{
+/** What the harbour shows of the two lights. The numbers run from 0 to 1. */
+export type LeadingLights = Readonly<{
   /** How far the boat is off the line on which both lights stand. */
   shift: number;
   /** How bright the second person's light is. */
@@ -10,32 +10,35 @@ export type HarbourScene = Readonly<{
 }>;
 
 /** Nobody has the link open yet: the second light is dark, in the fog. */
-export const UNOPENED: HarbourScene = {shift: 1, second: 0, clear: 0, fog: 0.8};
+export const UNOPENED: LeadingLights = {
+  shift: 1,
+  second: 0,
+  clear: 0,
+  fog: 0.8,
+};
 /** The second light burns, and stands beside the first one. */
-export const OPENED: HarbourScene = {shift: 1, second: 1, clear: 0, fog: 0};
-export const IN_LINE: HarbourScene = {shift: 0, second: 1, clear: 1, fog: 0};
+export const OPENED: LeadingLights = {shift: 1, second: 1, clear: 0, fog: 0};
+export const IN_LINE: LeadingLights = {shift: 0, second: 1, clear: 1, fog: 0};
 /** Refused, expired, withdrawn or failed. */
-export const CLOSED: HarbourScene = {shift: 1, second: 0, clear: 0, fog: 1};
+export const CLOSED: LeadingLights = {shift: 1, second: 0, clear: 0, fog: 1};
 
-export type HarbourPlaces = Readonly<{
-  /** Where the sea begins, from the top. */
-  horizon: number;
+type LightPlaces = Readonly<{
   first: Readonly<{x: number; y: number}>;
   second: Readonly<{x: number; y: number}>;
 }>;
 
 /**
  * Where the lights stand, in parts of the height, from the middle and the top.
+ * The sea begins at the horizon.
  * The nearer one moves more as the boat steers, as in a real harbour.
  */
 export const placesOf = (
   shift: number,
   horizon: number,
   aspect: number,
-): HarbourPlaces => {
+): LightPlaces => {
   const room = Math.min(0.2, aspect * 0.34);
   return {
-    horizon,
     first: {x: -shift * room * 0.62, y: horizon - 0.05},
     second: {x: shift * room, y: horizon - 0.2},
   };
@@ -53,11 +56,11 @@ export const flashAt = (now: number) => {
 };
 
 /** One step from `from` towards `to`, the same however often it is drawn. */
-export const easeScene = (
-  from: HarbourScene,
-  to: HarbourScene,
+export const easeLights = (
+  from: LeadingLights,
+  to: LeadingLights,
   ms: number,
-): HarbourScene => {
+): LeadingLights => {
   const towards = (a: number, b: number, halfLife: number) =>
     b + (a - b) * 0.5 ** (ms / halfLife);
   const shift = towards(from.shift, to.shift, 170);

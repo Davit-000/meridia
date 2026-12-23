@@ -25,9 +25,9 @@ import {readAnswer} from '#/features/raid/utils/read-answer';
 import {runAttack} from '#/features/raid/utils/run-attack';
 import {voyageOf} from '#/features/raid/utils/voyage';
 import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
-import {NotConfirmed} from '#/features/reservations/utils/confirm-with-passkey';
 import {problemOf} from '#/features/shop-tools/utils/call-shop';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
+import {Refusal} from '#/utils/refusal';
 
 /** What the shop does with the boat at this moment. */
 export type Watch = Readonly<{
@@ -99,7 +99,7 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
       return {stock, reservations};
     } catch (error) {
       console.warn('The shop did not tell what it holds:', error);
-      throw new NotConfirmed(
+      throw new Refusal(
         'The shop did not tell what it has in stock, so this attack proves nothing. Look at your reservations, then try again.',
       );
     }
@@ -203,7 +203,7 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
             }),
           }));
         } catch (error) {
-          if (error instanceof NotConfirmed) {
+          if (error instanceof Refusal) {
             fail(error, 0);
             return;
           }

@@ -1,11 +1,11 @@
 import type {CSSProperties, FC, ReactNode} from 'react';
-import type {HarbourScene} from '#/features/second-approval/drawings/leading-lights';
+import type {LeadingLights} from '#/features/second-approval/drawings/leading-lights';
 
 import {useEffect, useRef} from 'react';
 
-import {createHarbourRenderer} from '#/features/second-approval/drawings/leading-lights-renderer';
+import {createLightsRenderer} from '#/features/second-approval/drawings/leading-lights-renderer';
 import {
-  easeScene,
+  easeLights,
   placesOf,
 } from '#/features/second-approval/drawings/leading-lights';
 import {cn} from '#/utils/cn';
@@ -19,7 +19,7 @@ const SLOW_MS = 70;
 const SLOW_FRAMES = 12;
 
 /** What the drawing without WebGL and the names of the lights follow. */
-const styleOf = (scene: HarbourScene, horizon: number, aspect: number) => {
+const styleOf = (scene: LeadingLights, horizon: number, aspect: number) => {
   const {first, second} = placesOf(scene.shift, horizon, aspect);
   const part = (value: number) => `${(value * 100).toFixed(2)}cqh`;
   return {
@@ -35,7 +35,7 @@ const styleOf = (scene: HarbourScene, horizon: number, aspect: number) => {
 };
 
 type NightHarbourProps = Readonly<{
-  scene: HarbourScene;
+  scene: LeadingLights;
   /** Where the sea begins, in parts of the height. */
   horizon: number;
   /** Whose light is whose, as the reader of this screen calls them. */
@@ -69,7 +69,7 @@ export const NightHarbour: FC<NightHarbourProps> = ({
     const box = frame.current;
     const picture = canvas.current;
     if (!box || !picture) return;
-    let renderer = createHarbourRenderer(picture);
+    let renderer = createLightsRenderer(picture);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let shown = target.current;
     let last = performance.now();
@@ -118,7 +118,7 @@ export const NightHarbour: FC<NightHarbourProps> = ({
       request = requestAnimationFrame(tick);
       if (still.matches || now - last < FRAME_MS - 2) return;
       relieve(now - last);
-      shown = easeScene(shown, target.current, Math.min(now - last, 100));
+      shown = easeLights(shown, target.current, Math.min(now - last, 100));
       last = now;
       draw();
     };

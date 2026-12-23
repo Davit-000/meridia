@@ -2,8 +2,6 @@ import type {FC} from 'react';
 import type {RaidResult} from '#/features/raid/hooks/use-raid';
 import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
 
-import {toast} from 'sonner';
-
 import {LoadingButton} from '#/components/common/loading-button';
 import {SectionCard} from '#/components/common/section-card';
 import {Text} from '#/components/common/text';
@@ -20,7 +18,6 @@ import {activeOf, proofOf, unitsOf} from '#/features/raid/utils/proof';
 import {useCancelReservationMutation} from '#/features/reservations/mutations/use-cancel-reservation-mutation';
 import {useReservationsSuspenseQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
 import {kitLines} from '#/features/reservations/utils/kit';
-import {problemOf} from '#/features/shop-tools/utils/call-shop';
 
 const kitWords = ({items}: Reservation) =>
   kitLines(items)
@@ -33,12 +30,6 @@ const OwnOrder: FC<Readonly<{made: Reservation}>> = ({made}) => {
   const active = now.some(
     ({id, status}) => id === made.id && status === 'active',
   );
-
-  const cancel = () =>
-    mutate(made.id, {
-      onSuccess: () => toast.success(`Reservation ${made.id} is cancelled`),
-      onError: (error) => toast.error(problemOf(error)),
-    });
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -53,7 +44,7 @@ const OwnOrder: FC<Readonly<{made: Reservation}>> = ({made}) => {
           variant="outline"
           loading={isPending}
           loadingLabel="Cancelling"
-          onClick={cancel}
+          onClick={() => mutate(made.id)}
         >
           Cancel it
         </LoadingButton>

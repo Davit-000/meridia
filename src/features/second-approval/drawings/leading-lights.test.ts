@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 import {
   IN_LINE,
   OPENED,
-  easeScene,
+  easeLights,
   flashAt,
   placesOf,
 } from '#/features/second-approval/drawings/leading-lights';
@@ -26,12 +26,12 @@ it('keeps both lights in a narrow picture', () => {
 });
 
 it('lights the way in once the lights stand in line, and not before', () => {
-  const soon = easeScene(OPENED, IN_LINE, 100);
+  const soon = easeLights(OPENED, IN_LINE, 100);
   expect(soon.shift).toBeLessThan(1);
   expect(soon.clear).toBe(0);
 
   let scene = OPENED;
-  for (let ms = 0; ms < 5000; ms += 33) scene = easeScene(scene, IN_LINE, 33);
+  for (let ms = 0; ms < 5000; ms += 33) scene = easeLights(scene, IN_LINE, 33);
   expect(scene.shift).toBeCloseTo(0, 2);
   expect(scene.clear).toBeCloseTo(1, 1);
 });

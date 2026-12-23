@@ -1,24 +1,10 @@
-import {createMiddleware, createServerFn} from '@tanstack/react-start';
+import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 
-import {
-  orProblem,
-  visitorOnly,
-} from '#/features/reservations/server/approvals.functions';
 import * as requests from '#/features/second-approval/server/approval-requests.server';
-import {
-  secondsToWatch,
-  visitorIdOf,
-} from '#/features/visitor/server/visitor.server';
+import {visitorOnly, watcherOnly} from '#/features/visitor/server/visitor-only';
 import {ToolInputs} from '#/features/shop-tools/schemas/tool-schemas';
-
-/** For what a page reads again and again while it waits. */
-const watcherOnly = createMiddleware({type: 'function'}).server(({next}) => {
-  if (secondsToWatch() > 0) throw new Error('Too many requests');
-  const visitorId = visitorIdOf();
-  if (!visitorId) throw new Error('No visitor cookie');
-  return next({context: {visitorId}});
-});
+import {orProblem} from '#/utils/refusal';
 
 const OwnInput = z.strictObject({id: z.uuid()});
 const SecretInput = z.strictObject({secret: z.string().min(1).max(100)});
