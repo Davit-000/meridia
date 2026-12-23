@@ -9,25 +9,41 @@ const ROUTER_LINK = {
 };
 const RELATIVE = {group: ['./*', '../*'], message: 'Use absolute #/ imports.'};
 
+const ABOVE =
+  'This layer must not know the ones above it: utils, hooks, integrations and db, then components, then features, then routes.';
+
+/**
+ * A pattern and not a glob, where # would start a comment.
+ *
+ * @param {Array<string>} layers
+ */
+const pathsIn = (...layers) => `^#/(${layers.join('|')})/`;
+
 /** @param {Array<string>} layers */
-const above = (...layers) => ({
-  // A pattern and not a glob, where # would start a comment.
-  regex: `^#/(${layers.join('|')})/`,
-  message:
-    'This layer must not know the ones above it: utils and integrations, then components, then features, then routes.',
+const lazyImportOf = (...layers) => ({
+  selector: `ImportExpression[source.value=/${pathsIn(...layers).replaceAll('/', '\\/')}/]`,
+  message: ABOVE,
 });
 
-/** @param {Array<{regex: string, message: string}>} patterns */
-const restrictImports = (...patterns) => ({
+/**
+ * Keeps files from importing these layers, whether at once or later on.
+ *
+ * @param {Array<string>} layers
+ */
+const without = (...layers) => ({
   'no-restricted-imports': [
     'error',
-    {paths: [ROUTER_LINK], patterns: [RELATIVE, ...patterns]},
+    {
+      paths: [ROUTER_LINK],
+      patterns: [RELATIVE, {regex: pathsIn(...layers), message: ABOVE}],
+    },
   ],
+  'no-restricted-syntax': ['error', lazyImportOf(...layers)],
 });
 
 /** HTML that a component of ours stands for. */
 const COVERED =
-  '/^(a|button|dd|dl|dt|h[1-6]|hr|input|label|li|ol|p|select|strong|table|tbody|td|textarea|tfoot|th|thead|tr|ul)$/';
+  '/^(a|button|dd|dl|dt|h[1-6]|hr|input|label|li|ol|p|pre|select|strong|table|tbody|td|textarea|tfoot|th|thead|tr|ul)$/';
 
 export default [
   ...tanstackConfig,
@@ -43,30 +59,43 @@ export default [
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/router/**'],
-    rules: restrictImports(),
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {paths: [ROUTER_LINK], patterns: [RELATIVE]},
+      ],
+    },
   },
   {
     files: ['src/features/**/*.{ts,tsx}'],
-    rules: restrictImports(above('routes')),
+    rules: without('routes'),
   },
   {
     // The site's layout is the one part of components that shows features.
+    files: ['src/components/layout/**/*.{ts,tsx}'],
+    rules: without('routes'),
+  },
+  {
     files: ['src/components/**/*.{ts,tsx}'],
-    ignores: ['src/components/router/**', 'src/components/layout/**'],
-    rules: restrictImports(above('features', 'routes')),
+    ignores: ['src/components/layout/**'],
+    rules: without('features', 'routes'),
   },
   {
-    files: ['src/integrations/**/*.{ts,tsx}', 'src/utils/**/*.ts'],
+    files: ['src/{db,hooks,integrations,utils}/**/*.{ts,tsx}'],
+    rules: without('components', 'features', 'routes'),
+  },
+  {
     // Registers the shared fields.
-    ignores: ['src/integrations/form.ts'],
-    rules: restrictImports(above('components', 'features', 'routes')),
+    files: ['src/integrations/form.ts'],
+    rules: without('features', 'routes'),
   },
   {
+    // `Text`, `Heading` and the others are the plain HTML of these.
     files: ['src/features/**/*.tsx', 'src/routes/**/*.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',
+        lazyImportOf('routes'),
         {
           selector: `JSXOpeningElement[name.name=${COVERED}]`,
           message:
