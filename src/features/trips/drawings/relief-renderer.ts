@@ -53,8 +53,9 @@ uniform vec3 lights[${MAX_LIGHTS}];  // x, y, strength
 uniform vec4 ping;                   // x, y, radius, strength
 uniform vec2 size;
 uniform float every;   // metres between two contour lines
+uniform float ai;      // 1 while the light stands for the AI
 uniform float walked;  // metres of the path behind the light
-uniform vec3 paper, ink, shallow, shoal, ground, contour, wood, accent;
+uniform vec3 paper, ink, shallow, shoal, ground, contour, wood, accent, lamp;
 out vec4 color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -85,7 +86,8 @@ void main() {
   bool isGround = !isPath && !isTree;
 
   if (isPath) {
-    color = vec4(coast <= walked ? accent : mix(ink, paper, 0.25), 1.0);
+    vec3 trail = mix(ink, accent, ai);
+    color = vec4(coast <= walked ? trail : mix(ink, paper, mix(0.4, 0.25, ai)), 1.0);
     return;
   }
   if (coast < 0.0 && isGround) {
@@ -128,7 +130,7 @@ void main() {
   float mist = fog * (1.0 - clear);
   float thick = 0.46 + 0.36 * cloud(spot * 0.02 - time * 0.02);
   tone = mix(tone, paper, mist * thick);
-  tone = mix(tone, accent, glow * 0.22);
+  tone = mix(tone, mix(lamp, accent, ai), glow * mix(0.5, 0.22, ai));
 
   float ring = abs(distance(spot, ping.xy) - ping.z);
   float echo = (1.0 - smoothstep(0.0, 2.2, ring)) + 0.28 * (1.0 - smoothstep(0.0, 26.0, ping.z - distance(spot, ping.xy))) * step(distance(spot, ping.xy), ping.z);
@@ -153,6 +155,7 @@ const COLORS = {
   contour: '--contour',
   wood: '--wood',
   accent: '--primary',
+  lamp: '--lamp',
 };
 
 const readColor = (style: CSSStyleDeclaration, name: string) => {
@@ -170,6 +173,8 @@ type ReliefFrame = Readonly<{
   time: number;
   /** 1 hides what no light is on. */
   fog: number;
+  /** 1 gives the light and its way the colour of the AI. */
+  ai: number;
   walked: number;
   lights: ReadonlyArray<Light>;
   ping: Light & Readonly<{radius: number}>;
@@ -210,6 +215,7 @@ export const createReliefRenderer = (
     window: at('window'),
     time: at('time'),
     fog: at('fog'),
+    ai: at('ai'),
     lights: at('lights'),
     ping: at('ping'),
     size: at('size'),
@@ -225,7 +231,16 @@ export const createReliefRenderer = (
         gl.uniform3fv(at(name), readColor(style, variable));
       }
     },
-    draw: ({view, window, time, fog, walked, lights, ping}: ReliefFrame) => {
+    draw: ({
+      view,
+      window,
+      time,
+      fog,
+      ai,
+      walked,
+      lights,
+      ping,
+    }: ReliefFrame) => {
       gl.uniform2f(places.size, canvas.width, canvas.height);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -241,6 +256,7 @@ export const createReliefRenderer = (
       );
       gl.uniform1f(places.time, time);
       gl.uniform1f(places.fog, fog);
+      gl.uniform1f(places.ai, ai);
       gl.uniform1f(places.walked, walked);
       const flat = new Float32Array(MAX_LIGHTS * 3);
       lights

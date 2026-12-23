@@ -236,6 +236,40 @@ const ringsOf = (ways: Array<Line>) => {
   return rings;
 };
 
+/**
+ * The pieces of a coast as one line, with fewer points than the shore has. Each
+ * piece starts where another ends, since OpenStreetMap has land on their left.
+ */
+const coastOf = (ways: ReadonlyArray<Line>) => {
+  const same = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y) < 0.01;
+  const starts = ways.find(
+    (way) => !ways.some((other) => same(other.at(-1)!, way[0]!)),
+  );
+  if (!starts) return undefined;
+  const line = [...starts];
+  for (;;) {
+    const next = ways.find((way) => same(way[0]!, line.at(-1)!));
+    if (!next) break;
+    line.push(...next.slice(1));
+  }
+  return simpler(line).map(({x, y}) => [Math.round(x), Math.round(y)] as const);
+};
+
+/** Leaves out the points that lie less than a unit beside the line. */
+const simpler = (line: Line): Line => {
+  const [first, last] = [line[0]!, line.at(-1)!];
+  let far = {index: 0, distance: 0};
+  for (const [index, point] of line.entries()) {
+    const {distance} = besideLine([first, last], point);
+    if (distance > far.distance) far = {index, distance};
+  }
+  if (far.distance < 1) return [first, last];
+  return [
+    ...simpler(line.slice(0, far.index + 1)).slice(0, -1),
+    ...simpler(line.slice(far.index)),
+  ];
+};
+
 const landOf = async (source: Source) => {
   const map = mapOf(source);
   const [west, north] = map.toWorld(GRID.left, GRID.top);
@@ -430,7 +464,8 @@ const make = async (source: Source) => {
     `${source.slug}: ${Math.round((wooded / cells) * 100)}% woods, ${path.length} points, ${path.at(-1)![2]} m, ${Math.min(...path.map((p) => p[3]))} to ${Math.max(...path.map((p) => p[3]))} m high`,
   );
   const {slug, metresPerUnit, centre} = source;
-  return {slug, metresPerUnit, centre, path};
+  const coast = coastOf(land.coast);
+  return {slug, metresPerUnit, centre, path, ...(coast && {coast})};
 };
 
 await mkdir('public/trips', {recursive: true});
@@ -454,6 +489,8 @@ export const TRIP_PATHS: Readonly<
     /** Longitude and latitude of the middle of the drawing. */
     centre: readonly [number, number];
     path: ReadonlyArray<PathPoint>;
+    /** The shore from west to east. The sea is south of it. */
+    coast?: ReadonlyArray<readonly [number, number]>;
   }>
 > = ${JSON.stringify(Object.fromEntries(made.map(({slug, ...rest}) => [slug, rest])))};
 `,

@@ -1,151 +1,131 @@
 import type {FC} from 'react';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
-import type {TripSlug} from '#/features/trips/data/trips';
+import type {TripFormApi} from '#/features/planner/hooks/use-trip-form';
 
-import {useEffect, useEffectEvent} from 'react';
-import {SparklesIcon, SquareIcon} from 'lucide-react';
+import {useEffect, useId, useRef} from 'react';
+import {ChevronDownIcon, SparklesIcon, SquareIcon} from 'lucide-react';
 
 import {Button} from '#/components/ui/button';
-import {
-  FieldDescription,
-  FieldGroup,
-  FieldLegend,
-  FieldSet,
-} from '#/components/ui/field';
-import {ToggleGroup, ToggleGroupItem} from '#/components/ui/toggle-group';
-import {
-  briefFor,
-  tripFormPresets,
-} from '#/features/planner/forms/trip-form/trip-form.setup';
-import {keepTrip, keptTrip} from '#/features/planner/utils/kept-trip';
-import {TRIPS, TRIP_SLUGS} from '#/features/trips/data/trips';
-import {useAppForm} from '#/integrations/form';
+import {FieldGroup} from '#/components/ui/field';
+import {TripLine} from '#/features/planner/views/trip-line';
+import {cn} from '#/utils/cn';
 
 type TripFormProps = Readonly<{
+  form: TripFormApi;
+  trip: Trip;
+  /** The fields are shown, in place of the trip in one line. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   /** The plan waits for the visitor to connect an AI. */
   waiting: boolean;
-  /** The map shows the trip that is chosen, and its days. */
-  onChoose: (trip: Pick<Trip, 'place' | 'days'>) => void;
-  onPlan: (trip: Trip) => void;
   onStop: () => void;
 }>;
 
+/** The trip as it is, the button that starts its plan, and a way to change it. */
 export const TripForm: FC<TripFormProps> = ({
+  form,
+  trip,
+  open,
+  onOpenChange,
   waiting,
-  onChoose,
-  onPlan,
   onStop,
 }) => {
-  const form = useAppForm({
-    ...tripFormPresets,
-    onSubmit: ({value}) => onPlan(value),
-  });
-
-  const fillIn = (trip: Trip) => {
-    form.reset(trip, {keepDefaultValues: true});
-    keepTrip(trip);
-    onChoose(trip);
-  };
-
-  const takeKept = useEffectEvent(() => {
-    const kept = keptTrip();
-    if (kept) fillIn(kept);
-  });
-  // After the first render, which has to match what the server sent.
-  useEffect(() => takeKept(), []);
+  const fieldsId = useId();
+  const fields = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    // They stand before the button that opened them.
+    if (open && !wasOpen.current) fields.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   return (
     <form
-      className="@container"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
       }}
+      className="flex flex-col items-start gap-3"
     >
-      <FieldGroup className="gap-5">
-        <form.Subscribe selector={({values}) => values.place}>
-          {(place) => (
-            <FieldSet className="gap-2">
-              <FieldLegend variant="label">Choose a real path</FieldLegend>
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="default"
-                spacing={2}
-                value={place}
-                onValueChange={(next) => {
-                  // Empty when the chosen one is pressed again.
-                  if (next) fillIn(briefFor(next as TripSlug));
-                }}
-                className="flex-wrap"
-              >
-                {TRIP_SLUGS.map((slug) => (
-                  <ToggleGroupItem key={slug} value={slug}>
-                    {TRIPS[slug].name}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <FieldDescription>{TRIPS[place].region}</FieldDescription>
-            </FieldSet>
-          )}
-        </form.Subscribe>
-        <form.AppField name="description">
-          {(field) => (
-            <field.TextareaField
-              label="What do you need to find out there?"
-              maxLength={800}
-            />
-          )}
-        </form.AppField>
-        <div className="grid grid-cols-3 items-start gap-3 @md:gap-5">
-          <form.AppField
-            name="days"
-            listeners={{
-              onChange: ({value}) =>
-                onChoose({place: form.state.values.place, days: value}),
+      <div
+        ref={fields}
+        id={fieldsId}
+        role="group"
+        aria-label="What the AI is asked"
+        tabIndex={-1}
+        hidden={!open}
+        className="w-full"
+      >
+        {open ? (
+          <FieldGroup className="gap-4">
+            <form.AppField name="description">
+              {(field) => (
+                <field.TextareaField
+                  label="What do you need to find out there?"
+                  maxLength={800}
+                />
+              )}
+            </form.AppField>
+            <div className="grid grid-cols-3 items-start gap-3">
+              <form.AppField name="days">
+                {(field) => <field.NumberField label="Length" unit="days" />}
+              </form.AppField>
+              <form.AppField name="budgetUsd">
+                {(field) => (
+                  <field.NumberField
+                    label="Budget"
+                    unit="USD"
+                    placeholder="Any"
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="maxWeightGrams">
+                {(field) => (
+                  <field.NumberField
+                    label="Weight limit"
+                    unit="g"
+                    placeholder="Any"
+                  />
+                )}
+              </form.AppField>
+            </div>
+          </FieldGroup>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {waiting ? (
+          <Button
+            type="button"
+            onClick={(event) => {
+              // React turns this into the submit button before the click is over,
+              // which would then plan again.
+              event.preventDefault();
+              onStop();
             }}
           >
-            {(field) => <field.NumberField label="Length" unit="days" />}
-          </form.AppField>
-          <form.AppField name="budgetUsd">
-            {(field) => (
-              <field.NumberField label="Budget" unit="USD" placeholder="Any" />
-            )}
-          </form.AppField>
-          <form.AppField name="maxWeightGrams">
-            {(field) => (
-              <field.NumberField
-                label="Weight limit"
-                unit="g"
-                placeholder="Any"
-              />
-            )}
-          </form.AppField>
-        </div>
-        <div>
-          {waiting ? (
-            <Button
-              type="button"
-              size="lg"
-              onClick={(event) => {
-                // React turns this into the submit button before the click is
-                // over, which would then plan again.
-                event.preventDefault();
-                onStop();
-              }}
-            >
-              <SquareIcon data-icon="inline-start" />
-              Stop
-            </Button>
-          ) : (
-            <Button type="submit" size="lg">
-              <SparklesIcon data-icon="inline-start" />
-              Plan my kit
-            </Button>
-          )}
-        </div>
-      </FieldGroup>
+            <SquareIcon data-icon="inline-start" />
+            Stop
+          </Button>
+        ) : (
+          <Button type="submit">
+            <SparklesIcon data-icon="inline-start" />
+            Plan my kit
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="link"
+          aria-expanded={open}
+          aria-controls={fieldsId}
+          onClick={() => onOpenChange(!open)}
+          className="h-auto gap-1 p-0 has-[>svg]:px-0"
+        >
+          Change the trip
+          <ChevronDownIcon className={cn(open && 'rotate-180')} />
+        </Button>
+      </div>
+      {open ? null : <TripLine trip={trip} />}
     </form>
   );
 };

@@ -11,6 +11,9 @@ const toggleVariants = cva(
         default: "bg-transparent",
         outline:
           "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
+        // On the map. The chosen one is inked in.
+        chart:
+          "border border-input bg-background hover:bg-muted data-[state=on]:border-foreground data-[state=on]:bg-foreground data-[state=on]:text-background",
         card: "flex-col items-start justify-start rounded-lg border bg-card text-left whitespace-normal data-[state=on]:border-primary data-[state=on]:ring-1 data-[state=on]:ring-primary",
       },
       size: {

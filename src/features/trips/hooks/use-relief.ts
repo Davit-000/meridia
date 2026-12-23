@@ -3,7 +3,7 @@ import type {RealTrip} from '#/features/trips/data/trips';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 import type {openReliefStage} from '#/features/trips/drawings/relief-stage';
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useLayoutEffect, useRef} from 'react';
 
 type Stage = NonNullable<ReturnType<typeof openReliefStage>>;
 
@@ -44,7 +44,8 @@ export const useRelief = (
     };
   }, [map, trip]);
 
-  useEffect(() => {
+  // Before the browser paints, since React has put the light on the flat map.
+  useLayoutEffect(() => {
     latest.current = scene;
     stage.current?.show(scene);
   }, [scene]);

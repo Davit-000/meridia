@@ -1,42 +1,27 @@
 import type {FC, ReactNode} from 'react';
-import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
 import type {PlanRun} from '#/features/planner/utils/plan-run';
 
 import {useEffect, useRef, useState} from 'react';
-import {MapPinXIcon, PencilIcon, SquareIcon} from 'lucide-react';
 
 import {AiTaskStatus} from '#/components/common/ai-task-status';
-import {BulletList} from '#/components/common/bullet-list';
+import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
-import {Button} from '#/components/ui/button';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '#/components/ui/empty';
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from '#/components/ui/item';
 import {TripForm} from '#/features/planner/forms/trip-form/trip-form';
-import {usePlanStage} from '#/features/planner/hooks/use-plan-stage';
+import {useMapShow} from '#/features/planner/hooks/use-map-show';
+import {useTripForm} from '#/features/planner/hooks/use-trip-form';
 import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
-import {LeftBehind} from '#/features/planner/views/left-behind';
 import {GuideNote} from '#/features/planner/views/guide-note';
-import {KitSummary} from '#/features/planner/views/kit-summary';
+import {LeftBehind} from '#/features/planner/views/left-behind';
+import {PathChoice} from '#/features/planner/views/path-choice';
 import {PlanCard} from '#/features/planner/views/plan-card';
 import {PlanLog, foundIn} from '#/features/planner/views/plan-log';
 import {usePlanner} from '#/features/planner/views/planner-provider';
 import {RunMeter} from '#/features/planner/views/run-meter';
+import {RunPanel} from '#/features/planner/views/run-panel';
 import {TRIPS} from '#/features/trips/data/trips';
 import {useConditionsQuery} from '#/features/trips/queries/use-conditions-query';
 import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
-import {HeightProfile} from '#/features/trips/views/height-profile';
+import {PathPlayer} from '#/features/trips/views/path-player';
 import {StopsTable} from '#/features/trips/views/stops-table';
 import {TripMap} from '#/features/trips/views/trip-map';
 import {kitTotals} from '#/features/reservations/utils/kit';
@@ -44,16 +29,6 @@ import {TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 import {formatPrice, formatWeight} from '#/utils/format';
-
-const limitsOf = ({trip}: PlanRun) =>
-  [
-    TRIPS[trip.place].name,
-    `${trip.days} ${trip.days === 1 ? 'day' : 'days'}`,
-    trip.budgetUsd ? `up to ${formatPrice(trip.budgetUsd)}` : null,
-    trip.maxWeightGrams ? `up to ${formatWeight(trip.maxWeightGrams)}` : null,
-  ]
-    .filter(Boolean)
-    .join(', ');
 
 /** What just happened on the map, for a screen reader. */
 const newsOf = ({steps, plan}: PlanRun) => {
@@ -70,204 +45,191 @@ const newsOf = ({steps, plan}: PlanRun) => {
     : '';
 };
 
-const NoKit: FC<{run: PlanRun}> = ({run}) => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <MapPinXIcon />
-      </EmptyMedia>
-      <EmptyTitle>No kit suits this trip</EmptyTitle>
-      <EmptyDescription>
-        Give it more room in the budget or the weight, or ask for other
-        readings.
-      </EmptyDescription>
-    </EmptyHeader>
-    {run.plan && run.plan.gaps.length > 0 ? (
-      <BulletList items={run.plan.gaps} />
-    ) : null}
-  </Empty>
-);
-
 type TripPlannerProps = Readonly<{
-  /** The title of the page, above the form. */
-  header: ReactNode;
+  /** Stands last beside the map. */
+  tour: ReactNode;
 }>;
 
-const NOTHING: ReadonlySet<number> = new Set();
-
 /**
- * A real path, and the map on which a kit is planned for it. The form gives way
- * to the plan, so on a phone the map is in view while the AI works.
+ * The first screen: a real path that can be walked, and the button that has a
+ * kit planned for it. The map stays where it is from there to the finished plan,
+ * and only what stands beside it changes.
  */
-export const TripPlanner: FC<TripPlannerProps> = ({header}) => {
+export const TripPlanner: FC<TripPlannerProps> = ({tour}) => {
   const {run, status, problem, makePlan, stop, clear} = usePlanner();
-  const stage = usePlanStage(run);
-  const working = status === 'running';
-  const [chosen, setChosen] = useState({
-    place: 'aragats' as Trip['place'],
-    days: TRIPS.aragats.brief.days,
+  const [open, setOpen] = useState(false);
+  const {form, trip, choose} = useTripForm({
+    onPlan: (next) => {
+      setOpen(false);
+      makePlan(next);
+    },
+    onInvalid: () => setOpen(true),
   });
-  /** Where the visitor walked the light to, on which path. */
-  const [walk, setWalk] = useState({place: chosen.place, metres: 0});
-  const showsPlan = Boolean(run) && (working || Boolean(run?.plan));
-  const playing = Boolean(run?.plan) && !stage.arrived;
-  const stopped = run && !showsPlan && !problem && status === 'idle';
 
-  const {place: slug, days} = run && showsPlan ? run.trip : chosen;
-  const trip = TRIPS[slug];
-  const {data: conditions, isError} = useConditionsQuery(
-    slug,
-    Number.isInteger(days) && days > 0 ? days : 1,
-  );
-  const onTheMap = run && showsPlan ? stage : undefined;
-  const isFree = !onTheMap?.scene.following;
-  const light =
-    isFree && walk.place === slug && walk.metres > 0
-      ? walk.metres
-      : (onTheMap?.scene.light ?? 0);
-  const checkFit = run && fitCheckOf(trip, run.conditions);
+  const working = status === 'running';
+  /** The run on the map: one at work, or one that ended with a plan. */
+  const shown = run && (working || run.plan) ? run : undefined;
+  const asked = shown?.trip ?? trip;
+  const place = TRIPS[asked.place];
+  const days = Number.isInteger(asked.days) && asked.days > 0 ? asked.days : 1;
+  const {data: conditions, isError} = useConditionsQuery(place.slug, days);
 
-  const place = useRef<HTMLDivElement>(null);
-  const newsPlace = useRef<HTMLDivElement>(null);
-  const mapPlace = useRef<HTMLDivElement>(null);
-  const showed = useRef(showsPlan);
+  const map = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const show = useMapShow({map, trip: place, conditions, run: shown});
+  const {plan} = show;
+  const replaying = shown?.plan !== undefined && !plan;
+  const checkFit = shown && fitCheckOf(place, shown.conditions);
+
+  const part = shown ? (plan ? 'kit' : 'run') : 'trip';
+  const lastPart = useRef(part);
   useEffect(() => {
-    if (showed.current === showsPlan) return;
-    showed.current = showsPlan;
+    if (lastPart.current === part) return;
     // The button that was pressed is gone, and the focus would go with it.
-    place.current?.focus({preventScroll: true});
-    const news = showsPlan ? mapPlace : newsPlace;
-    news.current?.scrollIntoView({block: 'nearest'});
-  }, [showsPlan]);
+    const lost =
+      document.activeElement === document.body || lastPart.current === 'trip';
+    lastPart.current = part;
+    if (lost) panel.current?.focus({preventScroll: true});
+  }, [part]);
 
   return (
-    <div className="grid items-start gap-x-10 gap-y-7 @5xl/page:grid-cols-[5fr_7fr] @5xl/page:grid-rows-[auto_1fr]">
-      <div className="relative z-1 flex flex-col gap-6">
-        {header}
+    <div className="flex flex-col gap-10">
+      <div className="relative -mx-4.5 -mt-7 flex flex-col gap-3 px-4.5 pt-4 [--stage:clamp(35rem,100svh-4.875rem,54rem)] md:-mx-10 md:px-10 @3xl/page:-mt-10 @6xl/page:grid @6xl/page:min-h-(--stage) @6xl/page:grid-cols-[27rem_1fr] @6xl/page:grid-rows-[auto_1fr] @6xl/page:gap-x-10 @6xl/page:gap-y-5 @6xl/page:pt-10">
+        <div className="relative z-1 flex flex-col gap-3 @6xl/page:gap-4">
+          <Heading
+            level={1}
+            size="stage"
+            className="@6xl/page:w-max @6xl/page:max-w-[35rem]"
+          >
+            Watch an AI pack for {place.called}
+          </Heading>
+          <Text
+            variant="muted"
+            className="max-w-none text-sm @3xl/page:text-base"
+          >
+            Your own AI picks the instruments. The shop checks them against real
+            heights and today’s forecast.
+          </Text>
+          <PathChoice
+            place={place.slug}
+            disabled={working}
+            onChoose={(next) => {
+              // The map shows the new place, and not the plan for the last one.
+              if (run && run.trip.place !== next) clear();
+              choose(next);
+            }}
+          />
+        </div>
+
         <div
-          ref={place}
+          ref={map}
+          className="relative -mx-4.5 -mt-3 h-[clamp(14rem,100svh-35.5rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
+        >
+          <TripMap
+            key={place.slug}
+            trip={place}
+            conditions={conditions}
+            scene={show.scene}
+            className="top-1/2 left-1/2 w-[min(112%,25rem)] @3xl/page:w-[min(100%,48rem)] @6xl/page:top-[45%] @6xl/page:left-[calc(50%+14rem)] @6xl/page:w-[min(100cqw-30rem,var(--stage)*4/3)]"
+            note={show.note ? <GuideNote {...show.note} /> : null}
+            noteAt={show.noteAt}
+            usedAt={show.usedAt}
+          />
+          {/* Keeps the words beside the map off its contour lines. */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[42rem] bg-linear-to-r from-background from-50% to-transparent @6xl/page:block" />
+        </div>
+
+        <div className="relative z-1 @6xl/page:col-start-2 @6xl/page:row-start-2 @6xl/page:self-end @6xl/page:pb-6">
+          <PathPlayer
+            trip={place}
+            light={show.scene.light}
+            paceMs={show.scene.paceMs}
+            byAi={show.scene.byAi}
+            playing={show.playing}
+            walk={show.walk}
+          />
+        </div>
+
+        <div
+          ref={panel}
           tabIndex={-1}
           role="group"
           aria-label="Your trip"
-          className="flex flex-col gap-4"
+          className="relative z-1 grid items-start gap-x-10 gap-y-3 @3xl/page:grid-cols-2 @6xl/page:col-start-1 @6xl/page:row-start-2 @6xl/page:grid-cols-1 @6xl/page:content-start"
         >
-          {run && showsPlan ? (
-            <Item variant="outline">
-              <ItemContent>
-                <ItemTitle>Your trip: {limitsOf(run)}</ItemTitle>
-                <ItemDescription>{run.trip.description}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Button variant="outline" onClick={working ? stop : clear}>
-                  {working ? (
-                    <SquareIcon data-icon="inline-start" />
-                  ) : (
-                    <PencilIcon data-icon="inline-start" />
-                  )}
-                  {working ? 'Stop' : 'Change the trip'}
-                </Button>
-              </ItemActions>
-            </Item>
-          ) : null}
-          {/* Hidden and not gone, so that it keeps what was typed. */}
-          <div hidden={showsPlan}>
-            <TripForm
-              waiting={status === 'waiting'}
-              onChoose={(next) => {
-                setChosen({place: next.place, days: next.days});
-                // The map shows the new place, and not the plan for the last one.
-                if (run && run.trip.place !== next.place) clear();
-              }}
-              onPlan={(next) => {
-                setWalk({place: next.place, metres: 0});
-                makePlan(next);
-              }}
-              onStop={stop}
-            />
-          </div>
-          <div ref={newsPlace} className="scroll-mb-28 empty:hidden">
+          <div className="flex flex-col gap-3">
+            {shown ? (
+              <RunPanel
+                run={shown}
+                working={working}
+                plan={plan}
+                onStop={stop}
+                onSkip={show.skip}
+                onChange={() => {
+                  clear();
+                  setOpen(true);
+                }}
+              />
+            ) : (
+              <TripForm
+                form={form}
+                trip={trip}
+                open={open}
+                onOpenChange={setOpen}
+                waiting={status === 'waiting'}
+                onStop={stop}
+              />
+            )}
             <AiTaskStatus
-              status={playing ? 'running' : status}
+              status={replaying ? 'running' : status}
               running={
-                playing
+                replaying
                   ? 'The plan is ready. The map shows how it came about'
                   : `${run ? ANSWERER_WORDS[run.answerer].subject : 'The AI'} is planning your kit`
               }
               problem={problem}
             />
-          </div>
-          {stopped ? (
-            <Text role="status">
-              You stopped the plan. Below is what was looked up until then.
-            </Text>
-          ) : null}
-          {showsPlan ? null : <AiOffer requests={BRIEF_PLAN_REQUESTS} />}
-          <Text role="status" className="sr-only">
-            {run ? newsOf(run) : null}
-          </Text>
-        </div>
-      </div>
-
-      <div
-        ref={mapPlace}
-        className="scroll-mt-44 scroll-mb-24 @5xl/page:sticky @5xl/page:top-24 @5xl/page:col-start-2 @5xl/page:row-span-2 @5xl/page:row-start-1"
-      >
-        <div className="flex flex-col gap-5">
-          <TripMap
-            key={slug}
-            trip={trip}
-            conditions={conditions}
-            scene={{
-              ...(onTheMap?.scene ?? {
-                following: false,
-                known: NOTHING,
-                searching: false,
-              }),
-              light,
-            }}
-            note={onTheMap?.note ? <GuideNote {...onTheMap.note} /> : null}
-            usedAt={onTheMap?.usedAt}
-          />
-          <div className="relative flex flex-col gap-5">
-            <HeightProfile
-              trip={trip}
-              light={light}
-              onWalk={
-                isFree ? (metres) => setWalk({place: slug, metres}) : undefined
-              }
-            />
-            {run && stage.plan && stage.plan.items.length > 0 ? (
-              <KitSummary run={run} plan={stage.plan} />
+            {run && !shown && !problem && status === 'idle' ? (
+              <Text role="status">
+                You stopped the plan. Below is what was looked up until then.
+              </Text>
             ) : null}
-            {run ? <RunMeter key={run.id} run={run} playing={playing} /> : null}
-            <StopsTable
-              trip={trip}
-              days={days}
-              conditions={conditions}
-              failed={isError}
-            />
+            {run ? (
+              <RunMeter key={run.id} run={run} playing={replaying} />
+            ) : null}
+            <Text role="status" className="sr-only">
+              {run ? newsOf(run) : null}
+            </Text>
           </div>
+          {shown ? null : (
+            <div className="flex flex-col gap-3">
+              <AiOffer compact requests={BRIEF_PLAN_REQUESTS} />
+              {tour}
+            </div>
+          )}
         </div>
       </div>
 
-      {run ? (
-        <div className="flex flex-col gap-6">
-          {stage.arrived && stage.plan ? (
-            <>
-              {stage.plan.items.length > 0 ? (
-                <PlanCard
-                  plan={stage.plan}
-                  checkOf={(item) => checkFit?.(item)?.text}
-                />
-              ) : (
-                <NoKit run={run} />
-              )}
-              <LeftBehind run={run} />
-            </>
-          ) : null}
-          <PlanLog run={run} />
-        </div>
-      ) : null}
+      <div className="grid items-start gap-x-10 gap-y-7 @5xl/page:grid-cols-2">
+        {run ? (
+          <div className="flex flex-col gap-6">
+            {plan && plan.items.length > 0 ? (
+              <PlanCard
+                plan={plan}
+                checkOf={(item) => checkFit?.(item)?.text}
+              />
+            ) : null}
+            {plan ? <LeftBehind run={run} /> : null}
+            <PlanLog run={run} />
+          </div>
+        ) : null}
+        <StopsTable
+          trip={place}
+          days={days}
+          conditions={conditions}
+          failed={isError}
+        />
+      </div>
     </div>
   );
 };

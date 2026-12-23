@@ -7,7 +7,7 @@ export class Eased {
   constructor(
     value: number,
     /** Seconds it takes, about. */
-    private readonly seconds: number,
+    public seconds: number,
   ) {
     this.value = value;
     this.target = value;
@@ -16,6 +16,11 @@ export class Eased {
   jump(to = this.target) {
     this.value = this.target = to;
     this.speed = 0;
+  }
+
+  /** So close to its target that nobody would see it move. */
+  get settled() {
+    return Math.abs(this.value - this.target) + Math.abs(this.speed) < 0.002;
   }
 
   step(delta: number) {
