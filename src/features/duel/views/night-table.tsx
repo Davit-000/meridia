@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table';
-import {WORST_NIGHTS} from '#/features/duel/data/worst-nights';
+import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {arrivalsOn} from '#/features/duel/utils/duel-rules';
 import {clockAt, weatherAt} from '#/features/duel/utils/night-beats';
 import {TRIPS} from '#/features/trips/data/trips';
@@ -19,10 +19,10 @@ import {formatDay} from '#/utils/format';
 
 type NightTableProps = Readonly<{place: TripSlug}>;
 
-/** The worst night in numbers, how it was chosen, and where it comes from. */
+/** The night in numbers, how it was chosen, and where it comes from. */
 export const NightTable: FC<NightTableProps> = ({place}) => {
   const hours = arrivalsOn(place);
-  const {date, outOf} = WORST_NIGHTS[place];
+  const {date, outOf} = TEST_NIGHTS[place];
 
   return (
     <div className="flex flex-col gap-3">
@@ -56,10 +56,11 @@ export const NightTable: FC<NightTableProps> = ({place}) => {
         </TableBody>
       </Table>
       <Text variant="small">
-        Worst means: of {outOf.toLocaleString('en-US')} nights from 2016 to
-        2025, this one stops the most of our instruments after they set off.
-        Colder nights stop them before. A weather model worked the numbers out
-        afterwards, and nobody measured them on the path. Weather data by{' '}
+        Why this night: of {outOf.toLocaleString('en-US')} nights from 2016 to
+        2025, no other stops more of our instruments after they set off. It was
+        not the coldest. Colder ones stop them before. A weather model worked
+        the numbers out afterwards, and nobody measured them on the path.
+        Weather data by{' '}
         <ExternalLink href="https://open-meteo.com/">
           Open-Meteo.com
         </ExternalLink>

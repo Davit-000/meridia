@@ -92,7 +92,7 @@
 }
 
 /*
- * The worst night of a path, in both themes: moonlight on snow. Nobody should
+ * The night of a game, in both themes: moonlight on snow. Nobody should
  * take it for today's forecast.
  */
 .night {
@@ -121,6 +121,41 @@
   --wood: #1d4451;
   --lamp: #ffd98a;
   --ice: #cfe1f5;
+}
+
+@theme {
+  /* An instrument stops: a ring goes out from the stop, and its light gutters. */
+  --animate-burst: burst 900ms ease-out 2 both;
+  --animate-gutter: gutter 1400ms linear both;
+
+  @keyframes burst {
+    from {
+      opacity: 1;
+      scale: 1;
+      stroke-width: 4;
+    }
+    to {
+      opacity: 0;
+      scale: 5;
+      stroke-width: 0.6;
+    }
+  }
+
+  @keyframes gutter {
+    0%,
+    30%,
+    55%,
+    100% {
+      opacity: 1;
+    }
+    15%,
+    42% {
+      opacity: 0.15;
+    }
+    70% {
+      opacity: 0.35;
+    }
+  }
 }
 
 @theme inline {

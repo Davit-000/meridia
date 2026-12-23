@@ -1,6 +1,6 @@
 /**
  * When both kits are out: from the afternoon to the end of the night, when it is
- * coldest. `scripts/find-worst-nights.ts` judges the past by the same hours.
+ * coldest. `scripts/find-test-nights.ts` judges the past by the same hours.
  */
 export const FIRST_HOUR = 15;
 export const HOURS_OUT = 15;

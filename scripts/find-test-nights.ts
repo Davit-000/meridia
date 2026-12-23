@@ -1,7 +1,8 @@
-// Finds the worst night of ten years on each path and writes it down. Run it by
-// hand when a path or a limit changes: `node scripts/find-worst-nights.ts`. It
-// takes about seven minutes, since Open-Meteo gives out only so much a minute.
-// The site itself never asks for past weather.
+// Finds the night of ten years that catches the most instruments on each path,
+// and writes it down. Run it by hand when a path or a limit changes:
+// `node scripts/find-test-nights.ts`. It takes about seven minutes, since
+// Open-Meteo gives out only so much a minute. The site never asks for past
+// weather.
 import {writeFile} from 'node:fs/promises';
 import {runnerImport} from 'vite';
 
@@ -13,7 +14,7 @@ import {
   FIRST_HOUR,
   HOURS_OUT,
 } from '../src/features/duel/data/night-hours.ts';
-import {findWorstNight} from '../src/features/duel/utils/find-worst-night.ts';
+import {findTestNight} from '../src/features/duel/utils/find-test-night.ts';
 
 const [FROM, TO] = ['2016-01-01', '2025-12-31'];
 /** Ten years of one place count as 261 of the 600 calls a minute. */
@@ -60,7 +61,7 @@ const hoursAt = async (
   }
 };
 
-const worst: Record<string, unknown> = {};
+const found: Record<string, unknown> = {};
 for (const trip of Object.values(TRIPS)) {
   const stops: Array<Hours> = [];
   for (const stop of trip.stops) {
@@ -81,10 +82,10 @@ for (const trip of Object.values(TRIPS)) {
       ),
     });
   }
-  const night = findWorstNight(nights, INSTRUMENTS)!;
+  const night = findTestNight(nights, INSTRUMENTS)!;
   const during = (values: ReadonlyArray<number>) =>
     values.slice(night.from, night.from + HOURS_OUT + 1);
-  worst[trip.slug] = {
+  found[trip.slug] = {
     date: stops[0]!.time[night.from]!.slice(0, 10),
     outOf: nights.length,
     stops: stops.map(({temperature_2m, wind_gusts_10m}) => ({
@@ -92,19 +93,19 @@ for (const trip of Object.values(TRIPS)) {
       gustsMs: during(wind_gusts_10m),
     })),
   };
-  console.log(trip.name, worst[trip.slug]);
+  console.log(trip.name, found[trip.slug]);
 }
 
 await writeFile(
-  'src/features/duel/data/worst-nights.ts',
+  'src/features/duel/data/test-nights.ts',
   `import type {TripSlug} from '#/features/trips/data/trips';
 
 /**
- * Written by scripts/find-worst-nights.ts. Weather data by Open-Meteo.com,
+ * Written by scripts/find-test-nights.ts. Weather data by Open-Meteo.com,
  * CC BY 4.0, from ERA5, ERA5-Land and the IFS of ECMWF. A weather model worked
  * these values out afterwards. Nobody measured them on the path.
  */
-export type WorstNight = Readonly<{
+export type TestNight = Readonly<{
   /** The day on which it begins. */
   date: string;
   /** The number of nights it was chosen from. */
@@ -118,6 +119,6 @@ export type WorstNight = Readonly<{
   >;
 }>;
 
-export const WORST_NIGHTS: Readonly<Record<TripSlug, WorstNight>> = ${JSON.stringify(worst, null, 2)};
+export const TEST_NIGHTS: Readonly<Record<TripSlug, TestNight>> = ${JSON.stringify(found, null, 2)};
 `,
 );

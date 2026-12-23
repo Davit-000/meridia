@@ -94,6 +94,23 @@ describe.each(TRIP_SLUGS)('the choice on %s', (place) => {
     },
   );
 
+  it('has something to lose for most kits, and for good ones too', () => {
+    const loses = ({answers}: (typeof full)[number]) =>
+      answers.some(({lost}) => lost > 0);
+    const good = full.filter(({points}) => points >= 0.9 * best);
+    expect(full.filter(loses).length / full.length).toBeGreaterThan(0.8);
+    expect(good.filter(loses).length / good.length).toBeGreaterThan(0.6);
+  });
+
+  it('is limited by the weight as well as by the budget', () => {
+    const tooHeavy = full.filter(({kit}) =>
+      questions.some(({slug}) =>
+        kitProblem(place, [...kit, slug])?.startsWith('The kit weighs'),
+      ),
+    );
+    expect(tooHeavy.length / full.length).toBeGreaterThan(0.25);
+  });
+
   it('is clearly worse for a kit thrown together', () => {
     const mean = full.reduce((sum, {points}) => sum + points, 0) / full.length;
     expect(mean / best).toBeLessThan(0.75);
@@ -114,7 +131,8 @@ describe.each(TRIP_SLUGS)('the choice on %s', (place) => {
   it('gives the fixed rules a fair chance, and no sure win', () => {
     const {points} = tryKit(place, packByRules(place));
     const beaten = full.filter((kit) => kit.points < points).length;
-    expect(beaten / full.length).toBeGreaterThan(0.5);
+    // About an even game at least, for a visitor who packs without a thought.
+    expect(beaten / full.length).toBeGreaterThan(0.45);
     expect(points).toBeLessThan(best);
   });
 

@@ -1,7 +1,7 @@
 import type {FC, ReactNode, RefObject} from 'react';
 import type {RealTrip, TripSlug} from '#/features/trips/data/trips';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
-import type {MapWeather} from '#/features/trips/views/trip-map';
+import type {MapFailure, MapWeather} from '#/features/trips/views/trip-map';
 
 import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
@@ -17,6 +17,8 @@ export type StageShow = Readonly<{
   note?: ReactNode;
   noteAt?: number;
   usedAt?: ReadonlyMap<number, ReadonlyArray<string>>;
+  failure?: MapFailure;
+  outAt?: ReadonlyMap<number, number>;
   playing: boolean;
   walk?: Readonly<{
     onToggle: () => void;
@@ -104,6 +106,8 @@ export const TripStage: FC<TripStageProps> = ({
         note={show.note}
         noteAt={show.noteAt}
         usedAt={show.usedAt}
+        failure={show.failure}
+        outAt={show.outAt}
       />
       {/* Keeps the words beside the map off its contour lines. */}
       <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[42rem] bg-linear-to-r from-background from-50% to-transparent @6xl/page:block" />

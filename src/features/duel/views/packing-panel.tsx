@@ -8,7 +8,7 @@ import {LimitMeter} from '#/components/common/limit-meter';
 import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {MISSIONS} from '#/features/duel/data/missions';
-import {kitItems} from '#/features/duel/utils/duel-rules';
+import {kitItems, mostPoints} from '#/features/duel/utils/duel-rules';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {useDuel} from '#/features/duel/views/duel-provider';
 import {PackingList} from '#/features/duel/views/packing-list';
@@ -41,8 +41,8 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
   return (
     <div className="flex flex-col gap-3 @3xl/page:col-span-2 @6xl/page:col-span-1">
       <Text className="text-sm">
-        A tap packs an instrument. 3 × 4 means 3 points at each of 4 stops,
-        until it gets colder than the instrument can take.
+        A tap packs an instrument. It brings its points at each stop, until it
+        gets too cold for it.
       </Text>
       <PackingList
         place={place}
@@ -93,15 +93,21 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
             Stop
           </Button>
         ) : (
-          <Button
-            key="challenge"
-            className="self-start"
-            disabled={kit.length === 0}
-            onClick={() => duel.challengeAi(place)}
-          >
-            <BackpackIcon data-icon="inline-start" />
-            Now {RIVALS[answerer ?? 'own']} packs
-          </Button>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Button
+              key="challenge"
+              disabled={kit.length === 0}
+              onClick={() => duel.challengeAi(place)}
+            >
+              <BackpackIcon data-icon="inline-start" />
+              Now {RIVALS[answerer ?? 'own']} packs
+            </Button>
+            {kit.length > 0 ? (
+              <Text className="text-sm tabular-nums">
+                Your kit: up to {mostPoints(place, kit)} points
+              </Text>
+            ) : null}
+          </div>
         )}
       </div>
       {busy ? null : (

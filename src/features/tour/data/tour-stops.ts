@@ -11,7 +11,7 @@ type TourStop = Readonly<{
 export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   {
     title: 'Pack against an AI',
-    text: 'Press Pack my kit and tap what you would take on a real path. Then an AI packs from the same list. The worst night of ten years there tests both kits, and the shop counts the points. No AI decides who wins.',
+    text: 'Press Pack my kit and tap what you would take on a real path. Then an AI packs from the same list. Then comes a past night, the one of ten years that catches the most instruments. You see each one stop and what it costs. No AI decides who wins.',
     to: '/',
     open: 'Open the game',
   },

@@ -8,6 +8,7 @@ import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {bestPoints, judge} from '#/features/duel/utils/duel-rules';
+import {costOf} from '#/features/duel/utils/night-beats';
 import {verdictWords} from '#/features/duel/utils/verdict-words';
 import {ScoreBoard} from '#/features/duel/views/score-board';
 import {modelUse} from '#/integrations/ai-connect/trace';
@@ -31,10 +32,12 @@ export const NightPanel: FC<NightPanelProps> = ({run, night, onAgain}) => {
         <Result run={run} rival={rival} onAgain={onAgain} />
       ) : (
         <>
-          {/* The map says it too, where it can draw the relief. */}
-          <div role="status" className="min-h-18">
+          <div role="status" className="min-h-24">
             <Text className="font-semibold">{now.title}</Text>
             <Text className="text-sm tabular-nums">{now.detail}</Text>
+            <Text className="text-sm font-semibold tabular-nums">
+              {costOf(now, rival)}
+            </Text>
           </div>
           <Button variant="outline" className="self-start" onClick={night.skip}>
             <FastForwardIcon data-icon="inline-start" />
@@ -46,8 +49,9 @@ export const NightPanel: FC<NightPanelProps> = ({run, night, onAgain}) => {
         duel={duel}
         names={{mine: 'You', theirs: rival}}
         past={past}
+        over={over}
       />
-      {over ? <Text variant="small">{costOf(run)}</Text> : null}
+      {over ? <Text variant="small">{usedBy(run)}</Text> : null}
     </div>
   );
 };
@@ -59,7 +63,7 @@ type ResultProps = Readonly<{
 }>;
 
 /** What the other kit took. The night itself asks no AI. */
-const costOf = ({answerer, requests}: DuelRun) => {
+const usedBy = ({answerer, requests}: DuelRun) => {
   const {cost, requests: names} = ANSWERER_WORDS[answerer];
   const {requests: count, tokens} = modelUse(requests);
   if (count === 0) return cost;

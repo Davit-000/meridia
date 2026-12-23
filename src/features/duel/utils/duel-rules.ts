@@ -3,8 +3,8 @@ import type {TripSlug} from '#/features/trips/data/trips';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {MISSIONS} from '#/features/duel/data/missions';
 import {ARRIVAL_HOURS} from '#/features/duel/data/night-hours';
-import {WORST_NIGHTS} from '#/features/duel/data/worst-nights';
-import {stopsWorkingAt} from '#/features/duel/utils/find-worst-night';
+import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
+import {stopsWorkingAt} from '#/features/duel/utils/find-test-night';
 import {MAX_KIT_LINES} from '#/features/reservations/schemas/kit-schema';
 import {kitTotals} from '#/features/reservations/utils/kit';
 import {TRIPS} from '#/features/trips/data/trips';
@@ -57,7 +57,7 @@ export const arrivalsOn = (place: TripSlug) =>
 /** How cold it is at each stop when the kits get there. */
 export const arrivalsC = (place: TripSlug) => {
   const hours = arrivalsOn(place);
-  return WORST_NIGHTS[place].stops.map(
+  return TEST_NIGHTS[place].stops.map(
     ({degreesC}, index) => degreesC[hours[index]!]!,
   );
 };
@@ -87,7 +87,7 @@ const answerOf = (place: TripSlug, slug: string): Answer | undefined => {
   };
 };
 
-/** Sends a kit through the worst night of a path. */
+/** Sends a kit through the test night of a path. */
 export const tryKit = (place: TripSlug, kit: DuelKit): KitOnNight => {
   const answers = kit.flatMap((slug) => answerOf(place, slug) ?? []);
   return {
@@ -96,6 +96,13 @@ export const tryKit = (place: TripSlug, kit: DuelKit): KitOnNight => {
     points: answers.reduce((total, {points}) => total + points, 0),
   };
 };
+
+/** What a kit would bring if nothing stopped. This says nothing of the night. */
+export const mostPoints = (place: TripSlug, kit: DuelKit) =>
+  tryKit(place, kit).answers.reduce(
+    (total, {points, lost}) => total + points + lost,
+    0,
+  );
 
 /** Why a kit may not set off, or null. The same check for both sides. */
 export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {

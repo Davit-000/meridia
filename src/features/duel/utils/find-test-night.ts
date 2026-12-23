@@ -15,7 +15,7 @@ export const stopsWorkingAt = (
  * the first stop. Of several, the one with the coldest stop. A colder night can
  * be milder by this count: it stops them all before they set off.
  */
-export const findWorstNight = <T extends Candidate>(
+export const findTestNight = <T extends Candidate>(
   nights: ReadonlyArray<T>,
   instruments: ReadonlyArray<Limits>,
 ): T | undefined => {

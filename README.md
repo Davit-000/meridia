@@ -1,12 +1,12 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and the worst night of ten years there tests both. Or have a kit planned for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. Or have a kit planned for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
 TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
 
-![The worst night on Mount Aragats, with both kits on the path and the points beside it](docs/screenshots/worst-night.jpg)
+![An instrument that stops at the steepest part of Mount Aragats, what that costs, and the points of both kits](docs/screenshots/test-night.jpg)
 
 ![A planned kit on Mount Aragats: the path to the south summit, and the instruments to use at each stop](docs/screenshots/plan.png)
 
@@ -57,7 +57,7 @@ One folder in [src/features](src/features) for each part of the shop:
 | Feature                                         | What it does                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------- |
 | [trips](src/features/trips)                     | The real paths: their map, the forecast, and whether an instrument can work there |
-| [duel](src/features/duel)                       | The first screen and its game: the missions, the worst nights and the rules       |
+| [duel](src/features/duel)                       | The first screen and its game: the missions, the test nights and the rules        |
 | [planner](src/features/planner)                 | The trip, the AI's run on the map, and the plan that comes out                    |
 | [catalog](src/features/catalog)                 | The instruments, their stock, the search and the finder                           |
 | [guides](src/features/guides)                   | The guides, and the search in them                                                |
@@ -96,8 +96,8 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 ## How the game is kept fair
 
 - Both sides get the same list, points and limits. Neither sees the other's kit, nor how cold the night gets. The AI gets [one sheet](src/features/duel/utils/duel-sheet.ts), and a test makes sure that the night is not in it.
-- [balance.test.ts](src/features/duel/utils/balance.test.ts) tries every kit within the limits: quite different ones come close to the best, and no simple rule packs it.
-- The night is a real one, judged by the published limits of the instruments alone. [find-worst-nights.ts](scripts/find-worst-nights.ts) chose it from 3,652, as the one that stops the most instruments on the way.
+- [balance.test.ts](src/features/duel/utils/balance.test.ts) tries every kit within the limits: quite different ones come close to the best, no simple rule packs it, and most kits lose points on the way.
+- The night is a real one, judged by the published limits of the instruments alone. [find-test-nights.ts](scripts/find-test-nights.ts) chose it from 3,652, as the one that catches the most instruments on their way. It was not the coldest.
 
 ## How a reservation is protected
 
@@ -182,7 +182,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
 - The relief needs WebGL 2 and a graphics chip. Other browsers keep the printed map, with the same plan on it.
 - No real AI has played the game yet. Another model may pack another kit, and a weak one may send a kit that the shop refuses twice.
-- The worst nights come from a weather model that worked the past out afterwards. Nobody measured them on the path.
+- The nights of the game come from a weather model that worked the past out afterwards. Nobody measured them on the path.
 - The three paths are fixed. `node scripts/make-trips.ts` makes them again from open data. The heights are those of the terrain data, which rounds off a sharp summit.
 - The picture of a shared link, `public/share.png`, is a screenshot of the map. It does not follow changes to it.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
@@ -192,7 +192,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - Paths, water and woods: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. This covers `public/trips` and `src/features/trips/data/trip-paths.ts`.
 - Heights: [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 - Forecast and tide: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for sites without advertising.
-- Past nights in `src/features/duel/data/worst-nights.ts`: [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from ERA5 and ERA5-Land of the Copernicus Climate Change Service and the IFS of ECMWF, reduced to three nights.
+- Past nights in `src/features/duel/data/test-nights.ts`: [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from ERA5 and ERA5-Land of the Copernicus Climate Change Service and the IFS of ECMWF, reduced to three nights.
 
 ## Notes on AI Connect 0.1.26
 

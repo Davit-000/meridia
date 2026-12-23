@@ -7,6 +7,7 @@ import {FRAME} from '#/features/trips/data/map-frame';
 import {Eased} from '#/features/trips/drawings/eased';
 import {FLAT, MIDDLE, project} from '#/features/trips/drawings/relief-camera';
 import {createReliefRenderer} from '#/features/trips/drawings/relief-renderer';
+import {placeNote} from '#/features/trips/drawings/note-place';
 import {arrangeNames} from '#/features/trips/drawings/stop-names';
 import {pointAt} from '#/features/trips/utils/trip-stops';
 import {onTheWay} from '#/features/trips/utils/walk-beats';
@@ -193,13 +194,17 @@ export const openReliefStage = (
     });
     // Measuring text is slow, and names do not jump from one picture to the next.
     pictures += 1;
-    if (still || pictures % 8 === 1) arrangeNames(map, trip.stops, scene);
     const at = draw(own);
     part('light')?.setAttribute('transform', `translate(${at.x} ${at.y})`);
     const foot = draw(ground);
     part('beam')?.setAttribute('d', `M0 0L${foot.x - at.x} ${foot.y - at.y}`);
     const note = part('note');
-    if (note) {
+    const atStop = map.querySelector('[data-noted]') !== null;
+    if (still || pictures % 8 === 1) {
+      if (atStop) placeNote(map);
+      arrangeNames(map, trip.stops, scene);
+    }
+    if (note && !atStop) {
       const inside =
         svg.getBoundingClientRect().left - map.getBoundingClientRect().left;
       const half = note.offsetWidth / 2 + 4;
@@ -210,10 +215,9 @@ export const openReliefStage = (
       const top =
         svg.getBoundingClientRect().top - map.getBoundingClientRect().top;
       const height = note.offsetHeight;
-      const above = scene.rival ? 24 + 26 * unit : 24;
-      const over = top + at.y * unit - above;
+      const over = top + at.y * unit - 24;
       // Without room above the light, it goes below.
-      const y = over > height + 4 ? over : over + above + 24 + height;
+      const y = over > height + 4 ? over : over + 48 + height;
       note.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };

@@ -4,11 +4,12 @@ import {useRef} from 'react';
 import {BackpackIcon} from 'lucide-react';
 
 import {Button} from '#/components/ui/button';
-import {WORST_NIGHTS} from '#/features/duel/data/worst-nights';
+import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
 import {useShowPart} from '#/features/duel/hooks/use-show-part';
 import {clockAt} from '#/features/duel/utils/night-beats';
 import {useDuel} from '#/features/duel/views/duel-provider';
+import {FailureList} from '#/features/duel/views/failure-list';
 import {KitReport} from '#/features/duel/views/kit-report';
 import {NightNote} from '#/features/duel/views/night-note';
 import {NightPanel} from '#/features/duel/views/night-panel';
@@ -34,7 +35,7 @@ type FirstScreenProps = Readonly<{
 
 /**
  * The first screen: a real path, and the game on it. The visitor packs a kit,
- * their AI packs another, and the worst night of ten years tests both. Having a
+ * their AI packs another, and a past night tests both. Having a
  * kit planned without a game happens on the same map.
  */
 export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
@@ -77,8 +78,8 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
   const {called} = trip;
   const words = night
     ? {
-        title: `The night of ${formatDay(WORST_NIGHTS[place].date)}`,
-        lead: `The worst night in ten years on ${called}, as a weather model has it.`,
+        title: `The night of ${formatDay(TEST_NIGHTS[place].date)}`,
+        lead: `In a weather model of ten years on ${called}, no other night catches more instruments.`,
       }
     : isPlan
       ? {
@@ -89,12 +90,12 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
         ? {
             title: `Pack for ${called}`,
             lead: duel.knows(place)
-              ? 'You have seen its worst night, so this time the other side is told how cold it gets too.'
-              : 'Its worst night in ten years is coming. Neither of you is told how cold it gets.',
+              ? 'You have seen this night, so this time the other side is told how cold it gets too.'
+              : 'The night that catches the most instruments is coming. Neither of you is told how cold it gets.',
           }
         : {
             title: `Out-pack your AI on ${called}`,
-            lead: 'You each pack a kit. Then the worst night in ten years there shows whose is better.',
+            lead: 'You each pack a kit. A past night tests both: the one that catches the most instruments.',
           };
 
   return (
@@ -111,9 +112,11 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
                 scene: night.scene,
                 note:
                   night.over || night.now.stop === undefined ? null : (
-                    <NightNote beat={night.now} />
+                    <NightNote beat={night.now} rival={rival} />
                   ),
                 noteAt: night.over ? undefined : night.now.stop,
+                failure: night.failure,
+                outAt: night.outAt,
                 playing: !night.over,
                 walk: {onToggle: night.over ? night.again : night.skip},
               }
@@ -181,6 +184,11 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour}) => {
       <div className="grid items-start gap-x-10 gap-y-7 @5xl/page:grid-cols-2">
         {night && duel.run ? (
           <>
+            {night.over ? (
+              <div className="@5xl/page:col-span-2">
+                <FailureList past={night.past} rival={rival} />
+              </div>
+            ) : null}
             <div className="flex flex-col gap-7">
               {night.over ? (
                 <KitReport

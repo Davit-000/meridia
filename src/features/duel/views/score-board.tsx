@@ -12,15 +12,16 @@ type ScoreBoardProps = Readonly<{
   names: Readonly<Record<Side, string>>;
   /** All that happened until now. */
   past: ReadonlyArray<NightBeat>;
+  over: boolean;
 }>;
 
 /** Both kits side by side: their points, and what of them still works. */
-export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past}) => {
-  const {points} = past.at(-1)!;
+export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past, over}) => {
+  const {points, reach, failed: failing} = past.at(-1)!;
   const stoppedAt = (side: Side, slug: string) =>
     past.find(
       ({failed}) => failed?.slug === slug && failed.sides.includes(side),
-    )?.stop;
+    );
 
   return (
     <div className="grid grid-cols-2 gap-x-5">
@@ -43,23 +44,42 @@ export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past}) => {
             {points[side]}
             <span className="sr-only"> points</span>
           </Text>
+          {over ? null : (
+            <Text className="flex h-6 items-center gap-2 text-sm tabular-nums">
+              can still reach {reach[side]}
+              {failing?.sides.includes(side) && failing.lost > 0 ? (
+                <Badge
+                  key={past.length}
+                  variant="destructive"
+                  className="animate-in duration-500 zoom-in-50 fade-in"
+                >
+                  -{failing.lost}
+                </Badge>
+              ) : null}
+            </Text>
+          )}
           <div role="list" className="flex flex-col gap-1 pt-2">
             {duel[side].map((slug) => {
-              const at = stoppedAt(side, slug);
+              const stopped = stoppedAt(side, slug);
               return (
                 <Text
                   asChild
                   key={slug}
-                  variant={at === undefined ? 'default' : 'muted'}
+                  variant={stopped ? 'muted' : 'default'}
                   className="flex flex-wrap items-center gap-x-1.5 text-sm leading-snug"
                 >
                   <div role="listitem">
-                    <span className={cn(at !== undefined && 'line-through')}>
+                    <span className={cn(stopped && 'line-through')}>
                       {instrumentBySlug(slug)!.name}
                     </span>
-                    {at === undefined ? null : (
-                      <Badge variant="destructive">out at {at + 1}</Badge>
-                    )}
+                    {stopped ? (
+                      <Badge variant="destructive">
+                        out at {stopped.stop! + 1}
+                        {stopped.failed!.lost > 0
+                          ? `, -${stopped.failed!.lost}`
+                          : null}
+                      </Badge>
+                    ) : null}
                   </div>
                 </Text>
               );

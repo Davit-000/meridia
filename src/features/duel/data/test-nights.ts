@@ -1,11 +1,11 @@
 import type {TripSlug} from '#/features/trips/data/trips';
 
 /**
- * Written by scripts/find-worst-nights.ts. Weather data by Open-Meteo.com,
+ * Written by scripts/find-test-nights.ts. Weather data by Open-Meteo.com,
  * CC BY 4.0, from ERA5, ERA5-Land and the IFS of ECMWF. A weather model worked
  * these values out afterwards. Nobody measured them on the path.
  */
-export type WorstNight = Readonly<{
+export type TestNight = Readonly<{
   /** The day on which it begins. */
   date: string;
   /** The number of nights it was chosen from. */
@@ -19,7 +19,7 @@ export type WorstNight = Readonly<{
   >;
 }>;
 
-export const WORST_NIGHTS: Readonly<Record<TripSlug, WorstNight>> = {
+export const TEST_NIGHTS: Readonly<Record<TripSlug, TestNight>> = {
   aragats: {
     date: '2021-09-25',
     outOf: 3652,

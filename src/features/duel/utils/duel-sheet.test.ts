@@ -59,7 +59,7 @@ it('has a kit over the budget corrected once', async () => {
   await expect(pack(session)).resolves.toMatchObject([
     {slug: 'ridge-altimeter'},
   ]);
-  expect(asked[1]).toContain('over the budget of $450');
+  expect(asked[1]).toContain('over the budget of $500');
 });
 
 it('gives up after two requests', async () => {

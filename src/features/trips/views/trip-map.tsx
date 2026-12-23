@@ -15,6 +15,15 @@ export type MapWeather = Readonly<{
   stops: ReadonlyArray<Readonly<{coldestC: number}>>;
 }>;
 
+/** An instrument that gives up at a stop, right now. */
+export type MapFailure = Readonly<{
+  at: number;
+  /** Another one for each failure, so that each is seen. */
+  id: string;
+  /** Whose light it was with: the first, the second or both. */
+  lights: ReadonlyArray<'left' | 'right'>;
+}>;
+
 type TripMapProps = Readonly<{
   trip: RealTrip;
   weather?: MapWeather;
@@ -27,19 +36,24 @@ type TripMapProps = Readonly<{
   noteAt?: number;
   /** Names to write at a stop, by its number: what is used there. */
   usedAt?: ReadonlyMap<number, ReadonlyArray<string>>;
+  failure?: MapFailure;
+  /** How many instruments have stopped at each stop until now. */
+  outAt?: ReadonlyMap<number, number>;
 }>;
 
 /** Two lights hang over the path side by side, clear of the stop below them. */
 const PAIR = {left: {x: -9, y: -26}, right: {x: 9, y: -26}};
 
 /** A light on the path. */
-const Lamp: FC<{side?: keyof typeof PAIR; className: string}> = ({
-  side,
-  className,
-}) => (
+const Lamp: FC<{
+  side?: keyof typeof PAIR;
+  /** It gutters, as something that it lit has stopped. */
+  gutters?: boolean;
+  className: string;
+}> = ({side, gutters = false, className}) => (
   <g
     transform={side && `translate(${PAIR[side].x} ${PAIR[side].y})`}
-    className={className}
+    className={cn(className, gutters && 'animate-gutter')}
   >
     <circle r="16" className="fill-current opacity-20" />
     <circle r="10" className="fill-current opacity-30" />
@@ -65,6 +79,8 @@ export const TripMap: FC<TripMapProps> = ({
   note,
   noteAt,
   usedAt,
+  failure,
+  outAt,
 }) => {
   const place = useRef<HTMLDivElement>(null);
   useRelief(place, trip, scene);
@@ -105,6 +121,7 @@ export const TripMap: FC<TripMapProps> = ({
             next && Math.hypot(next.x - stop.x, next.y - stop.y) < 40;
           const left = stop.x > 400 !== Boolean(crowded);
           const used = usedAt?.get(index) ?? [];
+          const out = outAt?.get(index) ?? 0;
           return (
             <g
               key={stop.kind}
@@ -121,6 +138,14 @@ export const TripMap: FC<TripMapProps> = ({
                 strokeWidth="1.8"
                 className="stroke-foreground"
               />
+              {failure?.at === index ? (
+                <g key={failure.id} className="fill-none stroke-destructive">
+                  <path
+                    d="M0-10a10 10 0 0 1 0 20a10 10 0 0 1 0-20"
+                    className="animate-burst [transform-box:fill-box] origin-center"
+                  />
+                </g>
+              ) : null}
               <circle
                 r="10"
                 strokeWidth="2"
@@ -151,6 +176,16 @@ export const TripMap: FC<TripMapProps> = ({
                 >
                   {stop.height} m{weather ? `, ${weather.coldestC} °C` : null}
                 </text>
+                {out > 0 ? (
+                  <text
+                    x={left ? -16 : 16}
+                    y="-1"
+                    dy="2.2em"
+                    className="fill-destructive font-semibold"
+                  >
+                    {out} out here
+                  </text>
+                ) : null}
                 {used.map((name, row) => (
                   <text
                     key={name}
@@ -182,8 +217,18 @@ export const TripMap: FC<TripMapProps> = ({
           <path data-part="beam" strokeWidth="1.5" className="stroke-current" />
           {scene.rival ? (
             <>
-              <Lamp side="left" className="fill-lamp text-lamp" />
-              <Lamp side="right" className="fill-background text-primary" />
+              <Lamp
+                key={`left ${failure?.id}`}
+                side="left"
+                gutters={failure?.lights.includes('left')}
+                className="fill-lamp text-lamp"
+              />
+              <Lamp
+                key={`right ${failure?.id}`}
+                side="right"
+                gutters={failure?.lights.includes('right')}
+                className="fill-background text-primary"
+              />
             </>
           ) : (
             <Lamp className={scene.byAi ? 'fill-background' : 'fill-lamp'} />
@@ -193,7 +238,10 @@ export const TripMap: FC<TripMapProps> = ({
       {note ? (
         <div
           data-part="note"
-          className="pointer-events-none absolute top-0 left-0 hidden w-max max-w-80 group-data-relief/map:block"
+          data-keep-clear={noteAt !== undefined || undefined}
+          // The printed map has the notes of a night, which nothing else shows.
+          data-on-paper={scene.rival}
+          className="pointer-events-none absolute top-0 left-0 hidden w-max max-w-72 group-data-relief/map:block data-on-paper:block @3xl/page:max-w-80"
         >
           {note}
         </div>

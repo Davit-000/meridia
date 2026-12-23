@@ -26,6 +26,9 @@ export const namesOn = (page: Page) =>
         left: edge.left + parseFloat(padding.paddingLeft),
         bottom: edge.bottom - parseFloat(padding.paddingBottom),
       },
+      note: [...element.querySelectorAll('[data-part="note"]')]
+        .map((part) => boxOf('the note', part))
+        .find(({left, right}) => right > left),
       names: [...element.querySelectorAll<SVGElement>('[data-part="name"]')]
         .filter(({style}) => style.opacity !== '0')
         .map((name) => boxOf(name.textContent, name)),
@@ -37,8 +40,9 @@ const meet = (a: Box, b: Box) =>
 
 /** What is wrong with the names, in words. */
 export const faultsOf = async (page: Page) => {
-  const {map: edge, names} = await namesOn(page);
+  const {map: edge, names, note} = await namesOn(page);
   return names.flatMap((name, index) => [
+    ...(note && meet(name, note) ? [`the note lies on ${name.name}`] : []),
     ...names
       .slice(index + 1)
       .filter((other) => meet(name, other))

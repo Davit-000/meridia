@@ -62,16 +62,21 @@ export const PackingList: FC<PackingListProps> = ({
             value={slug}
             disabled={disabled || tooMuch !== null}
           >
-            <span className="flex w-full items-start justify-between gap-2">
-              <span className="leading-tight font-semibold">{asks}</span>
-              <span className="flex shrink-0 items-center gap-1 leading-tight font-semibold tabular-nums">
-                {packed ? <CheckIcon /> : null}
-                {points}
-                <span className="sr-only"> points</span>
-                {counts > 1 ? ` × ${counts}` : null}
-                {counts > 1 ? <span className="sr-only"> stops</span> : null}
-              </span>
+            <span className="flex w-full items-start justify-between gap-2 leading-tight font-semibold">
+              {asks}
+              {packed ? <CheckIcon /> : null}
             </span>
+            <Text asChild className="text-xs tabular-nums">
+              <span>
+                <span className="font-semibold">
+                  {counts > 1 ? 'Up to ' : null}
+                  {points * counts} points
+                </span>
+                {counts === 1
+                  ? ', at the lake'
+                  : `, ${points} a ${atWater ? 'shore' : 'stop'}`}
+              </span>
+            </Text>
             <Text asChild variant="muted" className="text-xs">
               <span>{instrument.name}</span>
             </Text>

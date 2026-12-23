@@ -1,4 +1,5 @@
 import type {DuelRun} from '#/features/duel/utils/duel-run';
+import type {MapFailure} from '#/features/trips/views/trip-map';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useEffect, useState} from 'react';
@@ -54,11 +55,28 @@ export const useNightShow = (run?: DuelRun) => {
     rival: true,
     freezingAbove: freezingHeight(place, now.hour),
   };
+  const past = beats.slice(0, reached);
+  const outAt = new Map<number, number>();
+  for (const {stop, failed} of past) {
+    if (failed) outAt.set(stop!, (outAt.get(stop!) ?? 0) + failed.sides.length);
+  }
+  const failure: MapFailure | undefined =
+    now.failed && !over
+      ? {
+          at: now.stop!,
+          id: `${playing} ${reached}`,
+          lights: now.failed.sides.map((side) =>
+            side === 'mine' ? 'left' : 'right',
+          ),
+        }
+      : undefined;
   return {
     scene,
+    failure,
+    outAt,
     now,
     /** All that happened until now, in its order. */
-    past: beats.slice(0, reached),
+    past,
     over,
     skip: () => setSkipped(run.id),
     again: () => {

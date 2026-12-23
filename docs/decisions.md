@@ -254,21 +254,29 @@ The shop has a new check with it. An instrument whose published limits do not co
 
 **Decision.** The first screen asks for a game. The visitor packs a kit by tapping, their AI packs another from the same list, and one real past night tests both. The shop counts the points and names the winner. Having a kit planned without a game is a link below the one button, so D12 and D19 stay true from there on.
 
-![The night on Mount Aragats, on a laptop and a phone](screenshots/worst-night.jpg)
+![An instrument that stops on Mount Aragats, on a laptop and a phone](screenshots/test-night.jpg)
 
 **The rules.** Each path has a mission: ten questions, one instrument for each, and limits on price and weight. An answer brings its points at every stop that its instrument reached, and questions about water only at water. An instrument stops for good at the first stop that is colder than its published limit. More points win, then the cheaper kit, then the lighter one.
 
-**Why these points.** Every instrument measures something else, so nothing can be swapped for a tougher one, and counting only what survives would leave one kit that always wins. `balance.test.ts` tries every kit within the limits. On each path 8 to 13 kits come within 10% of the best, and at least three of them are quite different. An average full kit gets about two thirds. Twenty-four simple rules, such as the most points for the money among what works at -10 °C, get 95% at most. A first set of missions failed here: one of those rules packed the best kit on two paths.
+**Why these points.** Every instrument measures something else, so nothing can be swapped for a tougher one, and counting only what survives would leave one kit that always wins. `balance.test.ts` tries every kit within the limits and asks for this:
+
+- **A real choice.** On each path 9 to 14 kits come within 10% of the best, and at least three of them are quite different. An average full kit gets about 70%. Twenty-four simple rules, such as the most points for the money among what works at -10 °C, get 94% at most.
+- **Something to lose.** 84 to 91% of the full kits have a failure that costs points, and so do 71 to 78% of the good ones. A full kit loses 1.2 to 1.9 instruments in a night.
+- **Both limits count.** Often the weight is what keeps an instrument out, and not only the price.
+
+Two sets of missions failed before: in the first, one simple rule packed the best kit on two paths. In the second, most kits on Mount Aragats lost nothing.
 
 **Both know the same.** The AI gets the sheet that the visitor sees, and neither is told how cold it gets. Who plays a path again has seen its night, so the other side is told of it too. The page says what the best kit would have brought, but not which it was.
 
-**The worst night is not the coldest.** On the coldest nights of Mount Aragats most instruments stop at the first stop, and nothing is left to play. The worst night is the one of 3,652 that stops the most instruments after they set off, and of several the one with the coldest stop. The page says so. Wind stops nothing, since no gust came near a published limit, and neither does rain, since no limit speaks of it. Battery hours are left out as well: they would have stopped nothing that the cold did not.
+**The night is called what it is.** It catches the most instruments: of 3,652 nights, no other stops more of them after they set off, and of several it is the one with the coldest stop. It is not the coldest night, and the page does not call it the worst. On the coldest nights of Mount Aragats, at about -36 °C, most instruments stop at the first stop, and nothing is left to play. Wind stops nothing, since no gust came near a published limit, and neither does rain, since no limit speaks of it. Battery hours are left out as well: they would have stopped nothing that the cold did not.
 
-**Where the night comes from.** `scripts/find-worst-nights.ts` asked Open-Meteo's archive once, for 2016 to 2025, and wrote three nights down. A weather model worked these values out, and the page never calls them measured. They are under CC BY 4.0 and credited beside the numbers. The site asks for no past weather.
+**A failure is the moment to watch.** The map shows it at its stop: a ring, a light that gutters, the instrument with its limit and the temperature, what it costs and whether the lead changes. Ahead is who gets more in the end if nothing else stops, so the board shows what each kit can still reach. The printed map has the same without the ring, the words stand beside the map for a screen reader, and a list below the result has every failure for a visitor who asked for less motion.
+
+**Where the night comes from.** `scripts/find-test-nights.ts` asked Open-Meteo's archive once, for 2016 to 2025, and wrote three nights down. A weather model worked these values out, and the page never calls them measured. They are under CC BY 4.0 and credited beside the numbers. The site asks for no past weather.
 
 **The night looks like no forecast.** It has colours of its own in both themes, its date in place of the title, and a clock. The ground is white above the height at which it froze at that hour, worked out from the lowest and the highest stop.
 
-**Free answers.** The AI's kit takes one request, and one more if the shop refuses it. The night takes none. When the AI fails or is stopped, the visitor's kit stays, and fixed rules can play instead. They are named as no AI. They do not think of the cold, and beat 57 to 75% of the full kits, so that a visitor who does think of it can win.
+**Free answers.** The AI's kit takes one request, and one more if the shop refuses it. The night takes none. When the AI fails or is stopped, the visitor's kit stays, and fixed rules can play instead. They are named as no AI. They do not think of the cold, and beat 48 to 67% of the full kits, so that a visitor who does think of it can win.
 
 **Reserving** stays what it was: a kit goes through today's forecast, the passkey, and a second person above $500. The game itself reserves nothing.
 
