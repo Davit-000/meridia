@@ -5,6 +5,7 @@ import {Text} from '#/components/common/text';
 import {GUIDES, MENU, RESERVATIONS} from '#/components/layout/site-pages';
 import {TextLink} from '#/components/router/text-link';
 import {Separator} from '#/components/ui/separator';
+import {QUICKSTART_URL} from '#/utils/ai-connect-links';
 import {REPOSITORY_URL} from '#/utils/source-code';
 
 const PAGES = [...MENU.flatMap(({pages}) => pages), GUIDES, RESERVATIONS];
@@ -24,9 +25,13 @@ export const SiteFooter: FC = () => (
         Meridian is a demonstration shop. Nothing is sold and nothing is
         charged.
       </Text>
-      <Text variant="small">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <ExternalLink href={QUICKSTART_URL}>Add this to your site</ExternalLink>
+        <TextLink to="/for-tensorpass" className="text-sm">
+          For the TensorPass team
+        </TextLink>
         <ExternalLink href={REPOSITORY_URL}>Source code</ExternalLink>
-      </Text>
+      </div>
     </div>
   </footer>
 );
