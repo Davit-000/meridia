@@ -1,10 +1,4 @@
-import {
-  createHash,
-  generateKeyPairSync,
-  randomBytes,
-  sign
-  
-} from 'node:crypto';
+import {createHash, generateKeyPairSync, randomBytes, sign} from 'node:crypto';
 import type {KeyObject} from 'node:crypto';
 import {isoCBOR} from '@simplewebauthn/server/helpers';
 

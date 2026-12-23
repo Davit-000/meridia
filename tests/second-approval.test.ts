@@ -321,6 +321,25 @@ describe('deciding', () => {
   });
 });
 
+it('settles a decision and a new request that come at once', async () => {
+  for (let round = 0; round < 5; round += 1) {
+    await emptyDb();
+    const {secret} = await ask();
+    const token = tokenFor('ana', TWO_SEISMOGRAPHS);
+    const [decided, asked] = await Promise.all([
+      decideRequest('ben', secret, 'approve'),
+      askSecondPerson('ana', TWO_SEISMOGRAPHS, token),
+    ]);
+
+    // Whichever came first, the kit is reserved or the request was replaced.
+    expect(['approved', 'withdrawn']).toContain(decided.state);
+    expect(await listReservations('ana')).toHaveLength(
+      decided.state === 'approved' ? 1 : 0,
+    );
+    expect((await readOwnRequest('ana', asked.id))?.state).toBe('waiting');
+  }
+});
+
 describe('ending without a decision', () => {
   it('expires after ten minutes, also for someone who has it open', async () => {
     const {id, secret} = await ask();
