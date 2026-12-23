@@ -8,6 +8,7 @@ import {PlainLink} from '#/components/router/plain-link';
 import {AskButton} from '#/features/assistant/views/ask-button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {guideBySlug} from '#/features/guides/data/guides';
+import {pageMeta} from '#/utils/page-meta';
 
 export const Route = createFileRoute('/_site/guides/$slug')({
   loader: ({params}) => {
@@ -17,10 +18,7 @@ export const Route = createFileRoute('/_site/guides/$slug')({
   },
   head: ({loaderData}) => ({
     meta: loaderData
-      ? [
-          {title: `${loaderData.title} | Meridian`},
-          {name: 'description', content: loaderData.summary},
-        ]
+      ? pageMeta({title: loaderData.title, description: loaderData.summary})
       : [],
   }),
   component: GuidePage,

@@ -1,10 +1,13 @@
 import type {LinkProps} from '@tanstack/react-router';
 
+import {KIT_FOR_TWO} from '#/features/second-approval/data/class-kit';
+
 type TourStop = Readonly<{
   title: string;
   text: string;
   /** Where it happens, and the button that leads there from another page. */
   to: LinkProps['to'];
+  hash?: string;
   open: string;
 }>;
 
@@ -17,9 +20,16 @@ export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   },
   {
     title: 'Reserve a kit with a passkey',
-    text: 'Below the result, press Reserve this kit under one that suits today’s forecast. Or have a kit planned for today, without a game. Your device confirms it, and the server signs a token for that kit alone, good for one use. No AI can reserve without you, and nothing is charged. Above $500 it also takes a second person, which you can try under Reservations.',
-    to: '/',
-    open: 'Back to the game',
+    text: 'Now without a game: press Plan my kit, and an AI packs for today while the map shows what the shop finds out. Then press Reserve this kit. Your device confirms it, and the server signs a token for that kit alone, good for one use. No AI can reserve without you, and nothing is charged.',
+    to: '/planner',
+    open: 'Open the planner',
+  },
+  {
+    title: 'Ask a second person',
+    text: 'A kit above $500 takes two people. Press Reserve it with someone and let them scan the code, or rehearse both sides here if you are alone.',
+    to: '/reservations',
+    hash: KIT_FOR_TWO,
+    open: 'Show me that kit',
   },
   {
     title: 'Now try to rob the shop',

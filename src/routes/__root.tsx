@@ -24,7 +24,7 @@ type RouterContext = Readonly<{
 
 const TITLE = 'Meridian Instruments';
 const DESCRIPTION =
-  'Field instruments for ridges, rivers and coasts. An AI plans your kit for a real path, and the shop checks it against the real heights and today’s forecast.';
+  'Field instruments for ridges, rivers and coasts. Pack a kit against your own AI, have one planned for a real path, or try to rob the shop.';
 
 /** Previews of a shared link need whole addresses. */
 const origin = createIsomorphicFn()
@@ -36,10 +36,7 @@ const sharing = (path: string) => {
   return [
     {property: 'og:type', content: 'website'},
     {property: 'og:site_name', content: 'Meridian'},
-    {
-      property: 'og:title',
-      content: 'Pick a real path. Watch the AI pack for it.',
-    },
+    {property: 'og:title', content: TITLE},
     {property: 'og:description', content: DESCRIPTION},
     {property: 'og:url', content: origin() + path.replace(/(?<=.)\/$/, '')},
     {property: 'og:image', content: image},

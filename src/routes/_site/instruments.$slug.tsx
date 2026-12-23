@@ -25,6 +25,7 @@ import {guidesFor} from '#/features/guides/data/guides';
 import {GuideList} from '#/features/guides/views/guide-list';
 import {ReserveKitButton} from '#/features/reservations/views/reserve-kit-button';
 import {formatPrice} from '#/utils/format';
+import {pageMeta} from '#/utils/page-meta';
 
 export const Route = createFileRoute('/_site/instruments/$slug')({
   loader: async ({context, params}) => {
@@ -35,10 +36,7 @@ export const Route = createFileRoute('/_site/instruments/$slug')({
   },
   head: ({loaderData}) => ({
     meta: loaderData
-      ? [
-          {title: `${loaderData.name} | Meridian`},
-          {name: 'description', content: loaderData.summary},
-        ]
+      ? pageMeta({title: loaderData.name, description: loaderData.summary})
       : [],
   }),
   component: InstrumentPage,
@@ -56,7 +54,7 @@ function InstrumentPage() {
       <PageHeader
         title={name}
         description={instrument.summary}
-        parent={<PlainLink to="/">Catalog</PlainLink>}
+        parent={<PlainLink to="/catalog">Shop</PlainLink>}
       />
       <div className="max-w-3xl">
         <MeasureScale measure={instrument.measure} width={640} />

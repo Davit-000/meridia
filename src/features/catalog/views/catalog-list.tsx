@@ -47,7 +47,7 @@ export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) =>
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <ButtonLink to="/" variant="outline" resetScroll={false}>
+        <ButtonLink to="/catalog" variant="outline" resetScroll={false}>
           Clear all filters
         </ButtonLink>
       </EmptyContent>
