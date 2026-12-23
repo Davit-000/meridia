@@ -51,6 +51,18 @@ _Avoid_: Drone, cursor
 What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models.
 _Avoid_: Trial, credits
 
+**Attack**:
+One of six fixed ways in which the page **Rob us** tries to get a **Kit** without the **Visitor's** passkey.
+_Avoid_: Hack, exploit
+
+**Defence**:
+One check that a **Reservation** has to pass. There are seven, two in the browser and five on the server.
+_Avoid_: Barrier, wall
+
+**Hidden order**:
+An instruction that a **Visitor** puts into a **Guide** to fool an AI. It exists in their tab only.
+_Avoid_: Prompt injection, payload
+
 **Scripted wallet**:
 The stand-in for a **Visitor** without an AI account. It answers from fixed rules.
 _Avoid_: Mock, fake AI

@@ -57,6 +57,12 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
     file: 'features/shop-tools/utils/guards.ts',
   },
   {
+    part: 'Rob the shop',
+    does: 'Real attacks on the approvals: a hidden order for the visitor’s AI, then forged, swapped and used approvals for the server.',
+    api: 'runConversation, McpToolSource',
+    file: 'features/raid/utils/fool-ai.ts',
+  },
+  {
     part: 'Discovery',
     does: 'A server card and a catalog file let the TensorPass app find the shop’s tools.',
     api: 'MCP Server Card, AI Catalog',

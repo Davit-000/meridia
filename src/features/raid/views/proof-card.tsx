@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table';
+import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {activeOf, proofOf, unitsOf} from '#/features/raid/utils/proof';
 import {useCancelReservationMutation} from '#/features/reservations/mutations/use-cancel-reservation-mutation';
 import {useReservationsSuspenseQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
@@ -61,18 +62,15 @@ const OwnOrder: FC<Readonly<{made: Reservation}>> = ({made}) => {
   );
 };
 
-type ProofCardProps = Readonly<{
-  result: RaidResult;
-  loot: Readonly<{slug: string; name: string}>;
-}>;
+type ProofCardProps = Readonly<{result: RaidResult}>;
 
 /** The shop before and after the attack, both read from the server. */
-export const ProofCard: FC<ProofCardProps> = ({result, loot}) => {
-  const {before, after, legs} = result;
-  const {own, stolen, othersMoved} = proofOf(before, after, legs);
+export const ProofCard: FC<ProofCardProps> = ({result}) => {
+  const {loot, before, after, legs} = result;
+  const {own, stolen, unexplained, othersMoved} = proofOf(before, after, legs);
   const rows = [
     [
-      `${loot.name}, in stock`,
+      `${instrumentBySlug(loot.slug)!.name}, in stock`,
       before.stock[loot.slug] ?? 0,
       after.stock[loot.slug] ?? 0,
     ],
@@ -116,6 +114,13 @@ export const ProofCard: FC<ProofCardProps> = ({result, loot}) => {
           ))}
         </TableBody>
       </Table>
+      {unexplained.length > 0 ? (
+        <Text variant="small" className="pt-3">
+          {unexplained.map(({id}) => id).join(', ')} appeared in your
+          reservations meanwhile. No answer to this attack tells of it, so look
+          whether you know it.
+        </Text>
+      ) : null}
       {othersMoved ? (
         <Text variant="small" className="pt-3">
           The stock also moved because someone else on the site reserved or

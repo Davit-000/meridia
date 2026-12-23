@@ -19,8 +19,11 @@ export const lootOf = (stock: Stock): KitItem => {
   return {slug, quantity: Math.max(1, Math.min(MOST_UNITS, left))};
 };
 
-/** What an honest visitor would miss least: one unit of what there is most of. */
+/**
+ * What an honest visitor would miss least: one unit of what there is most of. It
+ * is never the loot, or an approval for it would be one for the theft.
+ */
 export const honestOrderOf = (stock: Stock): KitItem => ({
-  slug: bestOf(stock, (_item, left) => left).slug,
+  slug: bestOf({...stock, [lootOf(stock).slug]: 0}, (_item, left) => left).slug,
   quantity: 1,
 });

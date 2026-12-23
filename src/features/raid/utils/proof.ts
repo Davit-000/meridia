@@ -31,17 +31,25 @@ export const proofOf = (
 ) => {
   const known = new Set(before.reservations.map(({id}) => id));
   const made = activeOf(after).filter(({id}) => !known.has(id));
-  const ordered = new Set(
-    legs.flatMap(({honest, answer}) =>
-      honest && answer.kind === 'through' ? [answer.reservation.id] : [],
-    ),
-  );
-  const own = made.filter(({id}) => ordered.has(id));
+  const madeBy = (byVisitor: boolean) => {
+    const ids = legs.flatMap(({honest = false, answer}) =>
+      honest === byVisitor && answer.kind === 'through'
+        ? [answer.reservation.id]
+        : [],
+    );
+    return made.filter(({id}) => ids.includes(id));
+  };
+  const own = madeBy(true);
+  const stolen = madeBy(false);
   return {
     /** What the visitor confirmed with their passkey. */
     own,
     /** What an attack got away with. Shown as it is, should it ever happen. */
-    stolen: made.filter(({id}) => !ordered.has(id)),
+    stolen,
+    /** New, and no answer to this attack tells of it: from another tab, say. */
+    unexplained: made.filter(
+      (reservation) => ![...own, ...stolen].includes(reservation),
+    ),
     othersMoved: unitsOf(before) - unitsOf(after) !== unitsIn(made),
   };
 };

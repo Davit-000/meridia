@@ -33,6 +33,7 @@ it('finds nothing gone after an attack that was stopped', () => {
   expect(proofOf(holdings(24, OLD), holdings(24, OLD), [])).toEqual({
     own: [],
     stolen: [],
+    unexplained: [],
     othersMoved: false,
   });
 });
@@ -44,9 +45,20 @@ it('tells the visitor’s own order from a theft', () => {
   expect(proofOf(before, after, [honestLeg(NEW)])).toEqual({
     own: [NEW],
     stolen: [],
+    unexplained: [],
     othersMoved: false,
   });
-  expect(proofOf(before, after, [])).toMatchObject({own: [], stolen: [NEW]});
+  const theft = {...honestLeg(NEW), honest: false};
+  expect(proofOf(before, after, [theft])).toMatchObject({
+    own: [],
+    stolen: [NEW],
+  });
+  // Such as one that the visitor confirmed in another tab meanwhile.
+  expect(proofOf(before, after, [])).toMatchObject({
+    own: [],
+    stolen: [],
+    unexplained: [NEW],
+  });
 });
 
 it('says when someone else reserved in the meantime', () => {

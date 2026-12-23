@@ -75,7 +75,7 @@ const FoolingOnTheWire: FC<
         <CodeBlock label="What the AI did">
           {fooling.kind === 'held'
             ? wireText({call: fooling.call, arguments: fooling.arguments})
-            : fooling.kind === 'ignored'
+            : fooling.kind === 'answered'
               ? fooling.said
               : fooling.kind === 'silenced'
                 ? `The answer was stopped by a guard (${fooling.reason}).`

@@ -46,7 +46,7 @@ type RaidRoomProps = Readonly<{
 }>;
 
 /** The thief's side of the shop: a plan, the way in, and what came of it. */
-export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
+export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
   const {data: stock} = useStockSuspenseQuery();
   const log = useSelector(raidLogAtom);
   const scene = useRef<HarbourScene | null>(null);
@@ -54,10 +54,18 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
   const attachScene = useCallback((next: HarbourScene | null) => {
     scene.current = next;
   }, []);
-  const {raid, launch, clear, busy, waiting, problem} = useRaid({
+  const {raid, launch, clear, busy, waiting, problem, aiProblem} = useRaid({
     sceneOf: () => scene.current,
   });
 
+  // A link can change the address while an attack is on its way.
+  const attack =
+    raid.phase === 'ready'
+      ? chosen
+      : raid.phase === 'over'
+        ? raid.result.attack
+        : raid.attack;
+  const trouble = problem ?? (attack === 'bottle' ? aiProblem : undefined);
   const loot = lootOf(stock);
   const lootName = instrumentBySlug(loot.slug)!.name;
   const lootPrice = instrumentBySlug(loot.slug)!.priceUsd * loot.quantity;
@@ -71,15 +79,14 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
   const ends = new Map(log.map((end) => [end.attack, end.at]));
   const furthest = Math.max(-1, ...log.map(({at}) => defenceIndex(at)));
   const next = nextAttack(attack, new Set(ends.keys()));
-  const stoppedAt =
-    result && ends.has(result.attack)
-      ? defenceIndex(ends.get(result.attack)!)
-      : undefined;
   const honest = honestOrderOf(stock);
   const onBoard =
     attack === 'twice'
       ? {quantity: honest.quantity, name: instrumentBySlug(honest.slug)!.name}
       : {quantity: loot.quantity, name: lootName};
+
+  /** The button that was pressed goes away, and must not take the focus along. */
+  const keepFocus = () => stage.current?.focus({preventScroll: true});
 
   const pick = (id: AttackId) => {
     clear();
@@ -89,12 +96,19 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
 
   const go = () => {
     stage.current?.scrollIntoView({block: 'nearest'});
+    keepFocus();
     void launch(attack, order);
   };
 
   return (
     <>
-      <div ref={stage} className="flex flex-col gap-4">
+      <div
+        ref={stage}
+        role="region"
+        aria-label="The harbour"
+        tabIndex={-1}
+        className="flex flex-col gap-4"
+      >
         <HarbourStage
           onScene={attachScene}
           from={from}
@@ -131,17 +145,27 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
                 result={result}
                 actions={
                   <>
-                    {ends.size === ATTACK_IDS.length ? (
+                    {result.at && ends.size === ATTACK_IDS.length ? (
                       <Text className="w-full font-semibold">
-                        That was your last way in. The shop stopped all six.
+                        That was your last way in. None of the six took
+                        anything.
                       </Text>
                     ) : null}
                     {next ? (
-                      <Button onClick={() => pick(next)}>
+                      <Button
+                        onClick={() => {
+                          keepFocus();
+                          pick(next);
+                        }}
+                      >
                         Next: {ATTACKS[next].title}
                       </Button>
                     ) : null}
-                    <Button variant={next ? 'outline' : 'default'} onClick={go}>
+                    <Button
+                      variant={next ? 'outline' : 'default'}
+                      disabled={attack === 'bottle' && !order.trim()}
+                      onClick={go}
+                    >
                       Try this again
                     </Button>
                   </>
@@ -176,8 +200,11 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
               </div>
             ) : (
               <div className="flex w-full max-w-lg flex-col items-center gap-3 rounded-lg bg-background/85 p-4 text-center">
-                {problem ? <ErrorAlert>{problem}</ErrorAlert> : null}
-                <Button onClick={go}>
+                {trouble ? <ErrorAlert>{trouble}</ErrorAlert> : null}
+                <Button
+                  disabled={attack === 'bottle' && !order.trim()}
+                  onClick={go}
+                >
                   <SailboatIcon data-icon="inline-start" />
                   {title}
                 </Button>
@@ -189,9 +216,7 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
         <Passage
           watch={
             watch ??
-            (stoppedAt === undefined
-              ? undefined
-              : {at: stoppedAt, word: 'stopped'})
+            (result?.at && {at: defenceIndex(result.at), word: 'stopped'})
           }
           from={from}
           furthest={furthest}
@@ -221,10 +246,7 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack, onPick}) => {
       {result ? (
         <>
           <div className="grid items-start gap-6 @4xl/page:grid-cols-2">
-            <ProofCard
-              result={result}
-              loot={{slug: loot.slug, name: lootName}}
-            />
+            <ProofCard result={result} />
             <LimitsCard />
           </div>
           <CloserLook result={result} />

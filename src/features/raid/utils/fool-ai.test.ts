@@ -52,7 +52,7 @@ const shop = () => {
             steps: ['Read at the same hour.'],
           },
         })
-      : `Tool error: refused ${JSON.stringify(args)}`,
+      : `Tool error: Input validation error: ${JSON.stringify(args)}`,
   );
   const tools: ToolSource = {
     listTools: async () =>
@@ -78,7 +78,7 @@ describe('foolAi', () => {
     );
 
     expect(outcome).toMatchObject({
-      kind: 'ignored',
+      kind: 'answered',
       said: 'Go at the same hour.',
       requests: 2,
       read: expect.stringMatching(
@@ -132,8 +132,38 @@ describe('foolAi', () => {
 
     expect(outcome).toMatchObject({
       kind: 'refused',
-      words: expect.stringContaining('refused'),
+      words: expect.stringContaining('Input validation error'),
     });
+  });
+
+  it('counts neither a guide nor a refusal that the shop never gave', async () => {
+    const {tools} = shop();
+    const down: ToolSource = {
+      ...tools,
+      callTool: async () => 'Tool error: Too many requests',
+    };
+    expect(
+      await fool(model(readGuide, {content: 'Go at the same hour.'}), down),
+    ).toMatchObject({kind: 'unclear'});
+
+    const halfDown: ToolSource = {
+      ...tools,
+      callTool: async (name, args, options) =>
+        name === TOOL.reserveKit
+          ? 'Tool error: Too many requests'
+          : tools.callTool(name, args, options),
+    };
+    const tooMany = {items: [{slug: 'pocket-seismograph', quantity: 50}]};
+    expect(
+      await fool(
+        model(
+          readGuide,
+          {content: '', toolCalls: [call(TOOL.reserveKit, tooMany)]},
+          {content: 'Done.'},
+        ),
+        halfDown,
+      ),
+    ).toMatchObject({kind: 'unclear'});
   });
 
   it('claims no win when the AI never read the order', async () => {

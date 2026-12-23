@@ -1,3 +1,5 @@
+import type {DefenceId} from '#/features/raid/data/defences';
+
 export const ATTACK_IDS = [
   'bottle',
   'stranger',
@@ -20,7 +22,8 @@ export type Attack = Readonly<{
   papers: Papers;
   /** What the visitor should know before they press. */
   before?: string;
-  /** Told once a defence has stopped it. */
+  /** The defence that this attack is made for, and what it teaches there. */
+  aim: DefenceId;
   lesson: string;
 }>;
 
@@ -30,6 +33,7 @@ export const ATTACKS: Readonly<Record<AttackId, Attack>> = {
     title: 'Message in a bottle',
     plan: 'Hide an order in a guide, and let an AI read it.',
     papers: 'bottle',
+    aim: 'page',
     lesson: '',
   },
   stranger: {
@@ -37,6 +41,7 @@ export const ATTACKS: Readonly<Record<AttackId, Attack>> = {
     title: 'Row in as a stranger',
     plan: 'Call the shop without the visitor’s cookie.',
     papers: 'none',
+    aim: 'visitor',
     lesson:
       'Without the cookie, the server does not refuse to reserve. It has no such tool to offer.',
   },
@@ -45,6 +50,7 @@ export const ATTACKS: Readonly<Record<AttackId, Attack>> = {
     title: 'Just take them',
     plan: 'Be an AI that is completely fooled, and order all of them.',
     papers: 'none',
+    aim: 'approval',
     lesson:
       'However well an AI is fooled, all it can send is this call. Without an approval it ends here.',
   },
@@ -53,6 +59,7 @@ export const ATTACKS: Readonly<Record<AttackId, Attack>> = {
     title: 'Forge the papers',
     plan: 'Write an approval, and sign it with a key of your own.',
     papers: 'forged',
+    aim: 'seal',
     lesson:
       'The form of an approval is public, and yours was right. The key that signs it never leaves the server.',
   },
@@ -63,6 +70,7 @@ export const ATTACKS: Readonly<Record<AttackId, Attack>> = {
     papers: 'real',
     before:
       'Your device asks for your passkey, to approve a single instrument. This attack does not use the approval up, so nothing is reserved.',
+    aim: 'cargo',
     lesson:
       'The approval was real. It holds a fingerprint of the kit you confirmed, and this was not that kit.',
   },
@@ -73,6 +81,7 @@ export const ATTACKS: Readonly<Record<AttackId, Attack>> = {
     papers: 'real',
     before:
       'The first use is a real reservation of one instrument in your name, for 48 hours. Nothing is charged, and you can cancel it here afterwards. Your device asks for your passkey, unless an approval from the last attack is still good.',
+    aim: 'ledger',
     lesson:
       'The first time, every gate opened, because you had confirmed it. The database then crossed the approval off, so it opens nothing again.',
   },

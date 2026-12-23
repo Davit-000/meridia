@@ -19,6 +19,10 @@ const STORE_SCALE = 2.6;
 const STORE_BASE = 13;
 const FAR = 330;
 
+/** While the boat lies still, about 30 pictures a second are enough. */
+const REST_MS = 30;
+const TOO_SLOW_MS = 40;
+
 const gateAt = (index: number) => GAP * (index + 1);
 const lookoutBefore = (index: number) => gateAt(index) - GAP - 6;
 
@@ -124,7 +128,13 @@ export class HarbourScene {
   #closed = false;
   #frame = 0;
   #visible = true;
+  #asked = false;
   #now = 0;
+  #drew = false;
+  /** How long a drawn picture has lately kept the page, in milliseconds. */
+  #cost = 0;
+  /** Set for good once the machine cannot keep up. */
+  #tired = false;
 
   /** `before` is the first defence that the chosen attack meets. */
   constructor(canvas: HTMLCanvasElement, before: number) {
@@ -147,6 +157,8 @@ export class HarbourScene {
     });
     this.#seen.observe(canvas);
     this.#fit();
+    // A picture that stands still would keep the names in the wrong letters.
+    void document.fonts.ready.then(() => this.#ask());
   }
 
   close() {
@@ -177,6 +189,11 @@ export class HarbourScene {
   /** Back to the lookout before a defence, with every gate shut. */
   reset(before: number) {
     this.#hurry = this.#still || this.#closed;
+    this.turnBack(before);
+  }
+
+  /** The same for the next boat of one attack. Who hurries, still does. */
+  turnBack(before: number) {
     this.#boat = lookoutBefore(before);
     this.#lift = 1;
     this.#dark = 0;
@@ -266,14 +283,41 @@ export class HarbourScene {
     });
   }
 
+  /** Something changed, so that the next picture must not wait. */
   #ask() {
+    this.#asked = true;
+    this.#again();
+  }
+
+  #again() {
     if (this.#closed) return;
     cancelAnimationFrame(this.#frame);
     this.#frame = requestAnimationFrame((now) => this.#turn(now));
   }
 
+  /**
+   * The page comes before the sea. A machine that cannot keep up gets fewer
+   * dots, and a picture that stands still while the boat does.
+   */
+  #rest(gap: number) {
+    if (!this.#drew || this.#tired || gap > 1000) return;
+    this.#cost += (gap - this.#cost) * 0.12;
+    if (this.#cost < TOO_SLOW_MS) return;
+    this.#tired = true;
+    this.#fit();
+  }
+
   #turn(now: number) {
-    const passed = Math.min(60, now - this.#now);
+    const gap = now - this.#now;
+    const atRest = this.#tweens.length === 0 && this.#shake + this.#flash === 0;
+    if (atRest && this.#moves() && !this.#asked && gap < REST_MS) {
+      this.#drew = false;
+      this.#again();
+      return;
+    }
+    this.#rest(gap);
+    this.#asked = false;
+    const passed = Math.min(60, gap);
     this.#now = now;
     for (const tween of [...this.#tweens]) {
       const share = clamp((now - tween.begun) / tween.ms);
@@ -286,13 +330,26 @@ export class HarbourScene {
     this.#shake = Math.max(0, this.#shake - passed / 650);
     this.#flash = Math.max(0, this.#flash - passed / 900);
     if (this.#width > 0) this.#draw(this.#still ? 4000 : now);
-    const moves = !this.#still && this.#visible;
-    if (moves || this.#tweens.length > 0) this.#ask();
+    this.#drew = true;
+    if (
+      this.#moves() ||
+      this.#tweens.length > 0 ||
+      this.#shake + this.#flash > 0
+    ) {
+      this.#again();
+    }
+  }
+
+  /** Whether the sea moves by itself. */
+  #moves() {
+    return !this.#still && !this.#tired && this.#visible;
   }
 
   #fit() {
     const {clientWidth: width, clientHeight: height} = this.#canvas;
-    const density = Math.min(2, window.devicePixelRatio || 1);
+    const density = this.#tired
+      ? 0.75
+      : Math.min(2, window.devicePixelRatio || 1);
     this.#canvas.width = Math.round(width * density);
     this.#canvas.height = Math.round(height * density);
     this.#pen.setTransform(density, 0, 0, density, 0, 0);

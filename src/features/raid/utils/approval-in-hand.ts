@@ -16,7 +16,11 @@ let inHand: {token: string; order: KitItem; until: number} | undefined;
 export const approvalFor = async (order: KitItem) => {
   if (inHand && inHand.until > Date.now()) return inHand;
   const token = await traced(
-    {surface: SURFACE, name: 'Passkey', detail: JSON.stringify([order])},
+    {
+      surface: SURFACE,
+      name: 'Passkey',
+      detail: JSON.stringify({items: [order]}),
+    },
     () => confirmWithPasskey([order]),
   );
   inHand = {token, order, until: Date.now() + GOOD_FOR_MS};

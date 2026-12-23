@@ -153,3 +153,19 @@ The light only spaces out what already happened, so the chart can be a few secon
 We wrote the renderer ourselves, about 300 lines, in place of a 3D library of several hundred kilobytes. It loads after the page and adds nothing to the server's work. The server still sends the printed chart, which stays where a browser has no WebGL 2 or needs more than 40 ms for one picture. The marks are the same links in both.
 
 **Consequences:** the coast is in the code twice, as a drawing and as the heights made from it. A visitor who asked for less motion gets the island with everything in place at once.
+
+---
+
+## D15 — Visitors may try to rob the shop
+
+**Decided:** 2026-12-23
+
+**Decision.** The page `/rob-the-shop` lets a visitor attack our approvals, since a refusal they caused themselves says more than a promise. Each attack is a call to the MCP server that everything else uses. The boat passes a gate only when the server's own refusal shows that its check was passed, and an answer we do not know counts as no result.
+
+Nothing was opened for it: there is no endpoint, switch or token that the shop did not have. A real approval comes from the visitor's passkey. AI Connect spends a token only when every other check has passed, so a swapped kit leaves the approval good, and the honest order can use it afterwards.
+
+The hidden order is put into the guide's text in the page, on its way from the tool to the visitor's AI. It is in no shared guide and is not stored. The AI has the assistant's instructions, guards and approvals, and gets 3 requests at most. The scripted wallet obeys every order that it understands, and the page says so.
+
+The picture is a flat canvas of our own. It needs no 3D graphics and no library, and the list of defences below it says the same in words. On a machine that cannot keep up, it draws fewer dots and lies still between the boat's moves, so that the page stays quick.
+
+**Consequences:** the page reads the server's refusals by their words, and `tests/raid.test.ts` fails when they change. An approval of another visitor and an expired one are left out, because one visitor cannot show the first honestly, and the second takes two minutes of waiting.

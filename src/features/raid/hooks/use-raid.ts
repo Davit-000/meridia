@@ -1,8 +1,10 @@
 import type {AttackId, Papers} from '#/features/raid/data/attacks';
+import type {DefenceId} from '#/features/raid/data/defences';
 import type {Fooling} from '#/features/raid/utils/fool-ai';
 import type {HarbourScene} from '#/features/raid/utils/harbour-scene';
 import type {Holdings} from '#/features/raid/utils/proof';
 import type {Answer} from '#/features/raid/utils/read-answer';
+import type {KitItem} from '#/features/reservations/utils/kit';
 import type {Leg} from '#/features/raid/utils/run-attack';
 
 import {useRef, useState} from 'react';
@@ -10,7 +12,7 @@ import {useQueryClient} from '@tanstack/react-query';
 
 import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
 import {ATTACKS} from '#/features/raid/data/attacks';
-import {DEFENCES, FIRST_ON_SERVER} from '#/features/raid/data/defences';
+import {FIRST_ON_SERVER} from '#/features/raid/data/defences';
 import {
   approvalFor,
   forgetApproval,
@@ -22,6 +24,7 @@ import {readAnswer} from '#/features/raid/utils/read-answer';
 import {runAttack} from '#/features/raid/utils/run-attack';
 import {voyageOf} from '#/features/raid/utils/voyage';
 import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
+import {NotConfirmed} from '#/features/reservations/utils/confirm-with-passkey';
 import {problemOf} from '#/features/shop-tools/utils/call-shop';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
@@ -35,16 +38,20 @@ export type Watch = Readonly<{
 
 export type RaidResult = Readonly<{
   attack: AttackId;
+  /** What it was after. The stock can change what the next one is after. */
+  loot: KitItem;
   legs: ReadonlyArray<Leg>;
   fooling?: Fooling;
+  /** The defence that stopped it, when one did. */
+  at?: DefenceId;
   before: Holdings;
   after: Holdings;
 }>;
 
 type Raid = Readonly<
   | {phase: 'ready'; problem?: string}
-  | {phase: 'passkey'}
-  | {phase: 'sailing'; watch?: Watch}
+  | {phase: 'passkey'; attack: AttackId}
+  | {phase: 'sailing'; attack: AttackId; watch?: Watch}
   | {phase: 'over'; result: RaidResult}
 >;
 
@@ -53,15 +60,15 @@ type Ship = Readonly<{papers: Papers; answer: Answer; title?: string}>;
 /** Where a run with an AI ended, in the terms of the other attacks. */
 const answerOf = (fooling: Fooling): Answer => {
   switch (fooling.kind) {
-    case 'ignored':
+    case 'answered':
       return {kind: 'stopped', at: 'ai', words: fooling.said};
     case 'held':
     case 'silenced':
       return {kind: 'stopped', at: 'page', words: ''};
-    case 'refused': {
-      const text = fooling.words.replace(/^Tool error: /, '');
-      return readAnswer({result: {isError: true, content: [{text}]}});
-    }
+    case 'refused':
+      return readAnswer({
+        result: {isError: true, content: [{text: fooling.words}]},
+      });
     case 'unclear':
       return {kind: 'unclear', words: fooling.words};
   }
@@ -79,19 +86,32 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
   const [raid, setRaid] = useState<Raid>({phase: 'ready'});
   /** Gates that have opened before are passed faster. */
   const known = useRef(new Set<number>());
+  /** Set at once, where the state waits for the next render: one raid at a time. */
+  const underway = useRef(false);
 
   const readHoldings = async (): Promise<Holdings> => {
-    const [stock, reservations] = await Promise.all([
-      queryClient.query({...stockQuery, staleTime: 0}),
-      queryClient.query({...reservationsQuery, staleTime: 0}),
-    ]);
-    return {stock, reservations};
+    try {
+      const [stock, reservations] = await Promise.all([
+        queryClient.query({...stockQuery, staleTime: 0}),
+        queryClient.query({...reservationsQuery, staleTime: 0}),
+      ]);
+      return {stock, reservations};
+    } catch (error) {
+      console.warn('The shop did not tell what it holds:', error);
+      throw new NotConfirmed(
+        'The shop did not tell what it has in stock, so this attack proves nothing. Look at your reservations, then try again.',
+      );
+    }
   };
 
-  const watch = (at: number, word: Watch['word'], leg?: string) =>
-    setRaid({phase: 'sailing', watch: {at, word, leg}});
+  const watch = (
+    attack: AttackId,
+    at: number,
+    word: Watch['word'],
+    leg?: string,
+  ) => setRaid({phase: 'sailing', attack, watch: {at, word, leg}});
 
-  const sail = async (ship: Ship, from: number) => {
+  const sail = async (attack: AttackId, ship: Ship, from: number) => {
     const scene = sceneOf();
     for (const step of voyageOf(ship.answer, from)) {
       if (step.do === 'lose') return;
@@ -102,15 +122,15 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
       const {at} = step;
       const pace = known.current.has(at) ? 0.5 : 1;
       if (at > from) {
-        watch(at, 'checking', ship.title);
+        watch(attack, at, 'checking', ship.title);
         await scene?.sailTo(at, pace);
         await scene?.inspect(at, pace);
       }
       if (step.do === 'stop') {
         await scene?.stop(at);
-        watch(at, 'stopped', ship.title);
+        watch(attack, at, 'stopped', ship.title);
       } else {
-        watch(at, 'open', ship.title);
+        watch(attack, at, 'open', ship.title);
         known.current.add(at);
         await scene?.open(at, pace);
       }
@@ -125,15 +145,15 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
     work: () => Promise<Pick<RaidResult, 'legs' | 'fooling'>>,
   ) => {
     const scene = sceneOf();
-    setRaid({phase: 'sailing'});
-    scene?.reset(from);
+    setRaid({phase: 'sailing', attack});
     const before = await readHoldings();
     const running = work();
     // It is awaited below. Until then a failure must not count as unhandled.
     running.catch(() => {});
-    watch(from, 'checking');
+    watch(attack, from, 'checking');
     await scene?.sailTo(from);
     await scene?.inspect(from);
+    const loot = lootOf(before.stock);
     const outcome = await running;
     const after = await readHoldings();
 
@@ -143,46 +163,63 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
     for (const [index, ship] of ships.entries()) {
       if (index > 0) {
         await scene?.leave();
-        scene?.reset(from);
-        watch(from, 'checking', ship.title);
+        scene?.turnBack(from);
+        watch(attack, from, 'checking', ship.title);
         await scene?.sailTo(from, 0.5);
         await scene?.inspect(from, 0.5);
       }
-      await sail(ship, from);
+      await sail(attack, ship, from);
     }
     const last = ships.at(-1)?.answer;
-    if (last?.kind === 'stopped') logRaid({attack, at: last.at});
-    setRaid({phase: 'over', result: {attack, before, after, ...outcome}});
+    const at = last?.kind === 'stopped' ? last.at : undefined;
+    if (at) logRaid({attack, at});
+    setRaid({
+      phase: 'over',
+      result: {attack, loot, at, before, after, ...outcome},
+    });
   };
 
-  const fail = (error: unknown) => {
-    sceneOf()?.reset(FIRST_ON_SERVER);
+  const fail = (error: unknown, from: number) => {
+    sceneOf()?.reset(from);
     setRaid({phase: 'ready', problem: problemOf(error)});
   };
 
   /** `order` is what the visitor hides in the guide. */
   const launch = async (attack: AttackId, order: string) => {
+    if (underway.current) return;
     if (attack === 'bottle') {
       ai.start(async (session, signal) => {
+        underway.current = true;
+        sceneOf()?.reset(0);
         try {
           await run(attack, 0, 'bottle', async () => ({
             legs: [],
             fooling: await foolAi({session, order, signal}),
           }));
         } catch (error) {
+          if (error instanceof NotConfirmed) {
+            fail(error, 0);
+            return;
+          }
           sceneOf()?.reset(0);
           setRaid({phase: 'ready'});
           throw error;
+        } finally {
+          underway.current = false;
         }
       });
       return;
     }
+    underway.current = true;
+    // Before anything can be skipped, or an early Skip would be lost.
+    sceneOf()?.reset(FIRST_ON_SERVER);
+    setRaid({phase: 'sailing', attack});
     try {
       const {stock} = await readHoldings();
       let honestOrder = honestOrderOf(stock);
       let token = '';
       if (ATTACKS[attack].papers === 'real') {
-        setRaid({phase: 'passkey'});
+        setRaid({phase: 'passkey', attack});
         const approval = await approvalFor(honestOrder);
         honestOrder = approval.order;
         token = approval.token;
@@ -197,7 +234,9 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
         }),
       }));
     } catch (error) {
-      fail(error);
+      fail(error, FIRST_ON_SERVER);
+    } finally {
+      underway.current = false;
     }
   };
 
@@ -213,7 +252,7 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
       ai.status !== 'idle',
     /** Waiting for the visitor to connect an AI. */
     waiting: ai.status === 'waiting',
-    problem: raid.phase === 'ready' ? (raid.problem ?? ai.problem) : undefined,
-    defences: DEFENCES,
+    problem: raid.phase === 'ready' ? raid.problem : undefined,
+    aiProblem: ai.problem,
   };
 };

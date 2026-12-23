@@ -34,11 +34,14 @@ export const Passage: FC<PassageProps> = ({watch, from, furthest}) => (
           <Badge
             title={asks}
             variant={stopped ? 'default' : passed ? 'secondary' : 'outline'}
-            className={cn(watch && index < from && 'opacity-50')}
+            className={cn(
+              watch && index < from && 'border-dashed text-muted-foreground',
+            )}
           >
             {name}
             <span className="sr-only">
               , {side === 'browser' ? 'in your browser' : 'on the server'}
+              {watch && index < from ? ', not on this way' : ''}
               {stopped ? ', stopped you here' : passed ? ', let you pass' : ''}
               {index === furthest ? ', the furthest you have come' : ''}
             </span>

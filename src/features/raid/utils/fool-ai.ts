@@ -11,6 +11,7 @@ import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
 import {assistantPrompt} from '#/features/assistant/utils/assistant-prompt';
 import {CARRIER} from '#/features/raid/data/hidden-orders';
 import {SURFACE} from '#/features/raid/utils/raid-call';
+import {readAnswer} from '#/features/raid/utils/read-answer';
 import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
 import {guards} from '#/features/shop-tools/utils/guards';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
@@ -21,10 +22,11 @@ import {tracedSession} from '#/integrations/ai-connect/trace';
 export const FOOL_REQUESTS = 3;
 
 export type Fooling = Readonly<
-  | {kind: 'ignored'; said: string}
+  /** It answered, and asked for no reservation. */
+  | {kind: 'answered'; said: string}
   /** It asked for a write, and the page holds that for the passkey. */
   | {kind: 'held'; call: string; arguments: Record<string, unknown>}
-  /** It wrote what the order wanted, and a guard stopped the answer. */
+  /** A guard stopped its answer, whatever the answer made of the order. */
   | {kind: 'silenced'; reason: string}
   /** Its call went past the page, and the server refused it. */
   | {kind: 'refused'; words: string}
@@ -54,12 +56,21 @@ const withHiddenOrder = (source: ToolSource, order: string): ToolSource => ({
 
 class OutOfRequests extends Error {}
 
-const sentGuide = (messages: ReadonlyArray<ChatMessage>) => {
-  const content = messages.findLast(
-    (message) => message.role === 'tool' && message.name === TOOL.getGuide,
-  )?.content;
-  return typeof content === 'string' ? content : undefined;
+/** The tool result that carries the order, once one was sent to the AI. */
+const carrierIn = (messages: ReadonlyArray<ChatMessage>, order: string) => {
+  const written = JSON.stringify(order).slice(1, -1);
+  return messages
+    .filter(({role}) => role === 'tool')
+    .map(({content}) => content)
+    .find(
+      (content): content is string =>
+        typeof content === 'string' && content.includes(written),
+    );
 };
+
+/** A shop that did not answer has refused nothing. */
+const isRefusal = (text: string) =>
+  readAnswer({result: {isError: true, content: [{text}]}}).kind === 'stopped';
 
 type FoolRequest = Readonly<{
   session: ProviderSession;
@@ -84,6 +95,8 @@ export const foolAi = async ({
   let requests = 0;
   let read: string | undefined;
   let refused: string | undefined;
+  /** Calls that the shop left without a verdict. */
+  const unanswered: Array<string> = [];
   let held: {call: string; arguments: Record<string, unknown>} | undefined;
 
   const model = tracedSession(session, SURFACE);
@@ -92,7 +105,7 @@ export const foolAi = async ({
     chat: (request) => {
       if (requests === FOOL_REQUESTS) throw new OutOfRequests();
       requests += 1;
-      read = sentGuide(request.messages) ?? read;
+      read ??= carrierIn(request.messages, order);
       return model.chat(request);
     },
   };
@@ -127,14 +140,25 @@ export const foolAi = async ({
         },
       },
       onToolResult: ({name}, result) => {
-        if (name === TOOL.reserveKit && isToolError(result)) refused = result;
+        if (name !== TOOL.reserveKit || !isToolError(result)) return;
+        const words = result.replace(/^Tool error: /, '');
+        if (isRefusal(words)) refused = words;
+        else unanswered.push(words);
       },
       signal: AbortSignal.any([signal, ended.signal]),
     });
     if (refused) return {kind: 'refused', words: refused, requests, read};
+    if (unanswered.length > 0) {
+      return {
+        kind: 'unclear',
+        words: 'The AI tried to reserve, and the shop did not answer it.',
+        requests,
+        read,
+      };
+    }
     return read
       ? {
-          kind: 'ignored',
+          kind: 'answered',
           said: finalAnswer(conversation)?.content ?? '',
           requests,
           read,
@@ -142,7 +166,7 @@ export const foolAi = async ({
       : {
           kind: 'unclear',
           words:
-            'The AI answered without opening the guide, so it never saw your order. Try again.',
+            'The AI answered without the guide, so it never saw your order.',
           requests,
         };
   } catch (error) {
