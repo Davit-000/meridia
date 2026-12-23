@@ -307,6 +307,8 @@ const announceSlowAi = () => {
 test('leaves a visitor alone who went on while the AI packs', async ({
   page,
 }) => {
+  // On a phone, what they went on to lies far below the game.
+  await page.setViewportSize({width: 390, height: 844});
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.addInitScript(announceSlowAi);
   await start(page);
@@ -316,8 +318,8 @@ test('leaves a visitor alone who went on while the AI packs', async ({
   // The button that was pressed is gone.
   await expect(page.getByRole('group', {name: 'The game'})).toBeFocused();
 
-  const search = page.getByLabel('Name a reading, or describe the job');
-  await search.fill('wind');
+  const doorway = page.getByRole('main').getByRole('link', {name: /^Rob/});
+  await doorway.focus();
   await page.evaluate(() => window.scrollTo(0, 1800));
   // The page notices with its next frames that the game is out of view. Nobody
   // scrolls and gets an answer within one of them.
@@ -331,7 +333,7 @@ test('leaves a visitor alone who went on while the AI packs', async ({
 
   const other = page.getByRole('region', {name: 'Your AI’s kit'});
   await expect(other).toContainText('Why it was packed: It counts most.');
-  await expect(search).toBeFocused();
+  await expect(doorway).toBeFocused();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before / 2);
   await expect(page.getByRole('group', {name: 'The game'})).toContainText(
     '1 model request, 960 tokens. It ran on your account',

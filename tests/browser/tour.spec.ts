@@ -1,6 +1,14 @@
 import type {Locator} from '@playwright/test';
 
-import {ask, assistant, expect, planTrip, test, testWithAi} from './site';
+import {
+  ask,
+  assistant,
+  expect,
+  openPage,
+  planTrip,
+  test,
+  testWithAi,
+} from './site';
 
 const start = {name: /one-minute tour/};
 
@@ -13,11 +21,18 @@ test('takes the tour only when asked, and ends it at any stop', async ({
 
   await page.getByRole('button', start).click();
   await expect(tour).toBeFocused();
-  await expect(tour).toContainText('1 of 4');
+  await expect(tour).toContainText('1 of 5');
   await tour.getByRole('button', {name: 'Next'}).click();
   await page.reload();
-  await expect(tour).toContainText('2 of 4');
+  await expect(tour).toContainText('2 of 5');
 
+  await tour.getByRole('link', {name: 'Open the planner'}).click();
+  await expect(page.getByRole('button', {name: 'Plan my kit'})).toBeVisible();
+  await tour.getByRole('button', {name: 'Next'}).click();
+  await tour.getByRole('link', {name: 'Show me that kit'}).click();
+  await expect(
+    page.getByRole('button', {name: 'Reserve it with someone'}),
+  ).toBeInViewport();
   await tour.getByRole('button', {name: 'Next'}).click();
   await tour.getByRole('link', {name: 'Open the harbour'}).click();
   await expect(page.getByRole('heading', {level: 1})).toHaveText(
@@ -79,7 +94,7 @@ testWithAi('shows the steps that a plan takes today', async ({page}) => {
     .getByRole('button', {name: 'Reserve this kit'})
     .click({timeout: 25_000});
   await expect(page.getByText(/^Reserved as MR-/)).toBeVisible();
-  await page.getByRole('link', {name: 'Under the hood'}).click();
+  await openPage(page, 'Under the hood');
   const activity = page.getByRole('region', {name: 'Activity in this tab'});
   await expect(activity).toContainText('reserve_kit');
 

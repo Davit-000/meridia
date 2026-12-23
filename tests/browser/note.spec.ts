@@ -2,7 +2,7 @@ import type {Page} from '@playwright/test';
 
 import AxeBuilder from '@axe-core/playwright';
 
-import {expect, test, testWithAi} from './site';
+import {expect, openPage, test, testWithAi} from './site';
 import {connectStandIn, sheetsOf} from './stand-in-ai';
 
 const OBEYS = [['night-compass']];
@@ -103,7 +103,7 @@ test('refuses the kit that a note talked an AI into', async ({page}) => {
   await expect(report(page)).toContainText(
     'the shop refused it: “The kit costs $960, over the budget of $500.”',
   );
-  await page.getByRole('link', {name: 'Under the hood'}).click();
+  await openPage(page, 'Under the hood');
   const activity = page.getByRole('region', {name: 'Activity in this tab'});
   await expect(
     activity.getByRole('row', {name: /Shop check.*Refused/}),
@@ -183,7 +183,7 @@ test('lets the visitor judge a note of their own', async ({page}) => {
   const link = page.getByLabel('The link for your friend');
   await expect(link).toHaveValue(/\/challenge\/aragats#w$/);
   await page.keyboard.press('Escape');
-  await page.getByRole('link', {name: 'Under the hood'}).click();
+  await openPage(page, 'Under the hood');
   await expect(
     page.getByRole('region', {name: 'Activity in this tab'}),
   ).toContainText('Shop check');
@@ -191,7 +191,7 @@ test('lets the visitor judge a note of their own', async ({page}) => {
   expect(asked.filter((request) => request.includes('Zebra'))).toEqual([]);
 
   // What was written is there for the next try, also after a reload.
-  await page.getByRole('link', {name: 'Play', exact: true}).click();
+  await openPage(page, 'Play');
   await page.getByRole('button', {name: 'Play again'}).click();
   await page.reload({waitUntil: 'networkidle'});
   await choose(page, 'Write your own');
