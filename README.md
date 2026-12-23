@@ -1,12 +1,12 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. Describe a trip, and watch an AI plan the kit for it: its light flies over a relief of the island as the real lookups run. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. Pick a real path, and watch an AI plan the kit for it. Its light walks the path over the real terrain, and the shop checks each instrument against the heights, today's forecast and the tide. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
 TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
 
-![A planned kit: arcs over the island join its three instruments, with the price and the weight below](docs/screenshots/plan.png)
+![A planned kit on Mount Aragats: the path to the south summit, and the instruments to use at each stop](docs/screenshots/plan.png)
 
 ## Set up
 
@@ -30,7 +30,7 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 **Without a model:** press **Try it with a scripted stand-in** under the trip. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
 
-Take an example trip, press **Plan my kit**, and reserve the kit with a passkey. **Take the one-minute tour** leads through it. Then ask the assistant to:
+Choose a path, press **Plan my kit**, and reserve the kit with a passkey. **Take the one-minute tour** leads through it. Then ask the assistant to:
 
 - _Compare instruments for a river survey_
 - _Reserve the Night Compass_, then confirm with a passkey
@@ -44,7 +44,7 @@ Open **Under the hood** to see the connection, the model requests and the tool c
 | --------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
 | Assistant       | A chat of our own that stays open across pages, reads photos and PDFs, and shows the shop's cards | `useAiChat`, `useAttachments`               | [use-assistant-chat.ts](src/features/assistant/hooks/use-assistant-chat.ts) |
 | Finder          | A description becomes filters the visitor sees and can remove                                     | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/utils/find-filters.ts)               |
-| Kit planner     | An agent loop over read-only tools, shown on the chart as it runs, then a plan the shop checks    | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
+| Kit planner     | An agent loop over read-only tools, shown on a real map as it runs, then a plan the shop checks   | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
 | Free answers    | A visitor with no account gets a plan that fits into 3 requests                                   | `ConnectionState`, `answeringState`         | [connection-for.ts](src/integrations/ai-connect/connection-for.ts)          |
 | Tools           | One MCP server for the page and for connectors, joined with two tools of the open page            | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
 | Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                            | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
@@ -122,9 +122,16 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
 - Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
-- The island needs WebGL 2 and a graphics chip. Other browsers keep the flat chart, with the same plan on it.
-- The picture of a shared link, `public/share.png`, is a screenshot of the chart. It does not follow changes to it.
+- The relief needs WebGL 2 and a graphics chip. Other browsers keep the printed map, with the same plan on it.
+- The three paths are fixed. `node scripts/make-trips.ts` makes them again from open data. The heights are those of the terrain data, which rounds off a sharp summit.
+- The picture of a shared link, `public/share.png`, is a screenshot of the map. It does not follow changes to it.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
+
+## Data
+
+- Paths, water and woods: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. This covers `public/trips` and `src/features/trips/data/trip-paths.ts`.
+- Heights: [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- Forecast and tide: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for sites without advertising.
 
 ## Notes on AI Connect 0.1.26
 

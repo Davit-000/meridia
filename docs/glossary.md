@@ -29,22 +29,28 @@ Something a model can call. Most are on the MCP server; two act on the open page
 Proof, good for one use, that a **Visitor** confirmed one call with their passkey.
 
 **Trip**:
-What a **Visitor** describes to have a **Kit** planned: where they go, for how long, and the limits on price and weight.
+One of our real paths, with what a **Visitor** wants to find out there, for how long, and the limits on price and weight.
 _Avoid_: Journey, project
+
+**Stop**:
+A place on the path of a **Trip** where something can be measured: its start, its steepest part, its highest point, its end.
+
+**Conditions**:
+The forecast at each **Stop** for the days of a **Trip**, and the tide where there is one.
 
 **Plan**:
 A **Kit** that an AI proposes for a **Trip**, with its reasons, once the shop has checked it. A brief plan takes three requests at most.
 _Avoid_: Suggestion, recommendation
 
 **Lookup**:
-One call of a reading **Tool** while a **Plan** is made. The chart shows what it returned.
+One call of a reading **Tool** while a **Plan** is made.
 
-**Chart**:
-The coast with each **Instrument** where it is used. It is sent as a printed chart and rises to an island in the browser.
-_Avoid_: Map
+**Map**:
+The real ground of a **Trip** with its path. It is sent as a printed map and rises to a relief in the browser.
+_Avoid_: Chart, island
 
 **Guide light**:
-The light on the **Chart** that stands for the AI. It goes to each **Instrument** that a **Lookup** returned.
+The light on the **Map** that stands for the AI. It walks the path to each **Stop** where the shop found something out.
 _Avoid_: Drone, cursor
 
 **Free answers**:

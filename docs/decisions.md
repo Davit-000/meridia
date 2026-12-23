@@ -153,3 +153,19 @@ The light only spaces out what already happened, so the chart can be a few secon
 We wrote the renderer ourselves, about 300 lines, in place of a 3D library of several hundred kilobytes. It loads after the page and adds nothing to the server's work. The server still sends the printed chart, which stays where a browser has no WebGL 2 or needs more than 40 ms for one picture. The marks are the same links in both.
 
 **Consequences:** the coast is in the code twice, as a drawing and as the heights made from it. A visitor who asked for less motion gets the island with everything in place at once.
+
+---
+
+## D17 — The map is a real path, and the shop checks against it
+
+**Decided:** 2026-12-23
+
+**Decision.** Replaces the island of D12 and D14. It was invented, so its movement told a visitor nothing. The map now shows one of three real paths on their real ground, and each move of the light is a fact: the height and the forecast of a stop, or whether an instrument can work there.
+
+The shop has a new check with it. An instrument whose published limits do not cover the heights, the slope, the forecast or the tide where it is used is refused, as one out of stock is. Without a forecast, only what the path says is checked.
+
+`scripts/make-trips.ts` makes the ground and the paths from OpenStreetMap and Terrain Tiles, once, by hand. The public servers it asks are not for apps, so the site never does. The forecast comes from Open-Meteo, which allows free use on a site without advertising, straight to the browser: our server asks nothing, and the places are ours, so the request says nothing of the visitor.
+
+**Consequences:** a trip is one of ours, and not any place. The files are under the ODbL, and their sources are named below the map. The checks change with the weather, so the tests bring their own.
+
+**Revisit if:** the site earns money, which Open-Meteo's free use forbids.
