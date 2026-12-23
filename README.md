@@ -44,6 +44,29 @@ Then open **Rob us** and attack the shop. You choose an attack, it goes to the r
 
 Open **Under the hood** to see the connection, the model requests and the tool calls of the tab.
 
+## Where things are
+
+One folder in [src/features](src/features) for each part of the shop:
+
+| Feature                                         | What it does                                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------- |
+| [trips](src/features/trips)                     | The real paths: their map, the forecast, and whether an instrument can work there |
+| [planner](src/features/planner)                 | The trip a visitor describes, the AI's run, and the plan that comes out of it     |
+| [catalog](src/features/catalog)                 | The instruments, their stock, the search and the finder                           |
+| [guides](src/features/guides)                   | The guides, and the search in them                                                |
+| [reservations](src/features/reservations)       | Kits, reservations, and the passkey that approves one                             |
+| [second-approval](src/features/second-approval) | The second person for a kit above $500, on both screens                           |
+| [shop-tools](src/features/shop-tools)           | The MCP server, its tools and their contract, and how the page calls them         |
+| [assistant](src/features/assistant)             | The chat, its approvals and its tools for the open page                           |
+| [raid](src/features/raid)                       | **Rob us**: the attacks, and what the server says to them                         |
+| [inspector](src/features/inspector)             | **Under the hood**                                                                |
+| [scripted-demo](src/features/scripted-demo)     | The scripted wallet, and the rules it answers by                                  |
+| [tour](src/features/tour)                       | The one-minute tour                                                               |
+| [visitor](src/features/visitor)                 | Who asks, for the server: the cookie, the address and the rate limits             |
+| [visitor-ai](src/features/visitor-ai)           | Who answers, for the page: the visitor's AI, free answers or the script           |
+
+What any site could reuse for AI Connect is in [src/integrations/ai-connect](src/integrations/ai-connect). [CLAUDE.md](CLAUDE.md) explains the folders inside a feature.
+
 ## How AI Connect is used
 
 | Part            | What it shows                                                                                          | API                                         | Code                                                                        |

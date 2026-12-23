@@ -207,3 +207,21 @@ The shop has a new check with it. An instrument whose published limits do not co
 **Consequences:** a trip is one of ours, and not any place. The files are under the ODbL, and their sources are named below the map. The checks change with the weather, so the tests bring their own.
 
 **Revisit if:** the site earns money, which Open-Meteo's free use forbids.
+
+---
+
+## D18 — Drawings have a folder, and the second person a feature
+
+**Decided:** 2026-12-23
+
+**Decision.** Adds to the folders of D7 after three features were built side by side.
+
+- **`drawings`** in a feature holds what draws on a canvas. This code keeps its own time and touches the page, so it was hard to tell apart from the plain functions in `utils`.
+- **`second-approval`** is a feature of its own. It was more than half of `reservations`, whose name does not suggest a harbour at night.
+- **`*.functions.ts`** holds server functions, beside the `*.server.ts` that they call, as TanStack Start names them. Both were called `approvals` before.
+- **`src/hooks`** holds hooks of no domain.
+- **Lint** checks `db`, `hooks` and the site's layout too, and imports that load later.
+
+**What stayed as it was.** `shop-tools` and `reservations` import each other, since the contract of the tools covers reservations and the page reserves through the tools. No two files do. Each drawing also keeps a pace of its own, since each was tuned by eye.
+
+**Corrects a number of D16:** the largest budget of the example trips is $500, exactly the limit, and only a kit above it needs a second person.

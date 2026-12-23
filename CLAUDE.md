@@ -9,32 +9,37 @@ Demonstration shop for field measuring instruments. It exists to show AI Connect
 
 One TanStack Start app, shaped like manzelia. Server functions are the API; routes under `src/routes/api` are only for callers that need a real URL.
 
-| Path                          | Role                                                                  |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `src/routes`                  | File routes: search, loader, head, and the page put together          |
-| `src/features/<domain>`       | Everything of one domain, in the folders below                        |
-| `src/components/ui`           | shadcn/ui, added with the CLI                                         |
-| `src/components/common`       | Our building blocks on shadcn: headings, cards with a title, alerts   |
-| `src/components/fields`       | The fields of TanStack Form, registered in `src/integrations/form.ts` |
-| `src/components/theme`        | The light and the dark theme                                          |
-| `src/components/layout`       | The site's frame. The only part of components that shows features     |
-| `src/components/router`       | `TextLink`, `ButtonLink`, `PlainLink` for `asChild`, `NavLink`        |
-| `src/integrations/ai-connect` | What any site could use with AI Connect. It knows nothing of the shop |
-| `src/db`                      | Drizzle schema and client; migrations in `drizzle/`                   |
-| `src/generated`               | Generated and not committed: route tree                               |
+| Path                          | Role                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `src/routes`                  | File routes: search, loader, head, and the page put together                 |
+| `src/features/<domain>`       | Everything of one domain, in the folders below. The README lists the domains |
+| `src/components/ui`           | shadcn/ui, added with the CLI                                                |
+| `src/components/common`       | Our building blocks on shadcn: headings, cards with a title, alerts          |
+| `src/components/fields`       | The fields of TanStack Form, registered in `src/integrations/form.ts`        |
+| `src/components/theme`        | The light and the dark theme                                                 |
+| `src/components/layout`       | The site's frame. The only part of components that shows features            |
+| `src/components/router`       | `TextLink`, `ButtonLink`, `PlainLink` for `asChild`, `NavLink`               |
+| `src/components/*.tsx`        | What the router shows for an error, a missing page and a slow one            |
+| `src/integrations/ai-connect` | What any site could use with AI Connect. It knows nothing of the shop        |
+| `src/integrations/*.ts`       | The setup of TanStack Form and TanStack Query                                |
+| `src/hooks`, `src/utils`      | Hooks, and functions without React, that belong to no domain                 |
+| `src/db`                      | Drizzle schema and client; migrations in `drizzle/`                          |
+| `src/generated`               | Generated and not committed: route tree                                      |
+| `tests`                       | Tests through the whole server, and `tests/browser` in a real browser        |
 
 A feature uses the folders it needs, and no others:
 
-| Folder                 | Holds                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `data`                 | Fixed content, such as the instruments                                       |
-| `schemas`              | Zod schemas                                                                  |
-| `server`               | `*.server.ts` modules, and the server functions that call them               |
-| `queries`, `mutations` | One TanStack Query hook per file                                             |
-| `hooks`                | Other hooks                                                                  |
-| `forms/<name>-form`    | The form, its `.schema.ts`, and its `.setup.ts` with defaults and validators |
-| `utils`                | Functions without React, with their tests                                    |
-| `views`                | Components                                                                   |
+| Folder                 | Holds                                                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `data`                 | Fixed content, such as the instruments                                                                           |
+| `schemas`              | Zod schemas                                                                                                      |
+| `server`               | `*.server.ts` modules, the `*.functions.ts` beside them with the server functions that call them, and middleware |
+| `queries`, `mutations` | One TanStack Query hook per file                                                                                 |
+| `hooks`                | Other hooks                                                                                                      |
+| `forms/<name>-form`    | The form, its `.schema.ts`, and its `.setup.ts` with defaults and validators, where it has them                  |
+| `drawings`             | What draws on a canvas: the scene, the renderer, the shaders                                                     |
+| `utils`                | Functions without React, with their tests                                                                        |
+| `views`                | Components                                                                                                       |
 
 ## Interface
 
@@ -42,7 +47,7 @@ A feature uses the folders it needs, and no others:
 - **New building blocks** go to `common`, made from shadcn parts, `cva` variants and `Slot`. Edit `components/ui` only for a deliberate design change.
 - **`className` is for layout.** Looks come from variants and from the theme in `src/styles.css`.
 - **Widths** follow the page and not the window, since the open assistant takes some of it: use `@3xl/page:` and not `md:`.
-- **Layers** import downwards only: routes, features, components, then integrations and utils. Lint checks this.
+- **Layers** import downwards only: routes, features, components, then db, hooks, integrations and utils. Lint checks this, for lazy imports too.
 
 ## Library guidance
 
