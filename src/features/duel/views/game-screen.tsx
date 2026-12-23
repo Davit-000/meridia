@@ -22,6 +22,7 @@ import {
   NightPanel,
   preloadNight,
 } from '#/features/duel/views/night-parts';
+import {NightNews} from '#/features/duel/views/night-news';
 import {PackingPanel} from '#/features/duel/views/packing-panel';
 import {TRIPS} from '#/features/trips/data/trips';
 import {
@@ -129,6 +130,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
 
   return (
     <div className="flex flex-col gap-10">
+      <NightNews run={run} night={night} />
       <TripStage
         map={map}
         panel={panel}

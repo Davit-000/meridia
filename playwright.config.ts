@@ -17,6 +17,8 @@ export default defineConfig({
   testDir: './tests/browser',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  // The longest wait in a test is a minute, for a whole night of `night-box.ts`.
+  timeout: 90_000,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   // A scripted plan takes about four seconds, and longer on a busy machine.

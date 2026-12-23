@@ -65,9 +65,12 @@ test('keeps the focus and ignores presses while it waits', async ({page}) => {
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   expect(asked).toBe(1);
+  await page.waitForTimeout(500);
 
   release();
   await expect(held(page)).toBeVisible();
+  // A browser takes the focus from a disabled button, but not at once.
+  await expect(page.getByRole('button', {name: /^Reserve/})).toBeFocused();
 });
 
 testWithAi('says it of a planned kit too', async ({page}) => {

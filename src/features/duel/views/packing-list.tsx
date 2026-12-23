@@ -30,6 +30,15 @@ export const PackingList: FC<PackingListProps> = ({
   const {budgetUsd, maxWeightGrams, questions} = MISSIONS[place];
   const {priceUsd, weightGrams} = kitTotals(kitItems(kit));
   const {stops} = TRIPS[place];
+  /** What an instrument is over the limits by, or null when it fits. */
+  const excessOf = (slug: string) => {
+    if (kit.includes(slug)) return null;
+    const instrument = instrumentBySlug(slug)!;
+    const dollars = priceUsd + instrument.priceUsd - budgetUsd;
+    if (dollars > 0) return `${formatPrice(dollars)} too dear`;
+    const grams = weightGrams + instrument.weightGrams - maxWeightGrams;
+    return grams > 0 ? `${formatWeight(grams)} too heavy` : null;
+  };
 
   return (
     <ToggleGroup
@@ -40,27 +49,24 @@ export const PackingList: FC<PackingListProps> = ({
       aria-label="Instruments to pack"
       disabled={disabled}
       value={[...kit]}
-      onValueChange={onPack}
+      // Each is a stop of the Tab key. Nothing would say that arrows lead on.
+      rovingFocus={false}
+      onValueChange={(next) => {
+        if (next.every((slug) => excessOf(slug) === null)) onPack(next);
+      }}
       className="grid w-full grid-cols-2 items-stretch"
     >
       {questions.map(({slug, asks, points, atWater}) => {
         const instrument = instrumentBySlug(slug)!;
         const packed = kit.includes(slug);
-        const dollarsOver = priceUsd + instrument.priceUsd - budgetUsd;
-        const gramsOver = weightGrams + instrument.weightGrams - maxWeightGrams;
-        const tooMuch = packed
-          ? null
-          : dollarsOver > 0
-            ? `${formatPrice(dollarsOver)} too dear`
-            : gramsOver > 0
-              ? `${formatWeight(gramsOver)} too heavy`
-              : null;
+        const tooMuch = excessOf(slug);
         const counts = stops.filter((stop) => !atWater || stop.atWater).length;
         return (
           <ToggleGroupItem
             key={slug}
             value={slug}
-            disabled={disabled || tooMuch !== null}
+            // Not `disabled`, so that the keyboard gets to it and to the reason.
+            aria-disabled={tooMuch !== null || undefined}
           >
             <span className="flex w-full items-start justify-between gap-2 leading-tight font-semibold">
               {asks}
