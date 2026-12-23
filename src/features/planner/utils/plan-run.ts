@@ -3,6 +3,7 @@ import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
 import type {Answerer} from '#/features/visitor-ai/utils/answerer';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
+import type {AnsweredBy} from '#/integrations/ai-connect/use-visitor-ai';
 
 /** The most requests that a brief plan sends to the model: see `planKit`. */
 export const BRIEF_PLAN_REQUESTS = 3;
@@ -22,6 +23,8 @@ export type PlanRun = Readonly<{
   id: number;
   trip: Trip;
   answerer: Answerer;
+  /** The account that answers. */
+  by: AnsweredBy;
   /** What the shop checked against. Null without a forecast. */
   conditions: TripConditions | null;
   steps: ReadonlyArray<PlanStep>;

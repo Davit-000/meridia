@@ -259,7 +259,7 @@ test('loses no kit when the AI fails halfway', async ({page}) => {
   await page.addInitScript(announceBrokenAi);
   await start(page);
   await pack(page, 'Night Compass', 'Summit Anemometer');
-  await page.getByRole('button', {name: 'Now my AI packs'}).click();
+  await page.getByRole('button', {name: 'Now my Broken AI packs'}).click();
 
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(tile(page, 'Night Compass')).toHaveAttribute(
@@ -267,6 +267,8 @@ test('loses no kit when the AI fails halfway', async ({page}) => {
     'true',
   );
   await expect(page.getByText('$200 of $500')).toBeVisible();
+  // Half a game has no bill.
+  await expect(page.getByRole('region', {name: 'The bill'})).toHaveCount(0);
   // The game can still be played.
   await tile(page, 'Play against fixed rules').click();
   await expect(again(page)).toBeVisible();
@@ -313,8 +315,8 @@ test('leaves a visitor alone who went on while the AI packs', async ({
   await page.addInitScript(announceSlowAi);
   await start(page);
   await pack(page, 'Night Compass');
-  await page.getByRole('button', {name: 'Now my AI packs'}).click();
-  await expect(page.getByText('Your AI is packing.')).toBeVisible();
+  await page.getByRole('button', {name: 'Now my Slow AI packs'}).click();
+  await expect(page.getByText('Your Slow AI is packing.')).toBeVisible();
   // The button that was pressed is gone.
   await expect(page.getByRole('group', {name: 'The game'})).toBeFocused();
 
@@ -331,12 +333,12 @@ test('leaves a visitor alone who went on while the AI packs', async ({
   const before = await page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.dispatchEvent(new Event('test:answer')));
 
-  const other = page.getByRole('region', {name: 'Your AI’s kit'});
+  const other = page.getByRole('region', {name: 'Your Slow AI’s kit'});
   await expect(other).toContainText('Why it was packed: It counts most.');
   await expect(doorway).toBeFocused();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before / 2);
-  await expect(page.getByRole('group', {name: 'The game'})).toContainText(
-    '1 model request, 960 tokens. It ran on your account',
+  await expect(page.getByRole('region', {name: 'The bill'})).toContainText(
+    'Paid by your Slow AI account',
   );
 });
 

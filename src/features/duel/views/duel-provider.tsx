@@ -5,7 +5,7 @@ import type {DuelRun, Rival} from '#/features/duel/utils/duel-run';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
 import type {Screen} from '#/features/duel/utils/kept-duel';
 import type {TripSlug} from '#/features/trips/data/trips';
-import type {Answerer} from '#/features/visitor-ai/utils/answerer';
+import type {Answered} from '#/features/visitor-ai/utils/answerer';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
 import {createContext, use, useEffect, useState} from 'react';
@@ -43,7 +43,7 @@ type DuelContext = Readonly<{
   status: 'idle' | 'waiting' | 'running';
   problem?: string;
   /** Who packs now. */
-  packer?: Answerer;
+  packer?: Answered;
   /** The path that they pack for, or will once the visitor has connected. */
   packsAt?: TripSlug;
   challengeAi: (place: TripSlug) => void;
@@ -75,7 +75,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const [kept, setKept] = useState(NOTHING_KEPT);
   const [restored, setRestored] = useState(false);
   const [run, setRun] = useState<DuelRun>();
-  const [packer, setPacker] = useState<Answerer>();
+  const [packer, setPacker] = useState<Answered>();
   const [packsAt, setPacksAt] = useState<TripSlug>();
   const {start, stop, status, problem} = useVisitorAi({
     requests: DUEL_REQUESTS,
@@ -106,7 +106,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
     rival: Rival,
     theirs: DuelKit,
     more: Partial<
-      Pick<DuelRun, 'packed' | 'requests' | 'note' | 'refused'>
+      Pick<DuelRun, 'by' | 'packed' | 'requests' | 'note' | 'refused'>
     > = {},
   ) => {
     setRun({
@@ -134,7 +134,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
     };
     start(async (session, signal, by) => {
       const answerer = answererOf(by);
-      setPacker(answerer);
+      setPacker({answerer, by});
       const requests = new Map<number, ModelRequest>();
       const {packWithAi} = await import('#/features/duel/utils/pack-with-ai');
       const {items: packed, refused} = await packWithAi({
@@ -151,7 +151,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         mine,
         answerer,
         packed.map(({slug}) => slug),
-        {packed, requests: [...requests.values()], note, refused},
+        {by, packed, requests: [...requests.values()], note, refused},
       );
       if (router.state.location.pathname !== '/') {
         toast.success('Both kits are packed', {

@@ -110,17 +110,23 @@ export const tracedSession = (
     ),
 });
 
+/** A model that answered has read and written something. */
+const isCounted = (usage?: Usage): usage is Usage =>
+  usage !== undefined &&
+  [usage.inputTokens, usage.outputTokens].every(
+    (count) => Number.isFinite(count) && count > 0,
+  );
+
 /** What a run asked of the model. Tokens only when every request reports them. */
 export const modelUse = (requests: ReadonlyArray<ModelRequest>) => {
-  const used = requests.flatMap(({usage}) => usage ?? []);
+  const used = requests.map(({usage}) => usage).filter(isCounted);
   if (used.length === 0 || used.length < requests.length) {
     return {requests: requests.length};
   }
+  const sum = (kind: 'inputTokens' | 'outputTokens') =>
+    used.reduce((total, usage) => total + usage[kind], 0);
   return {
     requests: requests.length,
-    tokens: used.reduce(
-      (sum, {inputTokens, outputTokens}) => sum + inputTokens + outputTokens,
-      0,
-    ),
+    tokens: {input: sum('inputTokens'), output: sum('outputTokens')},
   };
 };

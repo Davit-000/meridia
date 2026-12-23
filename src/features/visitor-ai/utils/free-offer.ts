@@ -8,6 +8,20 @@ const answers = (count: number) =>
 
 type Offer = Readonly<{title: string; description: string}>;
 
+/**
+ * A few words beside a button that starts a task of so many requests, or null
+ * when this visitor has too few free answers for it, or none.
+ */
+export const freeHint = (
+  free: FreeAnswersState | undefined,
+  requests: number,
+) => {
+  if (!free || free.ended) return null;
+  const count = free.left ?? FREE_ANSWERS;
+  if (count < requests) return null;
+  return `${answers(count)}${count < FREE_ANSWERS ? ' left' : ''}, no sign-up`;
+};
+
 /** What to tell a visitor of the free answers, for a task of so many requests. */
 export const freeOffer = (
   {left, ended}: FreeAnswersState,

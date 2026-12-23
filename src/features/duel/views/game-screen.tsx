@@ -11,7 +11,7 @@ import {TextLink} from '#/components/router/text-link';
 import {Button} from '#/components/ui/button';
 import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
-import {rivalName} from '#/features/duel/utils/duel-run';
+import {DUEL_REQUESTS, rivalName} from '#/features/duel/utils/duel-run';
 import {useShowPart} from '#/features/duel/hooks/use-show-part';
 import {ChallengePanel} from '#/features/duel/views/challenge-panel';
 import {useDuel} from '#/features/duel/views/duel-provider';
@@ -35,6 +35,7 @@ import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
 import {LightNote} from '#/features/trips/views/light-note';
 import {StopsTable} from '#/features/trips/views/stops-table';
 import {TripStage} from '#/features/trips/views/trip-stage';
+import {FreeHint} from '#/features/visitor-ai/views/free-hint';
 import {usePanelFocus} from '#/hooks/use-panel-focus';
 import {formatDay} from '#/utils/format';
 
@@ -95,7 +96,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   useShowPart(part, {map, panel});
 
   const checkFit = fitCheckOf(trip, conditions ?? null);
-  const rival = run ? rivalName(run.rival) : '';
+  const rival = run ? rivalName(run) : '';
   const {called} = trip;
   const words = night
     ? {
@@ -116,7 +117,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           }
         : {
             title: `Out-pack your AI on ${called}`,
-            lead: 'You each pack a kit. A past night tests both: the one that catches the most instruments.',
+            lead: 'You each pack a kit, and one past night tests both. Your AI can be ChatGPT, Claude or Gemini. Meridian pays $0 for it and holds no AI key.',
           };
 
   return (
@@ -184,10 +185,13 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           <PackingPanel place={place} />
         ) : (
           <div className="flex flex-col items-start gap-3">
-            <Button onClick={() => duel.show('pack')}>
-              <BackpackIcon data-icon="inline-start" />
-              Pack my kit
-            </Button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Button onClick={() => duel.show('pack')}>
+                <BackpackIcon data-icon="inline-start" />
+                Pack my kit
+              </Button>
+              <FreeHint requests={DUEL_REQUESTS} />
+            </div>
             <TextLink to="/planner" className="text-sm">
               Or just have a kit planned
             </TextLink>
@@ -200,7 +204,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
         {night && run ? (
           <>
             {night.over ? (
-              <div className="flex flex-col gap-7 @5xl/page:col-span-2">
+              <div className="flex flex-col gap-7 wrap-anywhere @5xl/page:col-span-2">
                 {run.note ? <NoteReport {...run} note={run.note} /> : null}
                 <FailureList past={night.past} rival={rival} />
               </div>
@@ -217,12 +221,15 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
               <NightTable place={place} />
             </div>
             {night.over ? (
-              <KitReport
-                run={run}
-                checkFit={checkFit}
-                side="theirs"
-                title={`${rival}’s kit`}
-              />
+              // The other side can have any name, also one long word.
+              <div className="wrap-anywhere">
+                <KitReport
+                  run={run}
+                  checkFit={checkFit}
+                  side="theirs"
+                  title={`${rival}’s kit`}
+                />
+              </div>
             ) : null}
           </>
         ) : null}

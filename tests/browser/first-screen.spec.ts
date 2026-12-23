@@ -10,6 +10,7 @@ import {
   test,
   testWithAi,
 } from './site';
+import {offerFreeAnswers} from './stand-in-ai';
 
 const plan = (page: Page) => page.getByRole('button', {name: 'Plan my kit'});
 const play = (page: Page) => page.getByRole('button', {name: 'Pack my kit'});
@@ -42,6 +43,25 @@ for (const [name, viewport] of [
 
       await expectFirstScreen(page);
       await expect(page.getByLabel(/find out there/)).toHaveCount(0);
+    });
+
+    test('says whose AI it is and who pays, at once', async ({page}) => {
+      await page.goto('/', {waitUntil: 'networkidle'});
+      const line = page.getByText(
+        'Your AI can be ChatGPT, Claude or Gemini. Meridian pays $0 for it and holds no AI key.',
+      );
+      await expect(line).toBeInViewport({ratio: 1});
+      await offerFreeAnswers(page, {left: null, kit: ['night-compass']});
+      await expect(page.getByText('3 free answers, no sign-up')).toBeInViewport(
+        {ratio: 1},
+      );
+      await expectFirstScreen(page);
+
+      await openPlanner(page);
+      await expect(
+        page.getByText('Meridian pays $0 and holds no AI key.'),
+      ).toBeInViewport({ratio: 1});
+      await expect(plan(page)).toBeInViewport({ratio: 1});
     });
 
     testWithAi('keeps the map in place from press to kit', async ({page}) => {

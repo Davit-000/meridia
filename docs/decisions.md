@@ -345,3 +345,33 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 **Old addresses.** `/planner` is a page again. It was a permanent redirect, but was sent with `no-store`, so no browser has kept it. `/?query=…` and the other filters lead to `/catalog` with the same filters, by a temporary redirect: a permanent one could hide the game from a browser for good. What follows a `#` never reaches a server, so the page itself leads `/#catalog` on.
 
 **Consequences:** the home page asks the database for no stock any more. Each first page of a visit asks for the visitor's reservations once instead, after it is shown. The tour has a stop more, since the second person has a place of its own in it.
+
+---
+
+## D23 — A bill after each game and plan
+
+**Decided:** 2026-12-24
+
+**Decision.** The demo is built on AI Connect and hardly said so. Visitors now see it while they play, in few words and with no page that sells it: a line under the title, a bill after each game and plan, and an opponent with the name of their account.
+
+![After a game: Meridian paid $0.00, and the account that did. A stand-in for tests packed here, and no real AI](screenshots/bill.jpg)
+
+**The bill** says "Meridian paid $0.00", who paid, the requests with their tokens in and out, and what 100,000 like it would cost a site with a key of its own. It replaces the small line that D13, D19 and D20 had for this. The result stays above it, and on a phone it starts closed with who paid in view.
+
+- **Only finished runs have one.** Nobody reports what the last request of a stopped or failed run took. A stopped plan keeps its requests and its time, and names no cost.
+- **Nothing is guessed.** Without a token count for every request, or with one of 0, the bill says that the account did not report it and shows no cost at scale.
+- **No model, no bill.** After the script or fixed rules the page says so, and offers an example that is called one. A friend's challenge asks no AI, so it has neither.
+- **Who paid** is the account's name, since the page knows neither a plan nor a key. Free answers are "covered by TensorPass". So is a run on a TensorPass account "covered", since one without a plan has free answers too and looks the same.
+- **The prices** are list prices from TensorPass's cost study, read on 12 November 2026. They stand in `model-prices.ts` with their source and day. The bill names four models and does not say which one answered. The same tokens are used for each, as the study does.
+- **The example** is the study's average for a question answered from documents, 3,865 tokens in and 426 out. The study has it from a benchmark and not from a real site, and the page says that.
+- **The key.** The bill says that it stays with the visitor, and not that this page never holds one: after a sign-in with OpenRouter it is in the browser's storage for this site. The shop's server gets none.
+
+**The first screen.** The line under the title names whose AI it can be, that Meridian pays $0 for it and that it holds no key. This corrects D19, which left the key to what a run cost. Beside **Pack my kit**, a visitor reads how many free answers are left, but only while they are enough for a game. The planner says the same below its button already.
+
+**The opponent's name** is "Your Claude" when the account is called Claude. A wallet gives the name, so it is shown as text, on one line, without invisible characters and with 24 at most. "Auto" is no account but the wallet's own choice, so there it stays "Your AI". Links to a friend carry no name.
+
+**The map's player** stays at the lower edge of the map, since the bill can make the part beside it longer.
+
+**Consequences:** prices change, and then the file and its day have to change together. The tests give the page a stand-in for the state in which TensorPass offers free answers, and ask TensorPass nothing.
+
+**Revisit if:** TensorPass's study gets new prices, or an account says whether it is a plan.

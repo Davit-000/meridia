@@ -14,8 +14,9 @@ import {RunMeter} from '#/features/planner/views/run-meter';
 import {RunPanel} from '#/features/planner/views/run-panel';
 import {kitTotals} from '#/features/reservations/utils/kit';
 import {TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
-import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
+import {RunBill} from '#/features/visitor-ai/views/run-bill';
 import {formatPrice, formatWeight} from '#/utils/format';
 
 /** What just happened on the map, for a screen reader. */
@@ -79,7 +80,7 @@ export const PlannerPanel: FC<PlannerPanelProps> = ({
           running={
             replaying
               ? 'The plan is ready. The map shows how it came about'
-              : `${run ? ANSWERER_WORDS[run.answerer].subject : 'The AI'} is planning your kit`
+              : `${run ? subjectOf(run) : 'The AI'} is planning your kit`
           }
           problem={problem}
         />
@@ -88,7 +89,18 @@ export const PlannerPanel: FC<PlannerPanelProps> = ({
             You stopped the plan. Below is what was looked up until then.
           </Text>
         ) : null}
-        {run ? <RunMeter key={run.id} run={run} playing={replaying} /> : null}
+        {run && plan ? (
+          <RunBill
+            key={run.id}
+            task="plan"
+            answerer={run.answerer}
+            by={run.by}
+            requests={run.requests}
+            ms={run.endedAt && run.endedAt - run.startedAt}
+          />
+        ) : run ? (
+          <RunMeter key={run.id} run={run} />
+        ) : null}
         <Text role="status" className="sr-only">
           {run ? newsOf(run) : null}
         </Text>

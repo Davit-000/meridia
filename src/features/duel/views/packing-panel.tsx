@@ -13,22 +13,21 @@ import {NoteDialog} from '#/features/duel/views/note-dialog';
 import {PackingBar} from '#/features/duel/views/packing-bar';
 import {PackingList} from '#/features/duel/views/packing-list';
 import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
-import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
+import {useOwnAccount} from '#/features/visitor-ai/hooks/use-own-account';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 
-const RIVALS = {
-  own: 'my AI',
-  free: 'the free AI',
-  scripted: 'the script',
-} as const;
+const RIVALS = {free: 'the free AI', scripted: 'the script'} as const;
 
 type PackingPanelProps = Readonly<{place: TripSlug}>;
 
 /** The visitor packs here by tapping, and then their AI does the same. */
 export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
   const duel = useDuel();
-  const answerer = useAnswerer();
+  const answerer = useAnswerer() ?? 'own';
+  const account = useOwnAccount();
+  const rival = answerer === 'own' ? `my ${account ?? 'AI'}` : RIVALS[answerer];
   const scripted = useIsScripted();
   const kit = duel.kitFor(place);
   const busy = duel.status !== 'idle';
@@ -47,7 +46,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
       />
       <AiTaskStatus
         status={duel.status}
-        running={`${ANSWERER_WORDS[duel.packer ?? 'own'].subject} is packing. It gets the same list${duel.note ? ', your note' : ''} and not your kit`}
+        running={`${subjectOf(duel.packer ?? {answerer: 'own'})} is packing. It gets the same list${duel.note ? ', your note' : ''} and not your kit`}
         problem={duel.problem}
       />
       <PackingBar place={place} kit={kit}>
@@ -73,11 +72,12 @@ export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Button
               key="challenge"
+              className="max-w-full"
               disabled={kit.length === 0}
               onClick={() => duel.challengeAi(place)}
             >
               <BackpackIcon data-icon="inline-start" />
-              Now {RIVALS[answerer ?? 'own']} packs
+              <span className="truncate">Now {rival} packs</span>
             </Button>
             <NoteDialog place={place} />
           </div>
