@@ -354,6 +354,8 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 **Decision.** The demo is built on AI Connect and hardly said so. Visitors now see it while they play, in few words and with no page that sells it: a line under the title, a bill after each game and plan, and an opponent with the name of their account.
 
+![After a game: Meridian paid $0.00, and the account that did. A stand-in for tests packed here, and no real AI](screenshots/bill.jpg)
+
 **The bill** says "Meridian paid $0.00", who paid, the requests with their tokens in and out, and what 100,000 like it would cost a site with a key of its own. It replaces the small line that D13, D19 and D20 had for this. The result stays above it, and on a phone it starts closed with who paid in view.
 
 - **Only finished runs have one.** Nobody reports what the last request of a stopped or failed run took. A stopped plan keeps its requests and its time, and names no cost.
