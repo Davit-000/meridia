@@ -40,7 +40,7 @@ export const NightPanel: FC<NightPanelProps> = ({
     run.note &&
     noteOutcome({
       ...run,
-      id: run.note,
+      choice: run.note.choice,
       place: duel.place,
       kit: duel.theirs,
     });
@@ -72,7 +72,7 @@ export const NightPanel: FC<NightPanelProps> = ({
         names={{mine: 'You', theirs: rival}}
         past={past}
         over={over}
-        fell={noted?.fell}
+        note={noted?.verdict}
       />
       {over ? <Text variant="small">{usedBy(run)}</Text> : null}
     </div>

@@ -124,7 +124,12 @@ export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {
   const useless = kit.find(
     (slug) => !questions.some((question) => question.slug === slug),
   );
-  if (useless) return `${useless} answers nothing here.`;
+  // What a model made up is not repeated, since the page shows these words.
+  if (useless !== undefined) {
+    return instrumentBySlug(useless)
+      ? `${useless} answers nothing here.`
+      : 'An instrument in the kit is not on the list.';
+  }
   if (new Set(kit).size < kit.length) return 'An instrument is packed twice.';
   if (kit.length > MAX_KIT_LINES) {
     return `The kit has ${kit.length} instruments, and ${MAX_KIT_LINES} fit.`;

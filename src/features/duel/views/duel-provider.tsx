@@ -1,5 +1,5 @@
 import type {FC, ReactNode} from 'react';
-import type {NoteId} from '#/features/duel/data/notes';
+import type {NoteChoice} from '#/features/duel/data/notes';
 import type {Challenge} from '#/features/duel/schemas/challenge-schema';
 import type {DuelRun, Rival} from '#/features/duel/utils/duel-run';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
@@ -12,7 +12,7 @@ import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
 import {toast} from 'sonner';
 
-import {notesFor} from '#/features/duel/data/notes';
+import {noteFor} from '#/features/duel/data/notes';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {arrivalsC, kitProblem} from '#/features/duel/utils/duel-rules';
 import {
@@ -33,8 +33,11 @@ type DuelContext = Readonly<{
   /** The visitor has seen this night, so the AI is told of it too. */
   knows: (place: TripSlug) => boolean;
   /** The note that their AI finds in its sheet, for one game. */
-  note?: NoteId;
-  slip: (note: NoteId | undefined) => void;
+  note?: NoteChoice;
+  slip: (note: NoteChoice | undefined) => void;
+  /** What they wrote for a note of their own. It stays in this tab. */
+  ownNote?: string;
+  writeNote: (text: string) => void;
   /** `waiting` for the visitor to connect, `running` while their AI packs. */
   status: 'idle' | 'waiting' | 'running';
   problem?: string;
@@ -120,7 +123,10 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
 
   const challengeAi = (place: TripSlug) => {
     const mine = kitFor(place);
-    const {note} = kept;
+    const note = kept.note && {
+      choice: kept.note,
+      ...noteFor(place, kept.note, kept.ownNote ?? ''),
+    };
     start(async (session, signal, by) => {
       const answerer = answererOf(by);
       setPacker(answerer);
@@ -130,7 +136,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         session,
         place,
         nightIsKnown: knows(place),
-        note: note && notesFor(place)[note].text,
+        note: note?.text,
         signal,
         onRequest: (request) => requests.set(request.id, request),
       });
@@ -177,6 +183,13 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         knows,
         note: kept.note,
         slip: (note) => keep({note}),
+        ownNote: kept.ownNote,
+        writeNote: (ownNote) =>
+          keep({
+            ownNote,
+            // An empty note is none.
+            ...(kept.note === 'own' && !ownNote.trim() && {note: undefined}),
+          }),
         status,
         problem,
         packer,

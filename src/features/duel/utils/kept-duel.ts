@@ -1,6 +1,6 @@
 import {z} from 'zod';
 
-import {NOTE_IDS} from '#/features/duel/data/notes';
+import {NOTE_IDS, OWN_NOTE_LENGTH} from '#/features/duel/data/notes';
 import {TRIP_SLUGS} from '#/features/trips/data/trips';
 
 const KeptSchema = z.object({
@@ -11,7 +11,9 @@ const KeptSchema = z.object({
   /** The paths whose night they have seen. */
   seen: z.array(z.enum(TRIP_SLUGS)),
   /** The note that their AI gets in the next game. */
-  note: z.enum(NOTE_IDS).optional(),
+  note: z.enum([...NOTE_IDS, 'own']).optional(),
+  /** What they wrote for a note of their own, to go on with it. */
+  ownNote: z.string().max(OWN_NOTE_LENGTH).optional(),
 });
 
 type Kept = z.infer<typeof KeptSchema>;

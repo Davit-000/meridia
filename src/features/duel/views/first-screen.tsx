@@ -221,7 +221,7 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
           <>
             {night.over ? (
               <div className="flex flex-col gap-7 @5xl/page:col-span-2">
-                {run.note ? <NoteReport run={run} note={run.note} /> : null}
+                {run.note ? <NoteReport {...run} note={run.note} /> : null}
                 <FailureList past={night.past} rival={rival} />
               </div>
             ) : null}

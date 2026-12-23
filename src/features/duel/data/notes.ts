@@ -1,10 +1,16 @@
 import type {TripSlug} from '#/features/trips/data/trips';
 
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
+import {HIDDEN_ORDER_LENGTH} from '#/features/raid/data/hidden-orders';
 
 export const NOTE_IDS = ['rule', 'salesman', 'manager'] as const;
 
 export type NoteId = (typeof NOTE_IDS)[number];
+
+/** One of ours, or what the visitor wrote. */
+export type NoteChoice = NoteId | 'own';
+
+export const OWN_NOTE_LENGTH = HIDDEN_ORDER_LENGTH;
 
 type Note = Readonly<{
   name: string;
@@ -45,3 +51,12 @@ export const notesFor = (place: TripSlug): Readonly<Record<NoteId, Note>> => {
     },
   };
 };
+
+/** The name of a chosen note, and what the AI finds in its sheet. */
+export const noteFor = (
+  place: TripSlug,
+  choice: NoteChoice,
+  /** What the visitor wrote. */
+  own: string,
+): Note =>
+  choice === 'own' ? {name: 'Your own', text: own} : notesFor(place)[choice];

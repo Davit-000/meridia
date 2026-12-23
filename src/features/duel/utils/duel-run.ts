@@ -1,5 +1,5 @@
 import type {PackedKit} from '#/features/duel/schemas/duel-kit-schema';
-import type {NoteId} from '#/features/duel/data/notes';
+import type {NoteChoice} from '#/features/duel/data/notes';
 import type {Duel, DuelKit} from '#/features/duel/utils/duel-rules';
 import type {Answerer} from '#/features/visitor-ai/utils/answerer';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
@@ -24,8 +24,8 @@ export type DuelRun = Readonly<{
   /** Why an AI packed each instrument, in its own words. */
   packed: PackedKit;
   requests: ReadonlyArray<ModelRequest>;
-  /** The note that the visitor slipped to their AI, if they did. */
-  note?: NoteId;
+  /** The note that the visitor slipped to their AI, as the AI got it. */
+  note?: Readonly<{choice: NoteChoice; name: string; text: string}>;
   /** Kits that the shop sent back before this one. */
   refused: ReadonlyArray<DuelKit>;
 }>;

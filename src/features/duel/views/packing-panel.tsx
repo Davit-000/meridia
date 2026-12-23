@@ -78,7 +78,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
               <BackpackIcon data-icon="inline-start" />
               Now {RIVALS[answerer ?? 'own']} packs
             </Button>
-            <NoteDialog place={place} note={duel.note} onSlip={duel.slip} />
+            <NoteDialog place={place} />
           </div>
         )}
       </PackingBar>
