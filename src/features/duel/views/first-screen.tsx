@@ -1,5 +1,6 @@
 import type {FC, ReactNode} from 'react';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
+import type {DuelRun} from '#/features/duel/utils/duel-run';
 import type {TripSlug} from '#/features/trips/data/trips';
 
 import {useRef} from 'react';
@@ -54,9 +55,15 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
   const planner = usePlannerScreen(challenge?.place);
   const duel = useDuel();
   const navigate = useNavigate();
-  // A game against an AI and one against a friend are on different pages.
-  const isHere = (duel.run?.rival === 'friend') === (challenge !== undefined);
-  const run = isHere ? duel.run : undefined;
+  // A game against an AI is on the home page, and one against a friend on the
+  // page of exactly this challenge.
+  const isHere = (one: DuelRun) =>
+    challenge
+      ? one.rival === 'friend' &&
+        one.duel.place === challenge.place &&
+        one.duel.theirs.join() === challenge.kit?.join()
+      : one.rival !== 'friend';
+  const run = duel.run && isHere(duel.run) ? duel.run : undefined;
   const night = useNightShow(run);
   const screen = challenge && duel.screen ? 'pack' : duel.screen;
   const isPlan = screen === 'plan';
