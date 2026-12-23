@@ -71,6 +71,7 @@ export const TripForm: FC<TripFormProps> = ({
               <ToggleGroup
                 type="single"
                 variant="outline"
+                size="default"
                 spacing={2}
                 value={place}
                 onValueChange={(next) => {

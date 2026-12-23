@@ -5,6 +5,7 @@ import {
   BackpackIcon,
   BookOpenIcon,
   CompassIcon,
+  SailboatIcon,
   TicketIcon,
   WrenchIcon,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ export const SITE_PAGES: ReadonlyArray<SitePage> = [
   {to: '/', hash: 'catalog', name: 'Catalog', icon: CompassIcon},
   {to: '/guides', name: 'Guides', icon: BookOpenIcon},
   {to: '/reservations', name: 'Reservations', icon: TicketIcon},
+  {to: '/rob-the-shop', name: 'Rob us', icon: SailboatIcon},
   {to: '/under-the-hood', name: 'Under the hood', icon: WrenchIcon},
 ];
 

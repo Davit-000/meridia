@@ -11,11 +11,16 @@ test('takes the tour only when asked, and ends it at any stop', async ({
 
   await page.getByRole('button', start).click();
   await expect(tour).toBeFocused();
-  await expect(tour).toContainText('1 of 3');
+  await expect(tour).toContainText('1 of 4');
   await tour.getByRole('button', {name: 'Next'}).click();
   await page.reload();
-  await expect(tour).toContainText('2 of 3');
+  await expect(tour).toContainText('2 of 4');
 
+  await tour.getByRole('button', {name: 'Next'}).click();
+  await tour.getByRole('link', {name: 'Open the harbour'}).click();
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(
+    'Rob this shop',
+  );
   await tour.getByRole('button', {name: 'Next'}).click();
   await tour.getByRole('link', {name: 'Open Under the hood'}).click();
   await expect(page.getByRole('heading', {level: 1})).toHaveText(

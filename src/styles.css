@@ -184,3 +184,16 @@ main:focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+/*
+ * A part of the page can keep the dark theme by itself. The colours that follow
+ * another one are worked out where they are set, so it needs them again.
+ */
+.dark {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --ring: var(--primary);
+}

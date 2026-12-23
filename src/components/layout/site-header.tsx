@@ -22,7 +22,7 @@ export const SiteHeader: FC = () => {
 
   return (
     <header>
-      <div className="flex items-center gap-3 py-3 @4xl/page:gap-6 @4xl/page:py-4">
+      <div className="flex items-center gap-3 py-3 @4xl/page:gap-4 @4xl/page:py-4 @6xl/page:gap-6">
         <div className="@4xl/page:hidden">
           <SiteMenu />
         </div>
@@ -34,7 +34,7 @@ export const SiteHeader: FC = () => {
           viewport={false}
           className="hidden @4xl/page:flex"
         >
-          <NavigationMenuList className="gap-5">
+          <NavigationMenuList className="gap-3 @6xl/page:gap-5">
             {SITE_PAGES.map((page) => (
               <NavigationMenuItem key={page.name}>
                 <NavLink
@@ -48,7 +48,7 @@ export const SiteHeader: FC = () => {
             ))}
           </NavigationMenuList>
         </NavigationMenu>
-        <div className="ml-auto flex items-center gap-2 @4xl/page:gap-4">
+        <div className="ml-auto flex items-center gap-2 @6xl/page:gap-4">
           <div className="hidden @4xl/page:block @6xl/page:hidden">
             <AccountStatus compact />
           </div>
