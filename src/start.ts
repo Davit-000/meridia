@@ -1,4 +1,4 @@
-import {isNotFound} from '@tanstack/react-router';
+import {isNotFound, isRedirect} from '@tanstack/react-router';
 import {
   createCsrfMiddleware,
   createMiddleware,
@@ -45,24 +45,36 @@ const forOneVisitor = createMiddleware().server(
   },
 );
 
+const forPageOrCall = createMiddleware().server(({next, handlerType}) =>
+  next({context: {drawsPage: handlerType === 'router'}}),
+);
+
 /**
  * An error of the database holds the query and its values, and Start sends the
  * words of an error to the browser. They go to the log instead. What a server
- * function wants to say, it returns or throws as a response.
+ * function wants to say, it returns or throws as a response. A page that is
+ * drawn on the server cannot pass such a response on, and shows its own words.
  */
-const fixedWords = createMiddleware({type: 'function'}).server(
-  async ({next}) => {
+const fixedWords = createMiddleware({type: 'function'})
+  .middleware([forPageOrCall])
+  .server(async ({next, context}) => {
     try {
       return await next();
     } catch (error) {
-      if (error instanceof Response || isNotFound(error)) throw error;
-      console.error('A server function failed:', error);
+      if (isNotFound(error) || isRedirect(error)) throw error;
+      const refused = error instanceof Response;
+      if (refused && !context.drawsPage) throw error;
+      if (!refused) console.error('A server function failed:', error);
       throw new Error('The shop could not do this.');
     }
-  },
-);
+  });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [sameSiteOnly, smallBodiesOnly, forOneVisitor],
+  requestMiddleware: [
+    sameSiteOnly,
+    smallBodiesOnly,
+    forPageOrCall,
+    forOneVisitor,
+  ],
   functionMiddleware: [fixedWords],
 }));

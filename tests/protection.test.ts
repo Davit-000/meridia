@@ -166,6 +166,11 @@ describe('a refusal to wait', () => {
 
     expect(page.status).toBe(200);
     expect(await page.text()).toContain('Stock unknown');
+
+    const own = await send('/reservations', cookie, {
+      headers: {accept: 'text/html'},
+    });
+    expect(await own.text()).toContain('This page could not load');
   });
 
   it('never meets a reader without the cookie, who costs nothing', async () => {

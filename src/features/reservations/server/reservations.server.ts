@@ -136,8 +136,9 @@ export const lockVisitor = (tx: Transaction, visitorId: string) =>
   );
 
 /**
- * Reserves a kit whatever it costs. Only for a caller that holds the visitor's lock and
- * has every approval the kit needs. A refusal leaves the transaction usable.
+ * Reserves a kit whatever it costs. Only for a caller that holds the visitor's
+ * lock and has every approval the kit needs. A refusal leaves the transaction
+ * usable.
  */
 export const reserveApproved = async (
   tx: Transaction,

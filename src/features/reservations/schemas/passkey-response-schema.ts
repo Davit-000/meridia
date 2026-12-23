@@ -6,7 +6,7 @@ import type {
 import {z} from 'zod';
 
 /** How a browser can reach a passkey. Only these are kept. */
-export const TRANSPORTS = ['ble', 'hybrid', 'internal', 'nfc', 'usb'] as const;
+const TRANSPORTS = ['ble', 'hybrid', 'internal', 'nfc', 'usb'] as const;
 
 /** Binary data as a passkey sends it. Real answers stay far below each limit. */
 const base64url = (max: number) =>
