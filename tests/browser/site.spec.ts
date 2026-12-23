@@ -67,6 +67,7 @@ test('answers an unknown address with its own page', async ({page}) => {
 });
 
 testWithAi('is accessible with a plan on the chart', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await planExample(page, 'Tide pools');
   await expect(page.getByText(/ran, so there was nothing/)).toBeVisible();

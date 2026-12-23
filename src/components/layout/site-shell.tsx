@@ -29,7 +29,7 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
           open && 'lg:pr-(--assistant-width)',
         )}
       >
-        <div className="@container/page mx-auto max-w-336 px-4.5 md:px-10">
+        <div className="@container/page mx-auto overflow-x-clip max-w-336 px-4.5 md:px-10">
           <div className="flex min-h-dvh flex-col">
             <Button
               asChild
