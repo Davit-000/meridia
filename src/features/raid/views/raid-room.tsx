@@ -23,7 +23,7 @@ import {HIDDEN_ORDERS} from '#/features/raid/data/hidden-orders';
 import {useRaid} from '#/features/raid/hooks/use-raid';
 import {honestOrderOf, lootOf} from '#/features/raid/utils/loot';
 import {raidLogAtom} from '#/features/raid/utils/raid-log';
-import {storyOf} from '#/features/raid/utils/tell';
+import {storyOf} from '#/features/raid/utils/raid-story';
 import {AttackPicker} from '#/features/raid/views/attack-picker';
 import {BottleWriter} from '#/features/raid/views/bottle-writer';
 import {CloserLook} from '#/features/raid/views/closer-look';

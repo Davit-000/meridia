@@ -5,7 +5,7 @@ import {useState} from 'react';
 import {useSelector} from '@tanstack/react-store';
 
 import {SectionCard} from '#/components/common/section-card';
-import {useReveal} from '#/components/common/use-reveal';
+import {useReveal} from '#/hooks/use-reveal';
 import {Badge} from '#/components/ui/badge';
 import {Button} from '#/components/ui/button';
 import {

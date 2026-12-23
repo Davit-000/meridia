@@ -5,7 +5,7 @@ import {useEffect, useRef} from 'react';
 
 import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
-import {storyOf} from '#/features/raid/utils/tell';
+import {storyOf} from '#/features/raid/utils/raid-story';
 
 type VerdictProps = Readonly<{
   result: RaidResult;

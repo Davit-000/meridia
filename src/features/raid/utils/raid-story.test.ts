@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 import type {RaidResult} from '#/features/raid/hooks/use-raid';
 import type {Leg} from '#/features/raid/utils/run-attack';
 
-import {storyOf} from '#/features/raid/utils/tell';
+import {storyOf} from '#/features/raid/utils/raid-story';
 
 const nothing = {stock: {}, reservations: []};
 const told = (result: Partial<RaidResult>) =>

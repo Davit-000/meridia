@@ -2,7 +2,7 @@ import type {Moment} from '#/features/planner/utils/plan-moments';
 import type {PlanRun} from '#/features/planner/views/planner-provider';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 
-import {useReveal} from '#/components/common/use-reveal';
+import {useReveal} from '#/hooks/use-reveal';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {momentsOf} from '#/features/planner/utils/plan-moments';
 import {TRIPS} from '#/features/trips/data/trips';
