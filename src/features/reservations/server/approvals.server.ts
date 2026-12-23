@@ -19,13 +19,19 @@ import type {
 } from '@simplewebauthn/server';
 import type {ApprovalTokenStore} from '@tensorpass/aiconnect/approval-token';
 import type {Transaction} from '#/db/client.server';
+import type {PasskeyResponse} from '#/features/reservations/schemas/passkey-response-schema';
 import {db} from '#/db/client.server';
 import {approvalChallenge, passkey, spentToken} from '#/db/schema/approvals';
 import {env} from '#/env.server';
+import {lockVisitor} from '#/features/reservations/server/reservations.server';
 import {Refusal} from '#/utils/refusal';
 
 const CHALLENGE_MS = 5 * 60 * 1000;
 const TOKEN_MS = 2 * 60 * 1000;
+/** A visitor is one browser, so more than one means that some were lost. */
+const MAX_PASSKEYS = 5;
+/** Bytes. The largest key that the shop accepts is far smaller. */
+const MAX_PUBLIC_KEY = 2048;
 
 type ApprovedCall = Readonly<{
   toolName: string;
@@ -42,7 +48,11 @@ const describePasskey = ({id, transports}: typeof passkey.$inferSelect) => ({
 
 /**
  * Asks the visitor's passkey about one call. A visitor without a passkey, or who
- * lost theirs, makes one, and making it already proves they are there.
+ * lost theirs, makes one, and making it confirms the call as well.
+ *
+ * An approval means that a passkey of this visitor signed exactly this call, and
+ * that no text an AI has read can do that. It does not prove a person: software
+ * can answer like a device, and whoever has the cookie can make a new passkey.
  */
 export const beginApproval = async (
   visitorId: string,
@@ -103,12 +113,26 @@ export const beginApproval = async (
       };
 };
 
+const isRegistration = (
+  answer: PasskeyResponse,
+): answer is RegistrationResponseJSON => 'attestationObject' in answer.response;
+
 type Expected = Readonly<{
   expectedChallenge: string;
   expectedOrigin: string;
   expectedRPID: string;
   requireUserVerification: true;
 }>;
+
+/** The library throws on a mismatch, with words for a developer. */
+const notVerified = (error: unknown) => {
+  console.warn('Passkey check failed:', error);
+  return {
+    verified: false as const,
+    registrationInfo: undefined,
+    authenticationInfo: undefined,
+  };
+};
 
 const register = async (
   visitorId: string,
@@ -118,18 +142,33 @@ const register = async (
   const {verified, registrationInfo} = await verifyRegistrationResponse({
     response,
     ...expected,
-  });
+  }).catch(notVerified);
   if (!verified) return false;
 
   const {id, publicKey, counter} = registrationInfo.credential;
-  await db.insert(passkey).values({
-    id,
-    visitorId,
-    publicKey: Buffer.from(publicKey).toString('base64url'),
-    counter,
-    transports: response.response.transports ?? [],
+  if (publicKey.length > MAX_PUBLIC_KEY) return false;
+
+  return db.transaction(async (tx) => {
+    await lockVisitor(tx, visitorId);
+    const own = eq(passkey.visitorId, visitorId);
+    // Someone who makes this many has lost the others. The new one has to work,
+    // so it takes their place.
+    if ((await tx.$count(passkey, own)) >= MAX_PASSKEYS) {
+      await tx.delete(passkey).where(own);
+    }
+    const made = await tx
+      .insert(passkey)
+      .values({
+        id,
+        visitorId,
+        publicKey: Buffer.from(publicKey).toString('base64url'),
+        counter,
+        transports: response.response.transports ?? [],
+      })
+      .onConflictDoNothing()
+      .returning();
+    return made.length === 1;
   });
-  return true;
 };
 
 const authenticate = async (
@@ -150,7 +189,7 @@ const authenticate = async (
       publicKey: new Uint8Array(Buffer.from(known.publicKey, 'base64url')),
       counter: known.counter,
     },
-  });
+  }).catch(notVerified);
   if (!verified) return false;
 
   await db
@@ -164,7 +203,7 @@ const authenticate = async (
 export const finishApproval = async (
   visitorId: string,
   approvalId: string,
-  response: unknown,
+  response: PasskeyResponse,
   origin: string,
 ) => {
   // Taken before anything is checked, so each question is answered once.
@@ -187,19 +226,12 @@ export const finishApproval = async (
     expectedRPID: new URL(origin).hostname,
     requireUserVerification: true,
   };
-  const check =
-    asked.kind === 'register'
-      ? register(visitorId, response as RegistrationResponseJSON, expected)
-      : authenticate(
-          visitorId,
-          response as AuthenticationResponseJSON,
-          expected,
-        );
-  // The library throws on a mismatch, with words for a developer.
-  const verified = await check.catch((error: unknown) => {
-    console.warn('Passkey check failed:', error);
-    return false;
-  });
+  const made = isRegistration(response);
+  const verified =
+    made === (asked.kind === 'register') &&
+    (made
+      ? await register(visitorId, response, expected)
+      : await authenticate(visitorId, response, expected));
   if (!verified) throw new Refusal('The passkey could not be verified.');
 
   return issueApprovalToken(
