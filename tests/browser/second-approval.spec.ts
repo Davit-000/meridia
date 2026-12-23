@@ -174,6 +174,9 @@ test('someone alone rehearses both sides, and reserves nothing', async ({
   page,
 }) => {
   await page.goto('/reservations', {waitUntil: 'networkidle'});
+  await expect(
+    page.getByRole('region', {name: 'A kit that takes two people'}),
+  ).toContainText('The approval in between is AI Connect’s');
   await page.getByRole('button', {name: 'Rehearse both sides here'}).click();
   const phone = harbour(page).getByRole('group', {
     name: 'The second person’s phone',
@@ -211,6 +214,7 @@ testWithAi(
     const panel = assistant(page);
     await page.goto('/reservations');
     await ask(page, 'Reserve three pace rangefinders');
+    await expect(panel).toContainText('AI Connect holds this call');
     await panel.getByRole('button', {name: 'Confirm with a passkey'}).click();
     const window = page.getByRole('dialog', {
       name: 'This kit needs a second person',
