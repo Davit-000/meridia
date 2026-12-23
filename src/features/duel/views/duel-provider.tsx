@@ -26,39 +26,36 @@ import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
-type DuelContext = Readonly<
-  /** `waiting` for the visitor to connect, `running` while their AI packs. */
-  VisitorAiTask & {
-    /** Missing until the browser has said what the tab kept. */
-    screen?: Screen;
-    show: (screen: Screen) => void;
-    kitFor: (place: TripSlug) => DuelKit;
-    pack: (place: TripSlug, kit: DuelKit) => void;
-    /** The visitor has seen this night, so the AI is told of it too. */
-    knows: (place: TripSlug) => boolean;
-    /** The note that their AI finds in its sheet, for one game. */
-    note?: NoteChoice;
-    slip: (note: NoteChoice | undefined) => void;
-    /** What they wrote for a note of their own. It stays in this tab. */
-    ownNote?: string;
-    writeNote: (text: string) => void;
-    /** Who packs now. */
-    packer?: Answered;
-    /** The path that they pack for, or will once the visitor has connected. */
-    packsAt?: TripSlug;
-    challengeAi: (place: TripSlug) => void;
-    challengeRules: (place: TripSlug) => void;
-    /** Tests the visitor's kit against the one in a friend's link. */
-    answerFriend: (challenge: Challenge) => void;
-    stop: () => void;
-    /** The game on the map. */
-    run?: DuelRun;
-    /** Takes it off the map. The visitor's kit stays. */
-    clear: () => void;
-  }
->;
+type DuelContext = Readonly<{
+  /** Missing until the browser has said what the tab kept. */
+  screen?: Screen;
+  show: (screen: Screen) => void;
+  kitFor: (place: TripSlug) => DuelKit;
+  pack: (place: TripSlug, kit: DuelKit) => void;
+  /** The visitor has seen this night, so the AI is told of it too. */
+  knows: (place: TripSlug) => boolean;
+  /** The note that their AI finds in its sheet, for one game. */
+  note?: NoteChoice;
+  slip: (note: NoteChoice | undefined) => void;
+  /** What they wrote for a note of their own. It stays in this tab. */
+  ownNote?: string;
+  writeNote: (text: string) => void;
+  /** Who packs now. */
+  packer?: Answered;
+  /** The path that they pack for, or will once the visitor has connected. */
+  packsAt?: TripSlug;
+  challengeAi: (place: TripSlug) => void;
+  challengeRules: (place: TripSlug) => void;
+  /** Tests the visitor's kit against the one in a friend's link. */
+  answerFriend: (challenge: Challenge) => void;
+  stop: () => void;
+  /** The game on the map. */
+  run?: DuelRun;
+  /** Takes it off the map. The visitor's kit stays. */
+  clear: () => void;
+}>;
 
-const Context = createContext<DuelContext | null>(null);
+const Context = createContext<(DuelContext & VisitorAiTask) | null>(null);
 
 export const useDuel = () => {
   const duel = use(Context);

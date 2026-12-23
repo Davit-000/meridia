@@ -18,17 +18,15 @@ import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 import {inTime} from '#/utils/in-time';
 
-type Planner = Readonly<
-  VisitorAiTask & {
-    run?: PlanRun;
-    makePlan: (trip: Trip) => void;
-    stop: () => void;
-    /** Takes the last plan off the map. */
-    clear: () => void;
-  }
->;
+type Planner = Readonly<{
+  run?: PlanRun;
+  makePlan: (trip: Trip) => void;
+  stop: () => void;
+  /** Takes the last plan off the map. */
+  clear: () => void;
+}>;
 
-const PlannerContext = createContext<Planner | null>(null);
+const PlannerContext = createContext<(Planner & VisitorAiTask) | null>(null);
 
 export const usePlanner = () => {
   const planner = use(PlannerContext);

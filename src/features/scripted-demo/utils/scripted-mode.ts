@@ -15,12 +15,10 @@ export const isScripted = () => {
 
 /** The client is built once per page load, so a change loads the page again. */
 export const setScripted = (on: boolean) => {
-  if (on) {
-    sessionStorage.setItem(KEY, 'on');
-    // What the visitor asked for before goes on with the script.
-    takeAlong();
-  }
-  if (!on) sessionStorage.removeItem(KEY);
+  if (on) sessionStorage.setItem(KEY, 'on');
+  else sessionStorage.removeItem(KEY);
+  // What the visitor asked for before goes on with the script.
+  if (on) takeAlong();
   window.location.reload();
 };
 

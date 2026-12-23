@@ -126,6 +126,7 @@ export const useVisitorAi = ({
     }
     waiting.current = task;
     if (name) keepWaiting({name, detail});
+    else forgetWaiting();
     setStatus('waiting');
     openPicker();
   };
