@@ -3,8 +3,10 @@ import type {FC} from 'react';
 import {MessageCircleIcon} from 'lucide-react';
 
 import {AccountStatus} from '#/components/layout/account-status';
+import {ReservationsLink} from '#/components/layout/reservations-link';
 import {SiteMenu} from '#/components/layout/site-menu';
-import {SITE_PAGES, activeOptionsOf} from '#/components/layout/site-pages';
+import {MENU} from '#/components/layout/site-pages';
+import {useMenuEntry} from '#/components/layout/use-menu-entry';
 import {NavLink} from '#/components/router/nav-link';
 import {PlainLink} from '#/components/router/plain-link';
 import {ThemeToggle} from '#/components/theme/theme-toggle';
@@ -19,6 +21,7 @@ import {useAssistant} from '#/features/assistant/views/assistant-provider';
 
 export const SiteHeader: FC = () => {
   const {open, toggle} = useAssistant();
+  const entryOf = useMenuEntry();
 
   return (
     <header>
@@ -35,20 +38,28 @@ export const SiteHeader: FC = () => {
           className="hidden @4xl/page:flex"
         >
           <NavigationMenuList className="gap-3 @6xl/page:gap-5">
-            {SITE_PAGES.map((page) => (
-              <NavigationMenuItem key={page.name}>
-                <NavLink
-                  to={page.to}
-                  hash={page.hash}
-                  activeOptions={activeOptionsOf(page)}
+            {MENU.flatMap(({pages}, group) =>
+              pages.map((page, index) => (
+                <NavigationMenuItem
+                  key={page.name}
+                  className="flex items-center gap-3 @6xl/page:gap-5"
                 >
-                  {page.name}
-                </NavLink>
-              </NavigationMenuItem>
-            ))}
+                  {group > 0 && index === 0 ? (
+                    <Separator
+                      orientation="vertical"
+                      className="data-[orientation=vertical]:h-5"
+                    />
+                  ) : null}
+                  <NavLink {...entryOf(page)}>{page.name}</NavLink>
+                </NavigationMenuItem>
+              )),
+            )}
           </NavigationMenuList>
         </NavigationMenu>
         <div className="ml-auto flex items-center gap-2 @6xl/page:gap-4">
+          <div className="hidden @md/page:block">
+            <ReservationsLink />
+          </div>
           <div className="hidden @4xl/page:block @6xl/page:hidden">
             <AccountStatus compact />
           </div>
