@@ -73,7 +73,7 @@ const MainUses: FC = () => (
 const Findings: FC = () => (
   <PageSection title="What could be better in AI Connect">
     <Text>
-      I ran each of these on {FOUND_ON.version} and on your main at{' '}
+      Each of these was tested on {FOUND_ON.version} and on your main at{' '}
       {FOUND_ON.commit}, on {FOUND_ON.date}. I found no issue or pull request
       about them. The models were scripted.
     </Text>
