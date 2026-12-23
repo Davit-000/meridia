@@ -41,7 +41,7 @@ export const ActiveFilters: FC<ActiveFiltersProps> = ({filters}) => {
         return (
           <ButtonLink
             key={key}
-            to="/"
+            to="/catalog"
             search={{...filters, [key]: undefined}}
             resetScroll={false}
             variant="secondary"
@@ -53,7 +53,7 @@ export const ActiveFilters: FC<ActiveFiltersProps> = ({filters}) => {
           </ButtonLink>
         );
       })}
-      <ButtonLink to="/" resetScroll={false} variant="ghost" size="sm">
+      <ButtonLink to="/catalog" resetScroll={false} variant="ghost" size="sm">
         Clear all
       </ButtonLink>
     </div>

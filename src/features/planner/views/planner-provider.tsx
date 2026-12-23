@@ -9,6 +9,7 @@ import {toast} from 'sonner';
 
 import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
 import {TRIPS} from '#/features/trips/data/trips';
+import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {conditionsQuery} from '#/features/trips/queries/use-conditions-query';
 import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
 import {tripTools} from '#/features/trips/utils/trip-tools';
@@ -101,11 +102,14 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
         });
         signal.throwIfAborted();
         change((current) => ({...current, plan}));
-        if (router.state.location.pathname !== '/') {
+        if (router.state.location.pathname !== '/planner') {
           toast.success('Your plan is ready', {
             action: {
               label: 'View',
-              onClick: () => void router.navigate({to: '/'}),
+              onClick: () => {
+                choosePlace(trip.place);
+                void router.navigate({to: '/planner'});
+              },
             },
           });
         }

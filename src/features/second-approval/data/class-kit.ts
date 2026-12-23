@@ -9,3 +9,6 @@ export const CLASS_KIT: ReadonlyArray<KitItem> = [
   {slug: 'stream-thermometer', quantity: 3},
   {slug: 'slope-clinometer', quantity: 3},
 ];
+
+/** What a link has behind its # to lead to this kit on the page. */
+export const KIT_FOR_TWO = 'for-two';

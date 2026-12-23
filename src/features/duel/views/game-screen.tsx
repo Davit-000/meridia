@@ -7,6 +7,7 @@ import {useRef} from 'react';
 import {useNavigate} from '@tanstack/react-router';
 import {BackpackIcon} from 'lucide-react';
 
+import {TextLink} from '#/components/router/text-link';
 import {Button} from '#/components/ui/button';
 import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
@@ -22,19 +23,22 @@ import {NightPanel} from '#/features/duel/views/night-panel';
 import {NightTable} from '#/features/duel/views/night-table';
 import {NoteReport} from '#/features/duel/views/note-report';
 import {PackingPanel} from '#/features/duel/views/packing-panel';
-import {useMapShow} from '#/features/planner/hooks/use-map-show';
-import {usePlannerScreen} from '#/features/planner/hooks/use-planner-screen';
-import {GuideNote} from '#/features/planner/views/guide-note';
-import {PlannerDetails} from '#/features/planner/views/planner-details';
-import {PlannerPanel} from '#/features/planner/views/planner-panel';
 import {TRIPS} from '#/features/trips/data/trips';
+import {
+  choosePlace,
+  useChosenPlace,
+  useStayAt,
+} from '#/features/trips/hooks/use-chosen-place';
+import {useWalkShow} from '#/features/trips/hooks/use-walk-show';
+import {useConditionsQuery} from '#/features/trips/queries/use-conditions-query';
 import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
+import {LightNote} from '#/features/trips/views/light-note';
 import {StopsTable} from '#/features/trips/views/stops-table';
 import {TripStage} from '#/features/trips/views/trip-stage';
 import {usePanelFocus} from '#/hooks/use-panel-focus';
 import {formatDay} from '#/utils/format';
 
-type FirstScreenProps = Readonly<{
+type GameScreenProps = Readonly<{
   /** Stands last beside the map. */
   tour?: ReactNode;
   /** From a friend's link. The visitor packs for this path, against this kit. */
@@ -46,14 +50,13 @@ type FirstScreenProps = Readonly<{
 }>;
 
 /**
- * The first screen: a real path, and the game on it. The visitor packs a kit,
- * their AI packs another, and a past night tests both. Having a
- * kit planned without a game happens on the same map, and so does a friend's
- * challenge.
+ * A real path, and the game on it. The visitor packs a kit, their AI packs
+ * another, and a past night tests both. A friend's challenge is the same game
+ * against the kit in their link.
  */
-export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
-  const planner = usePlannerScreen(challenge?.place);
+export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const duel = useDuel();
+  const chosen = useChosenPlace();
   const navigate = useNavigate();
   // A game against an AI is on the home page, and one against a friend on the
   // page of exactly this challenge.
@@ -63,38 +66,32 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
         one.duel.place === challenge.place &&
         one.duel.theirs.join() === challenge.kit?.join()
       : one.rival !== 'friend';
-  const run = duel.run && isHere(duel.run) ? duel.run : undefined;
+  const packsAt = challenge ? undefined : duel.packsAt;
+  useStayAt(packsAt);
+  const asked = challenge?.place ?? packsAt ?? chosen;
+  const run =
+    duel.run && isHere(duel.run) && duel.run.duel.place === asked
+      ? duel.run
+      : undefined;
   const night = useNightShow(run);
   const screen = challenge && duel.screen ? 'pack' : duel.screen;
-  const isPlan = screen === 'plan';
-  const trip = run ? TRIPS[run.duel.place] : planner.place;
+  const trip = TRIPS[asked];
   const place = trip.slug;
-  const {conditions} = planner;
+  const {days} = trip.brief;
+  const {data: conditions, isError} = useConditionsQuery(place, days);
 
   const map = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const show = useMapShow({
-    map,
-    trip,
-    conditions,
-    run: isPlan ? planner.shown : undefined,
-    asleep: night !== null,
-  });
+  const show = useWalkShow({map, trip, conditions, asleep: night !== null});
 
   const part = night
     ? night.over
       ? 'result'
       : 'night'
-    : isPlan
-      ? planner.shown
-        ? show.plan
-          ? 'kit'
-          : 'run'
-        : 'trip'
-      : screen === 'pack' && duel.status === 'running'
-        ? 'waiting'
-        : screen;
-  usePanelFocus(panel, part, part === 'start' || part === 'trip');
+    : screen === 'pack' && duel.status === 'running'
+      ? 'waiting'
+      : screen;
+  usePanelFocus(panel, part, part === 'start');
   useShowPart(part, {map, panel});
 
   const checkFit = fitCheckOf(trip, conditions ?? null);
@@ -105,27 +102,22 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
         title: `The night of ${formatDay(TEST_NIGHTS[place].date)}`,
         lead: `In a weather model of ten years on ${called}, no other night catches more instruments.`,
       }
-    : isPlan
+    : challenge
       ? {
-          title: `Watch an AI pack for ${called}`,
-          lead: 'Your own AI picks the instruments. The shop checks them against real heights and today’s forecast.',
+          title: `Out-pack your friend on ${called}`,
+          lead: 'Their kit stays hidden until yours is packed. They may know how cold the night gets.',
         }
-      : challenge
+      : screen === 'pack'
         ? {
-            title: `Out-pack your friend on ${called}`,
-            lead: 'Their kit stays hidden until yours is packed. They may know how cold the night gets.',
+            title: `Pack for ${called}`,
+            lead: duel.knows(place)
+              ? 'You have seen this night, so this time the other side is told how cold it gets too.'
+              : 'The night that catches the most instruments is coming. Neither of you is told how cold it gets.',
           }
-        : screen === 'pack'
-          ? {
-              title: `Pack for ${called}`,
-              lead: duel.knows(place)
-                ? 'You have seen this night, so this time the other side is told how cold it gets too.'
-                : 'The night that catches the most instruments is coming. Neither of you is told how cold it gets.',
-            }
-          : {
-              title: `Out-pack your AI on ${called}`,
-              lead: 'You each pack a kit. A past night tests both: the one that catches the most instruments.',
-            };
+        : {
+            title: `Out-pack your AI on ${called}`,
+            lead: 'You each pack a kit. A past night tests both: the one that catches the most instruments.',
+          };
 
   return (
     <div className="flex flex-col gap-10">
@@ -150,25 +142,17 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
                 walk: {onToggle: night.over ? night.again : night.skip},
               }
             : {
-                scene: show.scene,
-                note: show.note ? <GuideNote {...show.note} /> : null,
-                noteAt: show.noteAt,
-                usedAt: show.usedAt,
-                playing: show.playing,
-                walk: show.walk,
+                ...show,
+                note: show.note ? <LightNote {...show.note} /> : null,
               }
         }
-        busy={
-          planner.working ||
-          duel.status !== 'idle' ||
-          (night !== null && !night.over)
-        }
+        busy={duel.status !== 'idle' || (night !== null && !night.over)}
         onChoose={
           challenge
             ? undefined
             : (next) => {
                 duel.clear();
-                planner.choose(next);
+                choosePlace(next);
               }
         }
         night={night !== null}
@@ -180,7 +164,7 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
             />
           ) : null
         }
-        panelLabel={isPlan && !night ? 'Your trip' : 'The game'}
+        panelLabel="The game"
       >
         {night && run ? (
           <NightPanel
@@ -190,34 +174,23 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
             onPlayAi={() => {
               duel.clear();
               duel.show('pack');
-              planner.choose(place);
+              choosePlace(place);
               void navigate({to: '/'});
             }}
           />
         ) : challenge ? (
           <ChallengePanel place={place} rival={challenge.kit} />
-        ) : isPlan ? (
-          <PlannerPanel
-            screen={planner}
-            plan={show.plan}
-            onSkip={show.skip}
-            onBack={() => duel.show('start')}
-          />
         ) : screen === 'pack' ? (
-          <PackingPanel place={place} onPlan={() => duel.show('plan')} />
+          <PackingPanel place={place} />
         ) : (
           <div className="flex flex-col items-start gap-3">
             <Button onClick={() => duel.show('pack')}>
               <BackpackIcon data-icon="inline-start" />
               Pack my kit
             </Button>
-            <Button
-              variant="link"
-              className="h-auto p-0 text-sm"
-              onClick={() => duel.show('plan')}
-            >
+            <TextLink to="/planner" className="text-sm">
               Or just have a kit planned
-            </Button>
+            </TextLink>
             {tour}
           </div>
         )}
@@ -253,15 +226,12 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
             ) : null}
           </>
         ) : null}
-        {isPlan && !night ? (
-          <PlannerDetails screen={planner} plan={show.plan} />
-        ) : null}
         {night ? null : (
           <StopsTable
-            trip={planner.place}
-            days={planner.days}
+            trip={trip}
+            days={days}
             conditions={conditions}
-            failed={planner.noForecast}
+            failed={isError}
           />
         )}
       </div>

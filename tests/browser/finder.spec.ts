@@ -1,9 +1,9 @@
-import {expect, header, openPlanner, test, testWithAi} from './site';
+import {expect, header, openPage, test, testWithAi} from './site';
 
 const DESCRIPTION = 'Name a reading, or describe the job';
 
 test('keywords work without any AI', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/catalog');
   await expect(async () => {
     await page.getByLabel(DESCRIPTION).fill('compass for the night');
     await page.getByRole('button', {name: 'Search keywords'}).click();
@@ -23,16 +23,17 @@ test('offers to connect, and a demo to those who have no AI', async ({
   const offer = page.getByRole('button', {
     name: 'Try it with a scripted stand-in',
   });
-  await page.goto('/', {waitUntil: 'networkidle'});
-  await openPlanner(page);
+  await page.goto('/planner', {waitUntil: 'networkidle'});
   // The offer appears once the page looked for a wallet, so it is ready.
   await expect(offer).toBeVisible();
+  await openPage(page, 'Shop');
   await page.getByLabel(DESCRIPTION).fill('tide under $200');
   await find.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(find).toBeVisible();
 
+  await openPage(page, 'Plan a kit');
   await offer.click();
   await expect(
     page.getByRole('complementary', {name: 'Scripted demo'}),
@@ -47,7 +48,7 @@ test('offers to connect, and a demo to those who have no AI', async ({
 
 testWithAi('turns a description into filters to take off', async ({page}) => {
   const filters = page.getByRole('group', {name: 'Active filters'});
-  await page.goto('/');
+  await page.goto('/catalog');
   await expect(header(page)).toContainText('Your AI');
   await page.getByLabel(DESCRIPTION).fill('Wind on a ridge, under $150');
   await page.getByRole('button', {name: 'Find with AI'}).click();

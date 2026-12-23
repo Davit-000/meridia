@@ -1,5 +1,4 @@
 import type {FC} from 'react';
-import type {Moment} from '#/features/planner/utils/plan-moments';
 
 import {CheckIcon, XIcon} from 'lucide-react';
 
@@ -11,10 +10,15 @@ import {
   ItemTitle,
 } from '#/components/ui/item';
 
-type GuideNoteProps = Readonly<Pick<Moment, 'title' | 'detail' | 'fits'>>;
+export type LightNoteProps = Readonly<{
+  title: string;
+  detail: string;
+  /** Whether the instrument in question works there. */
+  fits?: boolean;
+}>;
 
 /** What the light is at: a stop, or an instrument and whether it works there. */
-export const GuideNote: FC<GuideNoteProps> = ({title, detail, fits}) => (
+export const LightNote: FC<LightNoteProps> = ({title, detail, fits}) => (
   <div className="rounded-lg bg-card">
     <Item variant="outline" size="sm" className="px-3 py-2">
       <ItemContent className="gap-0.5">

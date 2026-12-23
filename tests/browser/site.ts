@@ -120,9 +120,15 @@ export const ask = async (page: Page, question: string) => {
 export const planner = (page: Page) =>
   page.getByRole('group', {name: 'Your trip'});
 
-/** Leaves the game for a plan. The page opens on the game. */
-export const openPlanner = (page: Page) =>
-  page.getByRole('button', {name: 'Or just have a kit planned'}).click();
+/** Leaves the game for the planner, with the path that was chosen there. */
+export const openPlanner = async (page: Page) => {
+  await page.getByRole('link', {name: 'Or just have a kit planned'}).click();
+  await expect(page).toHaveURL('/planner');
+};
+
+/** Opens a page by its entry in the header. The footer has the same names. */
+export const openPage = (page: Page, name: string) =>
+  header(page).getByRole('link', {name, exact: true}).click();
 
 /** Chooses one of the paths and has a kit planned for it. */
 export const planTrip = async (page: Page, name: string) => {

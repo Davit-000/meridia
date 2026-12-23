@@ -38,7 +38,7 @@ export const ReservationList: FC<ReservationListProps> = ({reservations}) =>
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <ButtonLink to="/">Plan a kit</ButtonLink>
+        <ButtonLink to="/planner">Plan a kit</ButtonLink>
       </EmptyContent>
     </Empty>
   );

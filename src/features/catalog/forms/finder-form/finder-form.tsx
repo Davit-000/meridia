@@ -21,7 +21,11 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
   const {start, stop, status, problem} = useVisitorAi();
 
   const show = (filters: CatalogFilters) =>
-    navigate({to: '/', search: withoutEmpty(filters), hash: 'catalog'});
+    navigate({
+      to: '/catalog',
+      search: withoutEmpty(filters),
+      resetScroll: false,
+    });
 
   const form = useAppForm({
     defaultValues: {description: query},

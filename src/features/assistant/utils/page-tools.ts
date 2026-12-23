@@ -8,8 +8,23 @@ import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {guideBySlug} from '#/features/guides/data/guides';
 import {TOOL, TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
 
+/** Pages with nothing to choose, by the names that the assistant has for them. */
+const PLACES = {
+  game: '/',
+  planner: '/planner',
+  'rob-the-shop': '/rob-the-shop',
+  catalog: '/catalog',
+  guides: '/guides',
+  reservations: '/reservations',
+  'under-the-hood': '/under-the-hood',
+} as const;
+
 const PageSchema = z.strictObject({
-  page: z.enum(['instrument', 'guide', 'catalog', 'planner', 'reservations']),
+  page: z.enum([
+    'instrument',
+    'guide',
+    ...(Object.keys(PLACES) as Array<keyof typeof PLACES>),
+  ]),
   slug: z
     .string()
     .max(80)
@@ -33,14 +48,8 @@ const open = async (
       if (!guideBySlug(slug)) return false;
       await router.navigate({to: '/guides/$slug', params: {slug}});
       return true;
-    case 'catalog':
-      await router.navigate({to: '/', hash: 'catalog'});
-      return true;
-    case 'planner':
-      await router.navigate({to: '/'});
-      return true;
-    case 'reservations':
-      await router.navigate({to: '/reservations'});
+    default:
+      await router.navigate({to: PLACES[page]});
       return true;
   }
 };
@@ -72,7 +81,7 @@ export const pageTools = (router: Router): ToolSource => ({
   callTool: async (name, args) => {
     if (name === TOOL.currentPage) {
       const [, section, slug] = router.state.location.pathname.split('/');
-      return JSON.stringify({section: section || 'catalog', slug});
+      return JSON.stringify({section: section || 'game', slug});
     }
     const target = PageSchema.safeParse(args);
     const opened = target.success && (await open(router, target.data));

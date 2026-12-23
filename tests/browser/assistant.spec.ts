@@ -1,6 +1,6 @@
 import {builtInModuleMessages} from '@tensorpass/aiconnect-react';
 
-import {ask, assistant, expect, testWithAi as test} from './site';
+import {ask, assistant, expect, openPage, testWithAi as test} from './site';
 
 test('answers from the catalog and keeps the conversation across pages', async ({
   page,
@@ -78,6 +78,6 @@ test('stops a takeover before it reaches the model or a tool', async ({
   );
 
   // A link keeps the page loaded, and the record of its calls with it.
-  await page.getByRole('link', {name: 'Under the hood'}).click();
+  await openPage(page, 'Under the hood');
   await expect(page.getByText('Example, not yours')).toBeVisible();
 });

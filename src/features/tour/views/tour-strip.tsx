@@ -51,7 +51,7 @@ export const TourStrip: FC = () => {
         </ItemContent>
         <ItemActions>
           {elsewhere ? (
-            <ButtonLink to={stop.to} size="sm">
+            <ButtonLink to={stop.to} hash={stop.hash} size="sm">
               {stop.open}
             </ButtonLink>
           ) : null}

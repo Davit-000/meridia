@@ -3,6 +3,7 @@ import type {Page} from '@playwright/test';
 import {
   expect,
   map,
+  openPage,
   openPlanner,
   openTrip,
   planTrip,
@@ -43,7 +44,7 @@ testWithAi('plans a kit for a real path and reserves it', async ({page}) => {
   await page.getByRole('button', {name: 'Reserve this kit'}).click();
   await expect(page.getByText(/^Reserved as MR-/)).toBeVisible();
 
-  await page.getByRole('link', {name: 'Under the hood'}).click();
+  await openPage(page, 'Under the hood');
   const activity = page.getByRole('region', {name: 'Activity in this tab'});
   for (const step of ['get_trip_conditions', 'Passkey', 'reserve_kit']) {
     await expect(activity).toContainText(step);
@@ -104,6 +105,7 @@ testWithAi('goes on while the visitor looks around', async ({page}) => {
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Guides');
 
   await page.getByRole('button', {name: 'View'}).click();
+  await expect(page).toHaveURL('/planner');
   await expect(total(page)).toContainText('$263 of $500');
 });
 
@@ -167,7 +169,7 @@ testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
   release();
 
   // A plan that starts over would ask the visitor's AI a second time.
-  await page.getByRole('link', {name: 'Under the hood'}).click();
+  await openPage(page, 'Under the hood');
   const activity = page.getByRole('region', {name: 'Activity in this tab'});
   await expect(activity.getByText('Model step')).toHaveCount(1);
 });
@@ -191,10 +193,9 @@ testWithAi.describe('on a phone, without motion', () => {
   });
 });
 
-test('leads an old link to the planner home', async ({page}) => {
+test('is open from the start at its own address', async ({page}) => {
   await page.goto('/planner', {waitUntil: 'networkidle'});
 
-  await expect(page).toHaveURL('/');
-  await openPlanner(page);
+  await expect(page).toHaveURL('/planner');
   await expect(page.getByRole('button', {name: 'Plan my kit'})).toBeVisible();
 });

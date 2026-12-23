@@ -1,5 +1,13 @@
 import {FRAGILE_KITS, SCREENS, expectClearBoxes} from './night-box';
-import {assistant, expect, header, map, test, testWithAi} from './site';
+import {
+  assistant,
+  expect,
+  header,
+  map,
+  openPage,
+  test,
+  testWithAi,
+} from './site';
 
 // The other tests have no 3D, see `playwright.config.ts`.
 test.use({launchOptions: {args: []}});
@@ -71,3 +79,91 @@ for (const [device, viewport] of SCREENS) {
     });
   }
 }
+
+/** Counts what a map takes from the browser, and what it gives back. */
+const countResources = () => {
+  const contexts = new Set<WebGL2RenderingContext>();
+  const live = {
+    frames: 0,
+    listeners: 0,
+    get contexts() {
+      return [...contexts].filter((context) => !context.isContextLost()).length;
+    },
+  };
+  Object.assign(window, {live});
+
+  const open = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    ...args: Parameters<typeof open>
+  ) {
+    const context = open.apply(this, args);
+    if (context instanceof WebGL2RenderingContext) contexts.add(context);
+    return context;
+  } as typeof open;
+  // One picture at once, so that any machine looks quick.
+  WebGL2RenderingContext.prototype.readPixels = () => {};
+  WebGL2RenderingContext.prototype.drawElements = () => {};
+
+  const ask = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (callback) => {
+    live.frames += 1;
+    return ask(callback);
+  };
+  for (const [name, by] of [
+    ['addEventListener', 1],
+    ['removeEventListener', -1],
+  ] as const) {
+    const original = document[name].bind(document);
+    document[name] = (...args: [string, never, never?]) => {
+      if (args[0] === 'visibilitychange') live.listeners += by;
+      original(...args);
+    };
+  }
+};
+
+type Live = {contexts: number; frames: number; listeners: number};
+
+test('leaves nothing behind when the visitor goes back and forth', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.addInitScript(countResources);
+  await page.goto('/', {waitUntil: 'networkidle'});
+  const live = () =>
+    page.evaluate(() => {
+      const {contexts, frames, listeners} = (window as unknown as {live: Live})
+        .live;
+      return {contexts, frames, listeners};
+    });
+  const raised = () =>
+    expect(map(page)).toHaveAttribute('data-relief', 'on', {timeout: 20_000});
+  /** How many pictures are asked for in a second. */
+  const pace = async () => {
+    const before = (await live()).frames;
+    await page.waitForTimeout(1000);
+    return (await live()).frames - before;
+  };
+  await raised();
+  const first = await live();
+  const firstPace = await pace();
+  expect(first.contexts).toBe(1);
+
+  for (let round = 0; round < 6; round += 1) {
+    await openPage(page, 'Plan a kit');
+    await raised();
+    await expect(map(page)).toHaveCount(1);
+    expect((await live()).contexts).toBe(1);
+    await openPage(page, 'Play');
+    // Sometimes gone before its map has come up.
+    if (round % 2 === 0) await raised();
+  }
+  await raised();
+  const last = await live();
+  expect(last.contexts).toBe(1);
+  expect(last.listeners).toBe(first.listeners);
+  expect(await pace()).toBeLessThan(firstPace * 1.5 + 10);
+
+  await openPage(page, 'Shop');
+  await expect.poll(async () => (await live()).contexts).toBe(0);
+});

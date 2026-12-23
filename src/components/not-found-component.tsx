@@ -2,6 +2,7 @@ import type {FC} from 'react';
 
 import {MapPinOffIcon} from 'lucide-react';
 
+import {Heading} from '#/components/common/heading';
 import {ButtonLink} from '#/components/router/button-link';
 import {
   Empty,
@@ -18,11 +19,15 @@ export const NotFoundComponent: FC = () => (
       <EmptyMedia variant="icon">
         <MapPinOffIcon />
       </EmptyMedia>
-      <EmptyTitle>This page is not on the chart</EmptyTitle>
+      <EmptyTitle>
+        <Heading level={1} size="inherit">
+          This page is not on the chart
+        </Heading>
+      </EmptyTitle>
       <EmptyDescription>The address may be old.</EmptyDescription>
     </EmptyHeader>
     <EmptyContent>
-      <ButtonLink to="/">Go to the catalog</ButtonLink>
+      <ButtonLink to="/catalog">Go to the shop</ButtonLink>
     </EmptyContent>
   </Empty>
 );

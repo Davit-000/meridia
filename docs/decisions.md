@@ -316,3 +316,32 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 **Consequences:** what a model made up is no longer repeated in the words of a refused kit, since the page shows them. The result has two buttons, and a friend's has three.
 
 **Revisit if:** a real AI has read the notes. None had when this was written, so nobody knows how tempting they are.
+
+---
+
+## D22 — Each menu entry has a page
+
+**Decided:** 2026-12-24
+
+**Decision.** The home page had become three things: the game, the planner and the whole catalog. Each step there was fine alone, but two entries of the menu led to the same page, the planner had no address, and links that said "Catalog" or "Plan a kit" opened the game. Now each entry has a page of its own, and each link leads where it says.
+
+| Entry          | Address           | What is there                                                           |
+| -------------- | ----------------- | ----------------------------------------------------------------------- |
+| Play           | `/`               | The game, and three doorways: plan a kit, rob the shop, a second person |
+| Plan a kit     | `/planner`        | The planner on its map                                                  |
+| Rob us         | `/rob-the-shop`   | As before                                                               |
+| Shop           | `/catalog`        | The finder, its filters, all instruments, and the way to the guides     |
+| Under the hood | `/under-the-hood` | As before                                                               |
+| Reservations   | `/reservations`   | On the right of the header, like a basket, with how many are held now   |
+
+**The order means something:** things to try, then the shop, then how it works. Lines in the header and headings in the phone's menu show the groups. The guides belong to the shop, and so does each instrument, so **Shop** is marked there. **Play** is marked on a challenge. `site-pages.ts` has the entries and this rule.
+
+**What it changes in D12 and D19.** The kit is still planned on the map, as D12 and D17 say, but on `/planner` and not on the home page, and the catalog has left the home page too. The map is still the first screen, as D19 says. So is the choice of D20, which had put the planner behind a link: the link is still there, and leads to a page now.
+
+**Two pages, one path.** The game and the planner know nothing of each other. They share the parts that show a trip, and the path that the visitor chose. A plan or a game goes on while they look around, and its message leads back to its own page. When they chose another path meanwhile, the page takes up the one that the AI worked on. Only the page that is open has a map.
+
+**Reservations.** The kit for two people stands first until there is something in the list, and below it from then on. A cancelled reservation still counts as something, or the page would jump under the button that cancelled it. The number in the header counts only what is held now. No page waits for it, and without an answer there is no number.
+
+**Old addresses.** `/planner` is a page again. It was a permanent redirect, but was sent with `no-store`, so no browser has kept it. `/?query=…` and the other filters lead to `/catalog` with the same filters, by a temporary redirect: a permanent one could hide the game from a browser for good. What follows a `#` never reaches a server, so the page itself leads `/#catalog` on.
+
+**Consequences:** the home page asks the database for no stock any more. Each first page of a visit asks for the visitor's reservations once instead, after it is shown. The tour has a stop more, since the second person has a place of its own in it.
