@@ -39,6 +39,20 @@ export const walkBeats = ({
   ];
 };
 
+/** After this many times along the path, the light rests. */
+const ROUNDS = 2;
+
+type WalkPlace = Readonly<{beat: number; round: number}>;
+
+/** What comes after a beat, or nothing once the light may rest. */
+export const goOn = (
+  beats: ReadonlyArray<WalkBeat>,
+  {beat, round}: WalkPlace,
+): WalkPlace | undefined => {
+  if (beat < beats.length - 1) return {beat: beat + 1, round};
+  return round < ROUNDS - 1 ? {beat: 0, round: round + 1} : undefined;
+};
+
 /** Where the light is after a share of its way. It sets off and stops gently. */
 export const onTheWay = (from: number, to: number, share: number) => {
   const done = Math.min(1, Math.max(0, share));

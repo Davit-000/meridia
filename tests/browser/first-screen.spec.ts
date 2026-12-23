@@ -48,9 +48,11 @@ for (const [name, viewport] of [
     test('says whose AI it is and who pays, at once', async ({page}) => {
       await page.goto('/', {waitUntil: 'networkidle'});
       const line = page.getByText(
-        'Your AI can be ChatGPT, Claude or Gemini. Meridian pays $0 for it and holds no AI key.',
+        'your AI is your own ChatGPT, Claude or Gemini through AI Connect: this shop pays $0 and holds no AI key.',
       );
       await expect(line).toBeInViewport({ratio: 1});
+      const promise = page.getByText('No AI can reserve without you.');
+      await expect(promise).toBeInViewport({ratio: 1});
       await offerFreeAnswers(page, {left: null, kit: ['night-compass']});
       await expect(page.getByText('3 free answers, no sign-up')).toBeInViewport(
         {ratio: 1},
@@ -168,6 +170,34 @@ test('walks by itself until it is stopped', async ({page}) => {
   await expect(
     page.getByRole('group', {name: 'The game'}).getByRole('status'),
   ).toHaveCount(0);
+});
+
+test('lets the walk rest after two rounds, until it is sent off again', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/', {waitUntil: 'networkidle'});
+  const again = page.getByRole('button', {name: 'Walk the path by itself'});
+  /** In steps, since the page has to draw between two parts of the walk. */
+  const walkFor = async (seconds: number) => {
+    let walked = 0;
+    while (walked < seconds && !(await again.isVisible())) {
+      await page.clock.runFor(1000);
+      walked += 1;
+    }
+    return walked;
+  };
+  expect(await walkFor(45)).toBe(45);
+  expect(await walkFor(60)).toBeLessThan(60);
+  // At the last stop of the path.
+  await expect(light(page)).toHaveAttribute('aria-valuenow', '4039');
+  await page.clock.runFor(30_000);
+  await expect(light(page)).toHaveAttribute('aria-valuenow', '4039');
+
+  await again.click();
+  await expect(light(page)).toHaveAttribute('aria-valuenow', '0');
+  await walkFor(12);
+  await expect(light(page)).not.toHaveAttribute('aria-valuenow', '0');
 });
 
 test('stands still for a visitor who asked for less motion', async ({page}) => {

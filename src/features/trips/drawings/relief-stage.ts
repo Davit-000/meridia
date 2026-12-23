@@ -5,6 +5,7 @@ import type {Terrain} from '#/features/trips/drawings/terrain';
 
 import {FRAME} from '#/features/trips/data/map-frame';
 import {Eased} from '#/features/trips/drawings/eased';
+import {watchPace} from '#/features/trips/drawings/frame-pace';
 import {FLAT, MIDDLE, project} from '#/features/trips/drawings/relief-camera';
 import {createReliefRenderer} from '#/features/trips/drawings/relief-renderer';
 import {placeNote} from '#/features/trips/drawings/note-place';
@@ -37,6 +38,8 @@ export const openReliefStage = (
   trip: RealTrip,
   terrain: Terrain,
   still: boolean,
+  /** The browser took the graphics away. The map is a printed one again. */
+  onLost: () => void,
 ) => {
   const canvas = map.querySelector('canvas')!;
   const svg = map.querySelector('svg')!;
@@ -74,18 +77,19 @@ export const openReliefStage = (
 
   const from = still ? {...FLAT, tilt: TILT, relief: 1} : FLAT;
   const camera = {
-    x: new Eased(MIDDLE.x, 1.4),
-    y: new Eased(MIDDLE.y, 1.4),
+    x: new Eased(MIDDLE.x, 1.4, 1),
+    y: new Eased(MIDDLE.y, 1.4, 1),
     zoom: new Eased(1, 1.4),
     yaw: new Eased(0, 1.6),
     tilt: new Eased(from.tilt, 1.7),
     relief: new Eased(from.relief, 2),
   };
-  const fog = new Eased(0, 0.9);
-  const light = new Eased(0, 0.9);
-  const ai = new Eased(0, 0.8);
-  const frost = new Eased(NO_FROST, 1.6);
-  const lights = trip.stops.map(() => new Eased(0, 0.6));
+  const fog = new Eased(0, 0.9, 0.01);
+  // In metres, both of them.
+  const light = new Eased(0, 0.9, 1);
+  const frost = new Eased(NO_FROST, 1.6, 2);
+  const ai = new Eased(0, 0.8, 0.01);
+  const lights = trip.stops.map(() => new Eased(0, 0.6, 0.01));
   const all = [...Object.values(camera), fog, light, ai, frost, ...lights];
   const ping = {since: -9};
   /** The walk to the next stop, at the pace of the slider below the map. */
@@ -125,8 +129,10 @@ export const openReliefStage = (
     else if (scene.light !== way.to) way.restart(light.value, scene);
     ai.target = scene.byAi ? 1 : 0;
     frost.target = scene.freezingAbove ?? NO_FROST;
-    // The AI is quick. A walk takes its time.
-    const calm = scene.following ? 1.4 : 2.6;
+    // The AI is quick. A walk and a night take their time, and a walk that was
+    // stopped is soon at rest.
+    const stopped = !scene.moving && !scene.rival;
+    const calm = scene.following ? 1.4 : stopped ? 1.2 : 2.6;
     camera.x.seconds = camera.y.seconds = camera.zoom.seconds = calm;
     const close = scene.following ? 1.3 : scene.near ? 1.42 : 1.08;
     camera.zoom.target = narrow ? 1 + (close - 1) * 0.6 : close;
@@ -140,6 +146,13 @@ export const openReliefStage = (
       glow.target = scene.known.has(index) ? 1 : 0;
     });
     if (scene.searching && time - ping.since > 1.6) ping.since = time;
+  };
+
+  const isNoted = () => map.querySelector('[data-noted]') !== null;
+  /** Finds room for the note and the names, where the stops are now. */
+  const arrange = () => {
+    if (isNoted()) placeNote(map);
+    arrangeNames(map, trip.stops, scene);
   };
 
   const show = () => {
@@ -199,12 +212,8 @@ export const openReliefStage = (
     const foot = draw(ground);
     part('beam')?.setAttribute('d', `M0 0L${foot.x - at.x} ${foot.y - at.y}`);
     const note = part('note');
-    const atStop = map.querySelector('[data-noted]') !== null;
-    if (still || pictures % 8 === 1) {
-      if (atStop) placeNote(map);
-      arrangeNames(map, trip.stops, scene);
-    }
-    if (note && !atStop) {
+    if (still || pictures % 8 === 1) arrange();
+    if (note && !isNoted()) {
       const inside =
         svg.getBoundingClientRect().left - map.getBoundingClientRect().left;
       const half = note.offsetWidth / 2 + 4;
@@ -238,12 +247,17 @@ export const openReliefStage = (
     canvas.height = Math.round(sheet.height * sharp);
   };
 
-  let slow = 0;
+  const timeOnce = () => {
+    renderer.finish();
+    const started = performance.now();
+    show();
+    renderer.finish();
+    return performance.now() - started;
+  };
+  const isTooSlow = watchPace(timeOnce);
   /** Fewer pixels for a graphics chip that cannot keep up. */
   const spare = (delta: number) => {
-    slow = delta > 0.03 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow < 24 || detail <= 0.4) return;
-    slow = 0;
+    if (detail <= 0.4 || !isTooSlow(delta)) return;
     detail *= 0.7;
     measure();
   };
@@ -292,12 +306,6 @@ export const openReliefStage = (
   aim();
   show();
   renderer.finish();
-  const timeOnce = () => {
-    const started = performance.now();
-    show();
-    renderer.finish();
-    return performance.now() - started;
-  };
   let cost = timeOnce();
   if (still && cost > TOO_SLOW_MS) {
     // A picture now and then may take longer, but not much.
@@ -347,7 +355,40 @@ export const openReliefStage = (
   };
   map.addEventListener('pointermove', drag);
 
+  const leave = () => {
+    clearTimeout(rise);
+    cancelAnimationFrame(frame);
+    sizes.disconnect();
+    views.disconnect();
+    themes.disconnect();
+    document.removeEventListener('visibilitychange', wake);
+    map.removeEventListener('pointermove', drag);
+    canvas.removeEventListener('webglcontextlost', lose);
+    delete map.dataset.relief;
+  };
+  /** Puts back what `show` moved, to where the page had put it on the paper. */
+  const layFlat = () => {
+    trip.stops.forEach(({x, y}, index) => {
+      const flag = map.querySelector(`[data-stop="${index}"]`);
+      flag?.setAttribute('transform', `translate(${x} ${y})`);
+      flag?.querySelector('[data-part="pole"]')?.removeAttribute('d');
+    });
+    part('light')?.removeAttribute('transform');
+    part('beam')?.removeAttribute('d');
+    part('note')?.style.removeProperty('transform');
+  };
+  const lose = (event: Event) => {
+    // Only then does the browser give the graphics back when it can.
+    event.preventDefault();
+    leave();
+    layFlat();
+    onLost();
+  };
+  canvas.addEventListener('webglcontextlost', lose);
+
   return {
+    /** For words that changed at a stop. They take another room at once. */
+    arrange,
     show: (next: MapScene) => {
       const turns =
         (scene.freezingAbove === undefined) !==
@@ -366,14 +407,7 @@ export const openReliefStage = (
       wake();
     },
     close: () => {
-      clearTimeout(rise);
-      cancelAnimationFrame(frame);
-      sizes.disconnect();
-      views.disconnect();
-      themes.disconnect();
-      document.removeEventListener('visibilitychange', wake);
-      map.removeEventListener('pointermove', drag);
-      delete map.dataset.relief;
+      leave();
       renderer.release();
     },
   };

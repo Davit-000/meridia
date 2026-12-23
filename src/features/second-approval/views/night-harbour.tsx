@@ -123,13 +123,28 @@ export const NightHarbour: FC<NightHarbourProps> = ({
       draw();
     };
 
+    // The plain shapes are there until the browser gives the graphics back.
+    const lose = (event: Event) => {
+      event.preventDefault();
+      delete picture.dataset.drawn;
+      renderer = null;
+    };
+    const restore = () => {
+      renderer = createLightsRenderer(picture);
+      draw();
+    };
+
     redraw.current = jump;
+    picture.addEventListener('webglcontextlost', lose);
+    picture.addEventListener('webglcontextrestored', restore);
     const resized = new ResizeObserver(draw);
     resized.observe(box);
     still.addEventListener('change', jump);
     request = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(request);
+      picture.removeEventListener('webglcontextlost', lose);
+      picture.removeEventListener('webglcontextrestored', restore);
       still.removeEventListener('change', jump);
       resized.disconnect();
       redraw.current = undefined;

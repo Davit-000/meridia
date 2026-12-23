@@ -3,6 +3,8 @@ import type {RealTrip, TripSlug} from '#/features/trips/data/trips';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 import type {MapFailure, MapWeather} from '#/features/trips/views/trip-map';
 
+import {ShieldCheckIcon} from 'lucide-react';
+
 import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
 import {PathChoice} from '#/features/trips/views/path-choice';
@@ -33,6 +35,8 @@ type TripStageProps = Readonly<{
   trip: RealTrip;
   title: string;
   lead: string;
+  /** The one thing to remember, after the lead. */
+  promise?: string;
   weather?: MapWeather;
   show: StageShow;
   /** Another path cannot be chosen now. */
@@ -58,6 +62,7 @@ export const TripStage: FC<TripStageProps> = ({
   trip,
   title,
   lead,
+  promise,
   weather,
   show,
   busy,
@@ -85,12 +90,20 @@ export const TripStage: FC<TripStageProps> = ({
       >
         {title}
       </Heading>
-      <Text
-        variant="muted"
-        className="min-h-[3lh] max-w-none text-sm @lg/page:min-h-[2lh] @3xl/page:text-base @6xl/page:min-h-0"
-      >
-        {lead}
-      </Text>
+      <div className="min-h-[4lh] text-sm @lg/page:min-h-[3lh] @3xl/page:text-base @6xl/page:min-h-0">
+        <Text variant="muted" className="max-w-none">
+          {lead}
+        </Text>
+        {promise ? (
+          <Text className="flex items-center gap-1.5 font-semibold">
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-primary"
+            />
+            {promise}
+          </Text>
+        ) : null}
+      </div>
       {onChoose ? (
         // Beside the map, a night at work needs this room for its score.
         <div className={cn(night && busy && '@6xl/page:hidden')}>
@@ -101,7 +114,7 @@ export const TripStage: FC<TripStageProps> = ({
 
     <div
       ref={map}
-      className="relative -mx-4.5 -mt-3 h-[clamp(14rem,100svh-35.5rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
+      className="relative -mx-4.5 -mt-3 h-[clamp(14rem,100svh-37rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-33.5rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
     >
       <TripMap
         key={trip.slug}
