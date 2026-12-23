@@ -80,7 +80,7 @@ const Step: FC<Readonly<{step: TraceEntry}>> = ({step}) => {
       <span className="truncate">
         {what}: {running && seconds > 0 ? `${seconds} s` : how}
       </span>
-      <span className="sr-only">. Open Under the hood</span>
+      <span className="sr-only">. Show all steps</span>
     </ButtonLink>
   );
 };

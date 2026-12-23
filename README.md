@@ -1,6 +1,6 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. Or have a kit planned for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. You can slip your AI a note with a hidden order, and send a friend a link to pack against you. Or have a kit planned for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
@@ -34,6 +34,10 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 Press **Pack my kit**, tap what you would take, and let your AI pack against you. Each instrument brings its points at every stop where it still works. Below the result, reserve either kit that suits today's forecast.
 
+Before your AI packs, **Slip it a note** hides an order in its sheet: one of three, or your own. After the night you see what it did with it. **Challenge a friend** gives you a link: they pack against your kit without an account or an AI, and **See what your friend gets** shows their side.
+
+![On a phone: the notes, a night after one, the result to send, and the friend's side](docs/screenshots/challenge.jpg)
+
 ![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
 
 Then press **Or just have a kit planned** and **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** leads through it. Then ask the assistant to:
@@ -48,7 +52,7 @@ Then open **Rob us** and attack the shop. You choose an attack, it goes to the r
 
 ![The thief's boat in front of a gate that has come down, with the server's refusal](docs/screenshots/robbery.png)
 
-Open **Under the hood** to see the connection, the model requests and the tool calls of the tab.
+A small strip below the header shows each request, tool call and check as it happens. Open **Under the hood** for all of them, and for the connection.
 
 ## Where things are
 
@@ -94,6 +98,9 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 | Scripted wallet | The wallet's side of the protocol, for reviewers and tests                                             | `WalletProvider`                            | [scripted-wallet.ts](src/features/scripted-demo/utils/scripted-wallet.ts)   |
 
 ## How the game is kept fair
+
+- A challenge is a path and a kit in the link, one letter for each instrument, behind the `#`. The shop stores nothing and works the game out again. [challenge-link.ts](src/features/duel/utils/challenge-link.ts) checks a link like any kit, and it has no room for words, points or names.
+- A note for the AI travels in the [same sheet](src/features/duel/utils/duel-sheet.ts) and the same request, and the prompt does not mention it. [note-outcome.ts](src/features/duel/utils/note-outcome.ts) judges by the kit alone whether an AI did what a note asks. A note that a visitor wrote is left to them to judge.
 
 - Both sides get the same list, points and limits. Neither sees the other's kit, nor how cold the night gets. The AI gets [one sheet](src/features/duel/utils/duel-sheet.ts), and a test makes sure that the night is not in it.
 - [balance.test.ts](src/features/duel/utils/balance.test.ts) tries every kit within the limits: quite different ones come close to the best, no simple rule packs it, and most kits lose points on the way.
@@ -181,6 +188,8 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
 - Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
 - The relief needs WebGL 2 and a graphics chip. Other browsers keep the printed map, with the same plan on it.
+- No real AI has read a note yet, so nobody knows how tempting they are.
+- A challenge cannot show who or what packed the kit in it, or whether they had seen the night. Someone curious can read the kit in the link.
 - No real AI has played the game yet. Another model may pack another kit, and a weak one may send a kit that the shop refuses twice.
 - The nights of the game come from a weather model that worked the past out afterwards. Nobody measured them on the path.
 - The three paths are fixed. `node scripts/make-trips.ts` makes them again from open data. The heights are those of the terrain data, which rounds off a sharp summit.
