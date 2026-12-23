@@ -8,7 +8,35 @@ export {expect};
  * Fails on any page error, blocked resource or console error. Each test comes
  * from an address of its own, so they do not share one rate limit.
  */
-export const test = base.extend<{clean: void}>({
+export const test = base.extend<{clean: void; weather: void}>({
+  // The same frost on every day, so that a test does not depend on the weather.
+  weather: [
+    async ({page}, provide) => {
+      await page.route('https://*.open-meteo.com/**', (route) => {
+        const {pathname, searchParams} = new URL(route.request().url());
+        const heights = searchParams.get('elevation')?.split(',') ?? [];
+        return route.fulfill({
+          json: pathname.includes('marine')
+            ? {
+                hourly: {
+                  sea_level_height_msl: [-3.4, 0, 3],
+                  sea_surface_temperature: [11, 11, 12],
+                },
+              }
+            : heights.map((height) => ({
+                daily: {
+                  temperature_2m_min: [Number(height) > 3500 ? -11 : 3],
+                  temperature_2m_max: [9],
+                  wind_gusts_10m_max: [12],
+                  precipitation_sum: [0],
+                },
+              })),
+        });
+      });
+      await provide();
+    },
+    {auto: true},
+  ],
   // Playwright wants a pattern here, even for no fixtures.
   // eslint-disable-next-line no-empty-pattern
   extraHTTPHeaders: async ({}, provide, {testId}) => {
@@ -92,15 +120,12 @@ export const ask = async (page: Page, question: string) => {
 export const planner = (page: Page) =>
   page.getByRole('group', {name: 'Your trip'});
 
-/** Fills in one of the example trips and has it planned. */
-export const planExample = async (page: Page, name: string) => {
+/** Chooses one of the paths and has a kit planned for it. */
+export const planTrip = async (page: Page, name: string) => {
   await expect(header(page)).toContainText('Your AI');
-  await page.getByRole('button', {name}).click();
+  await page.getByRole('radio', {name}).click();
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 };
 
-/** The mark of one instrument, named with what the plan made of it. */
-export const mark = (page: Page, name: string) =>
-  page
-    .getByRole('navigation', {name: 'Instruments by where they are used'})
-    .getByRole('link', {name, exact: true});
+/** The picture of the path. Only what is drawn on it can be read from it. */
+export const map = (page: Page) => page.getByTestId('trip-map');

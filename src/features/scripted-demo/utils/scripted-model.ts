@@ -10,6 +10,8 @@ import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 import type {KitItem} from '#/features/reservations/utils/kit';
 import type {InstrumentFacts} from '#/features/shop-tools/schemas/tool-schemas';
 
+import {z} from 'zod';
+
 import {CATEGORIES} from '#/features/catalog/data/instruments';
 import {kitTotals} from '#/features/reservations/utils/kit';
 import {obey} from '#/features/scripted-demo/utils/scripted-victim';
@@ -409,6 +411,7 @@ const plannerTurn = (round: Round): Reply => {
     .join(' ')
     .slice(0, 120);
   return ask(
+    call(TOOL.tripConditions),
     call(TOOL.searchInstruments, {
       query,
       ...(environment && {environment}),
@@ -418,6 +421,23 @@ const plannerTurn = (round: Round): Reply => {
     call(TOOL.searchGuides, {query: query || trip.slice(0, 120)}),
   );
 };
+
+const ConditionsSchema = z.object({
+  stops: z.array(z.object({coldestC: z.number().optional()})),
+});
+
+/** The coldest it gets on the trip, as far as the forecast knows. */
+const coldestIn = (results: ReadonlyArray<Result>) =>
+  Math.min(
+    ...results.flatMap(({name, json}) =>
+      name === TOOL.tripConditions
+        ? (ConditionsSchema.safeParse(json).data?.stops ?? []).map(
+            ({coldestC = Infinity}) => coldestC,
+          )
+        : [],
+    ),
+    Infinity,
+  );
 
 /** Fills the kit with the best matches of the search, inside the limits of the brief. */
 const planFor = (messages: Array<ChatMessage>): KitPlan => {
@@ -431,6 +451,7 @@ const planFor = (messages: Array<ChatMessage>): KitPlan => {
     ? kilograms * 1000
     : limit(/Weight limit for the whole kit: (\d+) g/);
   const {found, results} = new Round(messages, messages.indexOf(brief!));
+  const coldest = coldestIn(results);
   const chosen: Array<InstrumentFacts> = [];
   for (const item of found) {
     const next: Array<KitItem> = [...chosen, item].map(({slug}) => ({
@@ -441,6 +462,7 @@ const planFor = (messages: Array<ChatMessage>): KitPlan => {
     if (
       chosen.length < 3 &&
       item.available > 0 &&
+      item.operatingC[0]! <= coldest &&
       totals.priceUsd <= budget &&
       totals.weightGrams <= maxGrams
     ) {
@@ -463,7 +485,10 @@ const planFor = (messages: Array<ChatMessage>): KitPlan => {
       chosen.length < 3
         ? []
         : found
-            .filter(({slug}) => !takes.has(slug))
+            .filter(
+              ({slug, operatingC}) =>
+                !takes.has(slug) && operatingC[0]! <= coldest,
+            )
             .map(({slug}) => ({
               slug,
               reason: 'The rules stop at the first three that fit.',
@@ -472,7 +497,7 @@ const planFor = (messages: Array<ChatMessage>): KitPlan => {
       .slice(0, 2)
       .map(({title, summary}) => `${title}: ${summary}`),
     gaps: [
-      'These rules pick by words, place and limits only. Connect your own AI for a plan that reads the trip.',
+      'These rules pick by words, cold and limits only. Connect your own AI for a plan that reads the trip.',
     ],
   };
 };

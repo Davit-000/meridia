@@ -1,14 +1,15 @@
-import type {ChartView} from '#/features/catalog/utils/relief-camera';
+import type {Terrain} from '#/features/trips/utils/terrain';
+import type {ChartView} from '#/features/trips/utils/relief-camera';
 
-import {CORNER, reliefMesh} from '#/features/catalog/utils/relief';
-import {EYE_DISTANCE, MIDDLE} from '#/features/catalog/utils/relief-camera';
+import {NUMBERS_PER_CORNER} from '#/features/trips/utils/terrain';
+import {EYE_DISTANCE, MIDDLE} from '#/features/trips/utils/relief-camera';
 
-/** The most lights the shader takes: one for each instrument, and the AI's own. */
-export const MAX_LIGHTS = 16;
+/** The most lights the shader takes: one for each stop, and the AI's own. */
+export const MAX_LIGHTS = 8;
 
 const VERTEX = `#version 300 es
-layout(location=0) in vec4 place;   // x, y, z, distance to the coast
-layout(location=1) in vec4 ground;  // distance to the river, slope, tree
+layout(location=0) in vec4 place;   // x, y, z, distance to the shore
+layout(location=1) in vec4 ground;  // metres, slope, kind
 uniform vec4 look;    // x, y, zoom, yaw
 uniform vec2 pose;    // tilt, relief
 uniform vec4 window;  // left, top, width, height, in the units of the chart
@@ -50,7 +51,9 @@ uniform float fog;
 uniform vec3 lights[${MAX_LIGHTS}];  // x, y, strength
 uniform vec4 ping;                   // x, y, radius, strength
 uniform vec2 size;
-uniform vec3 paper, ink, shallow, shoal, ground, contour, river, wood, accent;
+uniform float every;   // metres between two contour lines
+uniform float walked;  // metres of the path behind the light
+uniform vec3 paper, ink, shallow, shoal, ground, contour, wood, accent;
 out vec4 color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -76,49 +79,49 @@ void main() {
   vec3 tone;
   float solid = 1.0;
 
-  if (coast < 0.0 && land.w < 0.5) {
+  bool isPath = land.w > 1.5;
+  bool isTree = land.w > 0.7 && !isPath;
+  bool isGround = !isPath && !isTree;
+
+  if (isPath) {
+    color = vec4(coast <= walked ? accent : mix(ink, paper, 0.25), 1.0);
+    return;
+  }
+  if (coast < 0.0 && isGround) {
     float out_ = -coast;
     float swell = 3.0 * relief * (noise(spot * 0.03 + time * 0.12) - 0.5);
     float edge = fwidth(out_);
     float first = 1.0 - smoothstep(17.0 - edge, 17.0 + edge, out_ + swell);
-    float second = 1.0 - smoothstep(44.0 - edge, 44.0 + edge, out_ + swell * 2.0);
     tone = mix(shoal, shallow, first);
-    // Waves run towards the shore and die out at sea.
     float wave = out_ * 0.085 + time * 0.16 + 0.5 * noise(spot * 0.022);
     float crest = rings(wave, 0.9) * relief;
     crest *= smoothstep(0.42, 0.62, noise(spot * 0.04 + vec2(time * 0.05, 0.0)));
-    float far = 1.0 - smoothstep(50.0, 125.0, out_);
-    tone = mix(tone, mix(shallow, paper, second), crest * 0.85);
-    solid = max(second, crest * far * 0.8);
+    // The file knows the distance to a shore up to here.
+    crest *= 1.0 - smoothstep(24.0, 30.0, out_);
+    tone = mix(tone, mix(paper, shallow, 0.2), crest * 0.7);
   } else {
-    vec3 normal = normalize(vec3(-land.yz * relief * (land.w > 0.5 ? 1.0 : 1.9), 1.0));
-    float sun = 1.0 + 0.8 * (dot(normal, normalize(vec3(-0.6, -0.55, 0.62))) - 0.605);
-    float high = smoothstep(12.0, 52.0, height) * relief;
-    tone = mix(ground, contour, high * 0.42);
-    float forest = 1.0 - smoothstep(40.0, 95.0, length((spot - vec2(590.0, 340.0)) / vec2(1.1, 1.0)));
-    tone = mix(tone, wood, forest * 0.38 * relief);
-    float snow = smoothstep(50.0, 57.0, height + 9.0 * (noise(spot * 0.12) - 0.5));
-    tone = mix(tone, mix(paper, vec3(1.0), 0.6), snow * relief * 0.9);
-
-    float level = height / 6.0;
-    float dense = 1.0 - smoothstep(0.25, 0.7, fwidth(level));
+    vec3 normal = normalize(vec3(-land.yz * relief, 1.0));
+    float sun = 1.0 + 0.95 * (dot(normal, normalize(vec3(-0.6, -0.55, 0.62))) - 0.605);
+    float steep = length(land.yz);
+    tone = mix(ground, contour, smoothstep(0.35, 1.3, steep) * 0.55);
+    tone = mix(tone, wood, smoothstep(0.1, 0.3, land.w) * 0.45);
+    float level = land.x / every;
+    float dense = 1.0 - smoothstep(0.3, 0.8, fwidth(level));
     float index_ = step(abs(fract(level / 5.0 + 0.5) - 0.5), 0.09);
-    float drawn = rings(level, 0.6 + 0.4 * index_);
-    tone = mix(tone, contour * mix(0.92, 0.7, index_), drawn * dense * relief * 0.8);
-    float water = 1.0 - smoothstep(1.9, 3.8, land.x);
-    tone = mix(tone, river, water);
-    if (land.w > 0.5) tone = mix(ground, wood * (0.82 + 0.02 * mod(spot.x, 9.0)), relief);
+    float drawn = rings(level, 0.55 + 0.45 * index_);
+    tone = mix(tone, contour * mix(0.9, 0.68, index_), drawn * dense * 0.75);
+    if (isTree) tone = mix(ground, wood * (0.82 + 0.02 * mod(spot.x, 9.0)), relief);
     // Shade is a little blue, as under an open sky.
-    float lit = clamp(sun, 0.55, 1.25);
-    tone *= mix(vec3(0.74, 0.8, 0.92), vec3(1.0), smoothstep(0.55, 1.0, lit)) * mix(0.86, 1.0, lit) * max(1.0, lit);
+    float lit = clamp(sun, 0.5, 1.3);
+    tone *= mix(vec3(0.74, 0.8, 0.92), vec3(1.0), smoothstep(0.55, 1.0, lit)) * mix(0.84, 1.0, lit) * max(1.0, lit);
   }
-  if (land.w < 0.5) tone = mix(tone, ink, line(coast, 0.9));
+  if (isGround) tone = mix(tone, ink, line(coast, 0.6) * 0.45);
 
   float clear = 0.0, glow = 0.0;
   float ragged = 26.0 * (cloud(spot * 0.045 + time * 0.03) - 0.5);
   for (int i = 0; i < ${MAX_LIGHTS}; i++) {
     float near = distance(spot, lights[i].xy);
-    clear = max(clear, lights[i].z * (1.0 - smoothstep(34.0, 78.0, near + ragged)));
+    clear = max(clear, lights[i].z * (1.0 - smoothstep(46.0, 105.0, near + ragged)));
     glow = max(glow, lights[i].z * (1.0 - smoothstep(0.0, 40.0, near)));
   }
   float mist = fog * (1.0 - clear);
@@ -131,9 +134,11 @@ void main() {
   echo *= ping.w;
   tone = mix(tone, accent, clamp(echo, 0.0, 1.0) * 0.75);
   solid = max(solid, echo * 0.5);
-  // The sea ends softly where the canvas does.
+  // The map is a piece of the world. It ends softly, and before the canvas does.
+  vec2 off = abs(spot - vec2(360.0, 262.0)) / vec2(385.0, 330.0);
+  solid *= 1.0 - smoothstep(0.78, 1.0, length(pow(off, vec2(3.0))));
   vec2 rim = min(gl_FragCoord.xy, size - gl_FragCoord.xy) / size;
-  solid *= smoothstep(0.0, 0.07, min(rim.x, rim.y));
+  solid *= smoothstep(0.0, 0.05, min(rim.x, rim.y));
   color = vec4(clamp(tone, 0.0, 1.0) * solid, solid);
 }`;
 
@@ -145,7 +150,6 @@ const COLORS = {
   shoal: '--muted',
   ground: '--land',
   contour: '--contour',
-  river: '--river',
   wood: '--wood',
   accent: '--primary',
 };
@@ -165,6 +169,7 @@ export type ReliefFrame = Readonly<{
   time: number;
   /** 1 hides what no light is on. */
   fog: number;
+  walked: number;
   lights: ReadonlyArray<Light>;
   ping: Light & Readonly<{radius: number}>;
 }>;
@@ -176,8 +181,11 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   return shader;
 };
 
-/** Draws the island on a canvas, or null in a browser without WebGL 2. */
-export const createReliefRenderer = (canvas: HTMLCanvasElement) => {
+/** Draws the terrain on a canvas, or null in a browser without WebGL 2. */
+export const createReliefRenderer = (
+  canvas: HTMLCanvasElement,
+  {corners, triangles, contour}: Terrain,
+) => {
   const gl = canvas.getContext('webgl2', {antialias: true});
   if (!gl) return null;
   const program = gl.createProgram();
@@ -186,14 +194,13 @@ export const createReliefRenderer = (canvas: HTMLCanvasElement) => {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     console.warn(
-      'The relief could not be drawn:',
+      'The terrain could not be drawn:',
       gl.getProgramInfoLog(program),
     );
     return null;
   }
   gl.useProgram(program);
 
-  const {corners, triangles} = reliefMesh();
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -205,7 +212,7 @@ export const createReliefRenderer = (canvas: HTMLCanvasElement) => {
       4,
       gl.FLOAT,
       false,
-      CORNER.length * 4,
+      NUMBERS_PER_CORNER * 4,
       offset,
     );
   }
@@ -222,7 +229,10 @@ export const createReliefRenderer = (canvas: HTMLCanvasElement) => {
     lights: at('lights'),
     ping: at('ping'),
     size: at('size'),
+    walked: at('walked'),
   };
+
+  gl.uniform1f(at('every'), contour);
 
   return {
     readTheme: () => {
@@ -231,7 +241,7 @@ export const createReliefRenderer = (canvas: HTMLCanvasElement) => {
         gl.uniform3fv(at(name), readColor(style, variable));
       }
     },
-    draw: ({view, window, time, fog, lights, ping}: ReliefFrame) => {
+    draw: ({view, window, time, fog, walked, lights, ping}: ReliefFrame) => {
       gl.uniform2f(places.size, canvas.width, canvas.height);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -247,6 +257,7 @@ export const createReliefRenderer = (canvas: HTMLCanvasElement) => {
       );
       gl.uniform1f(places.time, time);
       gl.uniform1f(places.fog, fog);
+      gl.uniform1f(places.walked, walked);
       const flat = new Float32Array(MAX_LIGHTS * 3);
       lights
         .slice(0, MAX_LIGHTS)

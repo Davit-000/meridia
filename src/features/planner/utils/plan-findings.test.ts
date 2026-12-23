@@ -30,7 +30,7 @@ const plan = (change: Partial<KitPlan> = {}): KitPlan => ({
   ...change,
 });
 
-const trip = {description: 'Tide pools', days: 2};
+const trip = {place: 'aragats' as const, description: 'Tide pools', days: 2};
 
 const reasonFor = (slug: string, ...given: Parameters<typeof findingsOf>) =>
   findingsOf(...given).find((finding) => finding.slug === slug);
@@ -88,6 +88,14 @@ it.each([
   expect(reasonFor(slug, [search], {...trip, ...limits}, plan())).toMatchObject(
     {reason, by: 'shop'},
   );
+});
+
+it('puts what the conditions rule out before everything else', () => {
+  const tooCold = () => ({fits: false, text: 'It works from 0 °C.'});
+
+  expect(
+    reasonFor('summit-anemometer', [search], trip, plan(), tooCold),
+  ).toMatchObject({reason: 'It works from 0 °C.', by: 'shop'});
 });
 
 it('gives no reason where nobody has one', () => {

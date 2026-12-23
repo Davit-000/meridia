@@ -4,7 +4,7 @@ import {CatalogFiltersSchema} from '#/features/catalog/schemas/catalog-filters-s
 import {CATEGORIES, ENVIRONMENTS} from '#/features/catalog/data/instruments';
 import {KitItemsSchema} from '#/features/reservations/schemas/kit-schema';
 
-/** The last two act on the open page and never reach the server. */
+/** The last three belong to the open page and never reach the server. */
 export const TOOL = {
   searchInstruments: 'search_instruments',
   getInstrument: 'get_instrument',
@@ -16,6 +16,7 @@ export const TOOL = {
   cancelReservation: 'cancel_reservation',
   currentPage: 'get_current_page',
   openPage: 'open_page',
+  tripConditions: 'get_trip_conditions',
 } as const;
 
 export const TOOL_TITLES: Record<string, string> = {
@@ -29,6 +30,7 @@ export const TOOL_TITLES: Record<string, string> = {
   [TOOL.cancelReservation]: 'Cancel a reservation',
   [TOOL.currentPage]: 'Check the open page',
   [TOOL.openPage]: 'Open a page',
+  [TOOL.tripConditions]: 'Read the path and its forecast',
 };
 
 const MAX_RESULTS = 8;

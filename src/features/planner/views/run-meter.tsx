@@ -24,7 +24,7 @@ const useElapsed = ({startedAt, endedAt}: PlanRun) => {
 
 type RunMeterProps = Readonly<{
   run: PlanRun;
-  /** The chart still plays what the run did. */
+  /** The map still plays what the run did. */
   playing: boolean;
 }>;
 

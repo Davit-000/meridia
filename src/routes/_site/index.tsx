@@ -33,12 +33,11 @@ function HomePage() {
       <TripPlanner
         header={
           <PageHeader
-            title="Describe a trip. Watch the AI pack for it."
-            description="This demo shop holds no AI key. The AI answers from your browser, and the shop checks each pick for stock, price and weight."
+            title="Pick a real path. Watch the AI pack for it."
+            description="The AI answers from your browser, and this shop holds no key for it. The shop checks each pick against the real heights and today’s forecast."
             action={<TourButton />}
           />
         }
-        matching={new Set(found.map(({slug}) => slug))}
       />
 
       <PageSection

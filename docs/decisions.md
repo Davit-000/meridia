@@ -191,3 +191,19 @@ The passkey's token is spent when the request is stored, with exactly that kit. 
 **Watching on free plans.** The laptop asks each 1 to 1.5 seconds at first and each 2.5 to 5 later, less than 500 times in ten minutes, and not at all while the tab is hidden. Cloudflare gives 100,000 requests a day and Hyperdrive as many queries, so about 200 requests that nobody answers use up a day. Neon's 100 hours of the smallest unit a month last for about 1,600 of them, since it sleeps five minutes after the last question. These questions have a rate limit of their own, so a laptop and phones on one address do not use up the one for writes.
 
 **Revisit if:** the site gets that many visitors, or gets accounts.
+
+---
+
+## D17 — The map is a real path, and the shop checks against it
+
+**Decided:** 2026-12-23
+
+**Decision.** Replaces the island of D12 and D14. It was invented, so its movement told a visitor nothing. The map now shows one of three real paths on their real ground, and each move of the light is a fact: the height and the forecast of a stop, or whether an instrument can work there.
+
+The shop has a new check with it. An instrument whose published limits do not cover the heights, the slope, the forecast or the tide where it is used is refused, as one out of stock is. Without a forecast, only what the path says is checked.
+
+`scripts/make-trips.ts` makes the ground and the paths from OpenStreetMap and Terrain Tiles, once, by hand. The public servers it asks are not for apps, so the site never does. The forecast comes from Open-Meteo, which allows free use on a site without advertising, straight to the browser: our server asks nothing, and the places are ours, so the request says nothing of the visitor.
+
+**Consequences:** a trip is one of ours, and not any place. The files are under the ODbL, and their sources are named below the map. The checks change with the weather, so the tests bring their own.
+
+**Revisit if:** the site earns money, which Open-Meteo's free use forbids.

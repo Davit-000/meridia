@@ -22,13 +22,12 @@ type StructuredRequest<T> = Readonly<{
   findProblem?: (value: T) => string | null;
 }>;
 
-/** What asks a provider for JSON of this shape, and for no more tools. */
+/** What asks a provider for JSON of this shape. */
 export const structuredOptions = (
   name: string,
   schema: z.ZodType,
 ): ChatRequest['options'] => ({
   maxTokens: MAX_TOKENS,
-  toolChoice: 'none',
   responseFormat: {
     type: 'json',
     name,

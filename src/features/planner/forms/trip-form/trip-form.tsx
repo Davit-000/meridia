@@ -1,40 +1,58 @@
 import type {FC} from 'react';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
+import type {TripSlug} from '#/features/trips/data/trips';
 
-import {useEffect} from 'react';
+import {useEffect, useEffectEvent} from 'react';
 import {SparklesIcon, SquareIcon} from 'lucide-react';
 
-import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
-import {FieldGroup} from '#/components/ui/field';
-import {EXAMPLE_TRIPS} from '#/features/planner/data/example-trips';
-import {tripFormPresets} from '#/features/planner/forms/trip-form/trip-form.setup';
+import {
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  FieldSet,
+} from '#/components/ui/field';
+import {ToggleGroup, ToggleGroupItem} from '#/components/ui/toggle-group';
+import {
+  briefFor,
+  tripFormPresets,
+} from '#/features/planner/forms/trip-form/trip-form.setup';
 import {keepTrip, keptTrip} from '#/features/planner/utils/kept-trip';
+import {TRIPS, TRIP_SLUGS} from '#/features/trips/data/trips';
 import {useAppForm} from '#/integrations/form';
 
 type TripFormProps = Readonly<{
   /** The plan waits for the visitor to connect an AI. */
   waiting: boolean;
+  /** The map shows the trip that is chosen, and its days. */
+  onChoose: (trip: Pick<Trip, 'place' | 'days'>) => void;
   onPlan: (trip: Trip) => void;
   onStop: () => void;
 }>;
 
-export const TripForm: FC<TripFormProps> = ({waiting, onPlan, onStop}) => {
+export const TripForm: FC<TripFormProps> = ({
+  waiting,
+  onChoose,
+  onPlan,
+  onStop,
+}) => {
   const form = useAppForm({
     ...tripFormPresets,
     onSubmit: ({value}) => onPlan(value),
   });
 
-  // After the first render, which has to match what the server sent.
-  useEffect(() => {
-    const kept = keptTrip();
-    if (kept) form.reset(kept, {keepDefaultValues: true});
-  }, [form]);
-
   const fillIn = (trip: Trip) => {
     form.reset(trip, {keepDefaultValues: true});
     keepTrip(trip);
+    onChoose(trip);
   };
+
+  const takeKept = useEffectEvent(() => {
+    const kept = keptTrip();
+    if (kept) fillIn(kept);
+  });
+  // After the first render, which has to match what the server sent.
+  useEffect(() => takeKept(), []);
 
   return (
     <form
@@ -46,35 +64,48 @@ export const TripForm: FC<TripFormProps> = ({waiting, onPlan, onStop}) => {
       }}
     >
       <FieldGroup className="gap-5">
+        <form.Subscribe selector={({values}) => values.place}>
+          {(place) => (
+            <FieldSet className="gap-2">
+              <FieldLegend variant="label">Choose a real path</FieldLegend>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                size="default"
+                spacing={2}
+                value={place}
+                onValueChange={(next) => {
+                  // Empty when the chosen one is pressed again.
+                  if (next) fillIn(briefFor(next as TripSlug));
+                }}
+                className="flex-wrap"
+              >
+                {TRIP_SLUGS.map((slug) => (
+                  <ToggleGroupItem key={slug} value={slug}>
+                    {TRIPS[slug].name}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <FieldDescription>{TRIPS[place].region}</FieldDescription>
+            </FieldSet>
+          )}
+        </form.Subscribe>
         <form.AppField name="description">
           {(field) => (
             <field.TextareaField
-              label="Where are you going, and what do you need to find out?"
-              placeholder="Three days on a windy ridge. We need the wind, our height and a storm warning."
+              label="What do you need to find out there?"
               maxLength={800}
             />
           )}
         </form.AppField>
-        <div
-          role="group"
-          aria-label="Example trips"
-          className="flex flex-wrap items-center gap-2"
-        >
-          <Text variant="small">Or take one of ours:</Text>
-          {EXAMPLE_TRIPS.map(({name, trip}) => (
-            <Button
-              key={name}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillIn(trip)}
-            >
-              {name}
-            </Button>
-          ))}
-        </div>
         <div className="grid grid-cols-3 items-start gap-3 @md:gap-5">
-          <form.AppField name="days">
+          <form.AppField
+            name="days"
+            listeners={{
+              onChange: ({value}) =>
+                onChoose({place: form.state.values.place, days: value}),
+            }}
+          >
             {(field) => <field.NumberField label="Length" unit="days" />}
           </form.AppField>
           <form.AppField name="budgetUsd">

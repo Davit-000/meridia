@@ -4,6 +4,7 @@ import type {
   ToolSource,
 } from '@tensorpass/aiconnect';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
+import type {FitCheck} from '#/features/planner/utils/plan-findings';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
 import {finalAnswer, isToolError, runConversation} from '@tensorpass/aiconnect';
@@ -18,7 +19,12 @@ import {
   askForStructured,
   structuredOptions,
 } from '#/integrations/ai-connect/structured-answer';
-import {onlyTools, tracedTools} from '#/integrations/ai-connect/tool-sources';
+import {
+  combineTools,
+  onlyTools,
+  tracedTools,
+} from '#/integrations/ai-connect/tool-sources';
+import {TRIPS} from '#/features/trips/data/trips';
 import {tracedSession} from '#/integrations/ai-connect/trace';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 import {formatPrice, formatWeight} from '#/utils/format';
@@ -28,6 +34,7 @@ const FORMAT = 'kit_plan';
 
 const TASK = `
 You are the kit planner of Meridian Instruments, a shop for field measuring instruments.
+Read the conditions of the trip first. An instrument that cannot work in them is refused.
 Work out which readings the trip needs, then search the catalog for each one, with inStock set to true.
 Respect the budget and the weight limit for the whole kit, quantities included. A small kit that covers the trip is better than a full one.
 Read the guides that apply, for advice on calibration, batteries and taking readings.
@@ -58,8 +65,15 @@ export type PlanStep = Readonly<{
   found: ReadonlyArray<Found>;
 }>;
 
-const describeTrip = ({description, days, budgetUsd, maxWeightGrams}: Trip) =>
+const describeTrip = ({
+  place,
+  description,
+  days,
+  budgetUsd,
+  maxWeightGrams,
+}: Trip) =>
   [
+    `Path: ${TRIPS[place].name}, ${TRIPS[place].region}`,
     `Trip: ${description}`,
     `Length: ${days} ${days === 1 ? 'day' : 'days'}`,
     budgetUsd
@@ -104,6 +118,9 @@ type PlanRequest = Readonly<{
   signal: AbortSignal;
   onStep: (step: PlanStep) => void;
   onRequest?: (request: ModelRequest) => void;
+  /** Tools of the trip itself, beside those of the shop. */
+  tripTools?: ToolSource;
+  checkFit?: FitCheck;
   tools?: ToolSource;
 }>;
 
@@ -118,6 +135,8 @@ export const planKit = async ({
   signal,
   onStep,
   onRequest,
+  tripTools,
+  checkFit,
   tools = plannerTools,
 }: PlanRequest) => {
   const model = tracedSession(session, SURFACE, onRequest);
@@ -131,7 +150,10 @@ export const planKit = async ({
   const conversation = await runConversation({
     session: brief ? concludingWithPlan(model) : model,
     messages: question,
-    tools: tracedTools(tools, SURFACE),
+    tools: tracedTools(
+      tripTools ? combineTools(tripTools, tools) : tools,
+      SURFACE,
+    ),
     maxSteps: brief ? 2 : 7,
     guard,
     signal,
@@ -164,7 +186,7 @@ export const planKit = async ({
       ...(brief ? [] : [asked]),
     ]),
     given: brief ? finalAnswer(conversation)?.content : undefined,
-    findProblem: (plan) => planProblem(plan, stock, trip),
+    findProblem: (plan) => planProblem(plan, stock, trip, checkFit),
     signal,
   });
 };

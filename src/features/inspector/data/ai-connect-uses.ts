@@ -22,7 +22,7 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
   },
   {
     part: 'Kit planner',
-    does: 'An agent loop over read-only tools, drawn on the chart as it runs, then a plan the shop checks for stock, budget and weight.',
+    does: 'An agent loop over read-only tools, shown on a real map as it runs, then a plan the shop checks against the forecast, the stock and the limits.',
     api: 'runConversation, createChatGuard',
     file: 'features/planner/utils/plan-kit.ts',
   },
