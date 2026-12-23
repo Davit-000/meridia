@@ -3,18 +3,13 @@ import type {RealTrip} from '#/features/trips/data/trips';
 import type {TripConditions} from '#/features/trips/schemas/conditions-schema';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 
-import {useId, useRef} from 'react';
+import {useRef} from 'react';
 
-import {FRAME, GRID} from '#/features/trips/data/map-frame';
+import {FRAME} from '#/features/trips/data/map-frame';
 import {useRelief} from '#/features/trips/hooks/use-relief';
+import {useStopNames} from '#/features/trips/hooks/use-stop-names';
+import {PrintedMap} from '#/features/trips/views/printed-map';
 import {cn} from '#/utils/cn';
-
-const PAPER = {
-  x: GRID.left,
-  y: GRID.top,
-  width: GRID.columns * GRID.step,
-  height: GRID.rows * GRID.step,
-};
 
 type TripMapProps = Readonly<{
   trip: RealTrip;
@@ -46,21 +41,21 @@ export const TripMap: FC<TripMapProps> = ({
 }) => {
   const place = useRef<HTMLDivElement>(null);
   useRelief(place, trip, scene);
-  const fadeId = useId();
+  useStopNames(place, trip, scene);
   const length = trip.path.at(-1)![2];
   const heights = trip.path.map(([, y]) => y);
   /** Lifts the drawing until the middle of the path is in the middle. */
   const above =
     (Math.min(...heights) + Math.max(...heights)) / 2 / FRAME.height;
   const line = `M${trip.path.map(([x, y]) => `${x} ${y}`).join('L')}`;
-  const lit = scene.byAi ? 'stroke-primary' : 'stroke-foreground';
 
   return (
     <div
       ref={place}
       aria-hidden="true"
       data-testid="trip-map"
-      className="group/map absolute inset-0 overflow-hidden mask-t-from-95% mask-b-from-92% select-none @6xl/page:mask-none"
+      // No name goes into its padding: see `arrangeNames`.
+      className="group/map absolute inset-0 overflow-hidden px-1 pt-2 pb-2.5 mask-t-from-95% mask-b-from-92% select-none @6xl/page:mask-none @6xl/page:pl-132"
     >
       <canvas className="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-500 group-data-relief/map:opacity-100" />
       <svg
@@ -72,30 +67,7 @@ export const TripMap: FC<TripMapProps> = ({
         )}
       >
         <g className="transition-opacity duration-500 group-data-relief/map:opacity-0">
-          {/* The paper ends softly, as the relief does. */}
-          <radialGradient id={`${fadeId}-edge`} r="0.5">
-            <stop offset="0.72" stopColor="white" />
-            <stop offset="1" stopColor="black" />
-          </radialGradient>
-          <mask id={fadeId} maskUnits="userSpaceOnUse" {...PAPER}>
-            <rect {...PAPER} fill={`url(#${fadeId}-edge)`} />
-          </mask>
-          <g mask={`url(#${fadeId})`}>
-            <rect {...PAPER} className="fill-land" />
-            <image href={`/trips/${trip.slug}.svg`} {...PAPER} />
-          </g>
-          <path
-            d={line}
-            strokeWidth="7"
-            strokeLinejoin="round"
-            className="fill-none stroke-background"
-          />
-          <path
-            d={line}
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-            className={cn('fill-none', lit)}
-          />
+          <PrintedMap trip={trip} line={line} byAi={scene.byAi} />
         </g>
         {trip.stops.map((stop, index) => {
           const weather = conditions?.stops[index];
@@ -135,7 +107,7 @@ export const TripMap: FC<TripMapProps> = ({
               >
                 {index + 1}
               </text>
-              {/* The stage moves it to the side that has room. */}
+              {/* `arrangeNames` moves it to a side that has room. */}
               <g
                 data-part="name"
                 data-used={used.length > 0 || undefined}

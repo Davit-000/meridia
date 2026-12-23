@@ -21,6 +21,8 @@ export type RealTrip = Readonly<{
   metresPerUnit: number;
   centre: readonly [number, number];
   path: (typeof TRIP_PATHS)[string]['path'];
+  /** The shore, where the trip is at the sea. */
+  coast?: (typeof TRIP_PATHS)[string]['coast'];
   stops: ReadonlyArray<TripStop>;
   /** How many times higher than real the drawing is. */
   lift: number;
