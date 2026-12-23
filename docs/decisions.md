@@ -234,6 +234,8 @@ The shop has a new check with it. An instrument whose published limits do not co
 
 **Decision.** The home page opens on the map, on every size and beside the open assistant. The title, the paths and one button lie on it or directly with it. Before, the title and a form with five controls came first, and in a window below about 1,100 pixels the map started below them.
 
+![A phone before, after, and with a finished plan](screenshots/first-screen.jpg)
+
 **The trip needs no typing.** Each path has one, written out under the button so that the visitor knows what the AI is asked. The fields open with **Change the trip**, and by themselves when one of them is not valid. What was typed is kept for each path.
 
 **The light walks before a plan.** It goes from stop to stop and shows each one's height and forecast, so D17 stays true. This must not look like an AI at work. The walk is in the ink of the map, and magenta, the site's colour for what the chart adds, comes to the light only with a run, together with the fog.

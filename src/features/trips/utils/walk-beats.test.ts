@@ -1,7 +1,11 @@
 import {describe, expect, it} from 'vitest';
 
 import {TRIPS, TRIP_SLUGS} from '#/features/trips/data/trips';
-import {beatAfter, walkBeats} from '#/features/trips/utils/walk-beats';
+import {
+  beatAfter,
+  onTheWay,
+  walkBeats,
+} from '#/features/trips/utils/walk-beats';
 
 describe.each(TRIP_SLUGS)('the walk of %s', (slug) => {
   const trip = TRIPS[slug];
@@ -32,6 +36,11 @@ it('goes on to the next stop from where the visitor left the light', () => {
 
   expect(next).toMatchObject({metres: stops[2]!.metres, near: true});
   expect(next?.at).toBeUndefined();
+});
+
+it('is halfway after half of its time, and never past its stop', () => {
+  expect(onTheWay(100, 300, 0.5)).toBe(200);
+  expect(onTheWay(100, 300, 1.2)).toBe(300);
 });
 
 it('starts over from the end of the path', () => {

@@ -39,6 +39,12 @@ export const walkBeats = ({
   ];
 };
 
+/** Where the light is after a share of its way. It sets off and stops gently. */
+export const onTheWay = (from: number, to: number, share: number) => {
+  const done = Math.min(1, Math.max(0, share));
+  return from + (to - from) * done * done * (3 - 2 * done);
+};
+
 /** Where the walk goes on after the visitor left the light somewhere. */
 export const beatAfter = (beats: ReadonlyArray<WalkBeat>, metres: number) => {
   const next = beats.findIndex((beat) => beat.metres > metres);

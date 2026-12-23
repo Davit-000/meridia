@@ -9,6 +9,7 @@ import {FLAT, MIDDLE, project} from '#/features/trips/drawings/relief-camera';
 import {createReliefRenderer} from '#/features/trips/drawings/relief-renderer';
 import {arrangeNames} from '#/features/trips/drawings/stop-names';
 import {pointAt} from '#/features/trips/utils/trip-stops';
+import {onTheWay} from '#/features/trips/utils/walk-beats';
 
 type Spot = {x: number; y: number; z: number};
 
@@ -98,9 +99,7 @@ export const openReliefStage = (
     },
     step(delta: number) {
       this.since += delta;
-      const done = Math.min(1, this.since / this.seconds);
-      const eased = done * done * (3 - 2 * done);
-      light.jump(this.from + (this.to - this.from) * eased);
+      light.jump(onTheWay(this.from, this.to, this.since / this.seconds));
     },
   };
   let risen = still;

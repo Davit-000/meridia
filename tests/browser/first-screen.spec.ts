@@ -100,8 +100,11 @@ test('walks by itself until it is stopped', async ({page}) => {
   await page.clock.runFor(8000);
   await expect(light(page)).not.toHaveAttribute('aria-valuenow', '0');
 
+  // Halfway to a stop, it stays there and does not hurry on.
+  const goesTo = Number(await light(page).getAttribute('aria-valuenow'));
   await page.getByRole('button', {name: 'Stop the walk'}).click();
   const stoppedAt = (await light(page).getAttribute('aria-valuenow')) ?? '';
+  expect(Number(stoppedAt)).toBeLessThan(goesTo);
   await page.clock.runFor(30_000);
   await expect(light(page)).toHaveAttribute('aria-valuenow', stoppedAt);
   // Nobody asked for news of the walk.

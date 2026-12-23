@@ -1,9 +1,13 @@
 import type {RealTrip, TripSlug} from '#/features/trips/data/trips';
 
-import {useEffect, useEffectEvent, useState} from 'react';
+import {useEffect, useEffectEvent, useRef, useState} from 'react';
 
 import {useLessMotion} from '#/hooks/use-less-motion';
-import {beatAfter, walkBeats} from '#/features/trips/utils/walk-beats';
+import {
+  beatAfter,
+  onTheWay,
+  walkBeats,
+} from '#/features/trips/utils/walk-beats';
 
 type Walk = Readonly<{
   slug?: TripSlug;
@@ -43,11 +47,15 @@ export const usePathWalk = (
   const playing = taken ? asked.playing : plan === undefined && !lessMotion;
   const moving = playing && free;
 
+  const paceMs = moving && now.at === undefined && now.near ? now.ms : 0;
+
   const goTo = (next: Pick<Walk, 'beat' | 'left'>) =>
     setWalk({slug: trip.slug, plan, ...next});
+  const setOffAt = useRef(0);
   const goOn = useEffectEvent(() => goTo({beat: (beat + 1) % beats.length}));
   useEffect(() => {
     if (!moving) return;
+    setOffAt.current = performance.now();
     const timer = setTimeout(goOn, now.ms);
     return () => clearTimeout(timer);
   }, [moving, trip.slug, beat, now.ms]);
@@ -59,7 +67,7 @@ export const usePathWalk = (
     /** The map goes along with the light. */
     near: left === undefined && now.near,
     /** Milliseconds that the light takes to where it goes. */
-    paceMs: moving && now.at === undefined && now.near ? now.ms : 0,
+    paceMs,
     /** The visitor has the light, with this plan on the map or without one. */
     taken,
     playing,
@@ -67,6 +75,12 @@ export const usePathWalk = (
     toggle: () => {
       setAsked({plan, playing: !playing});
       if (!playing && left !== undefined) goTo({beat: beatAfter(beats, left)});
+      if (playing && paceMs > 0) {
+        // It stays where it is, and does not hurry on to the next stop.
+        const share = (performance.now() - setOffAt.current) / paceMs;
+        const from = beats[beat - 1]?.metres ?? 0;
+        goTo({beat, left: onTheWay(from, now.metres, share)});
+      }
     },
     /** The visitor puts the light somewhere, and it stays there. */
     leaveAt: (metres: number) => {
