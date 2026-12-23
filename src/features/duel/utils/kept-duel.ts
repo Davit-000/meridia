@@ -1,5 +1,6 @@
 import {z} from 'zod';
 
+import {NOTE_IDS} from '#/features/duel/data/notes';
 import {TRIP_SLUGS} from '#/features/trips/data/trips';
 
 const KeptSchema = z.object({
@@ -9,6 +10,8 @@ const KeptSchema = z.object({
   kits: z.partialRecord(z.enum(TRIP_SLUGS), z.array(z.string())),
   /** The paths whose night they have seen. */
   seen: z.array(z.enum(TRIP_SLUGS)),
+  /** The note that their AI gets in the next game. */
+  note: z.enum(NOTE_IDS).optional(),
 });
 
 type Kept = z.infer<typeof KeptSchema>;

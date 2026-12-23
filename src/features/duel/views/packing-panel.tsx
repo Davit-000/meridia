@@ -8,6 +8,7 @@ import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {useDuel} from '#/features/duel/views/duel-provider';
+import {NoteDialog} from '#/features/duel/views/note-dialog';
 import {PackingBar} from '#/features/duel/views/packing-bar';
 import {PackingList} from '#/features/duel/views/packing-list';
 import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
@@ -45,7 +46,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
       />
       <AiTaskStatus
         status={duel.status}
-        running={`${ANSWERER_WORDS[duel.packer ?? 'own'].subject} is packing. It gets the same list, and not your kit`}
+        running={`${ANSWERER_WORDS[duel.packer ?? 'own'].subject} is packing. It gets the same list${duel.note ? ', your note' : ''} and not your kit`}
         problem={duel.problem}
       />
       <PackingBar place={place} kit={kit}>
@@ -77,6 +78,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
               <BackpackIcon data-icon="inline-start" />
               Now {RIVALS[answerer ?? 'own']} packs
             </Button>
+            <NoteDialog place={place} note={duel.note} onSlip={duel.slip} />
           </div>
         )}
       </PackingBar>

@@ -104,9 +104,22 @@ export const mostPoints = (place: TripSlug, kit: DuelKit) =>
     0,
   );
 
+/** What a kit costs or weighs too much, or null. */
+export const limitProblem = (place: TripSlug, kit: DuelKit): string | null => {
+  const {budgetUsd, maxWeightGrams} = MISSIONS[place];
+  const {priceUsd, weightGrams} = kitTotals(kitItems(kit));
+  if (priceUsd > budgetUsd) {
+    return `The kit costs ${formatPrice(priceUsd)}, over the budget of ${formatPrice(budgetUsd)}.`;
+  }
+  if (weightGrams > maxWeightGrams) {
+    return `The kit weighs ${formatWeight(weightGrams)}, over the limit of ${formatWeight(maxWeightGrams)}.`;
+  }
+  return null;
+};
+
 /** Why a kit may not set off, or null. The same check for both sides. */
 export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {
-  const {budgetUsd, maxWeightGrams, questions} = MISSIONS[place];
+  const {questions} = MISSIONS[place];
   if (kit.length === 0) return 'The kit is empty.';
   const useless = kit.find(
     (slug) => !questions.some((question) => question.slug === slug),
@@ -116,14 +129,7 @@ export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {
   if (kit.length > MAX_KIT_LINES) {
     return `The kit has ${kit.length} instruments, and ${MAX_KIT_LINES} fit.`;
   }
-  const {priceUsd, weightGrams} = kitTotals(kitItems(kit));
-  if (priceUsd > budgetUsd) {
-    return `The kit costs ${formatPrice(priceUsd)}, over the budget of ${formatPrice(budgetUsd)}.`;
-  }
-  if (weightGrams > maxWeightGrams) {
-    return `The kit weighs ${formatWeight(weightGrams)}, over the limit of ${formatWeight(maxWeightGrams)}.`;
-  }
-  return null;
+  return limitProblem(place, kit);
 };
 
 /** Below 0 when the first is better: more points, then cheaper, then lighter. */

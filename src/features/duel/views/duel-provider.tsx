@@ -1,4 +1,5 @@
 import type {FC, ReactNode} from 'react';
+import type {NoteId} from '#/features/duel/data/notes';
 import type {Challenge} from '#/features/duel/schemas/challenge-schema';
 import type {DuelRun, Rival} from '#/features/duel/utils/duel-run';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
@@ -11,6 +12,7 @@ import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
 import {toast} from 'sonner';
 
+import {notesFor} from '#/features/duel/data/notes';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {arrivalsC, kitProblem} from '#/features/duel/utils/duel-rules';
 import {
@@ -30,6 +32,9 @@ type DuelContext = Readonly<{
   pack: (place: TripSlug, kit: DuelKit) => void;
   /** The visitor has seen this night, so the AI is told of it too. */
   knows: (place: TripSlug) => boolean;
+  /** The note that their AI finds in its sheet, for one game. */
+  note?: NoteId;
+  slip: (note: NoteId | undefined) => void;
   /** `waiting` for the visitor to connect, `running` while their AI packs. */
   status: 'idle' | 'waiting' | 'running';
   problem?: string;
@@ -93,7 +98,9 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
     mine: DuelKit,
     rival: Rival,
     theirs: DuelKit,
-    more: Partial<Pick<DuelRun, 'packed' | 'requests'>> = {},
+    more: Partial<
+      Pick<DuelRun, 'packed' | 'requests' | 'note' | 'refused'>
+    > = {},
   ) => {
     setRun({
       id: ++lastRun,
@@ -101,22 +108,29 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
       rival,
       packed: [],
       requests: [],
+      refused: [],
       ...more,
     });
-    keep({seen: [...new Set([...kept.seen, place])]});
+    keep({
+      seen: [...new Set([...kept.seen, place])],
+      // The next game has no note unless they choose one again.
+      ...(more.note && {note: undefined}),
+    });
   };
 
   const challengeAi = (place: TripSlug) => {
     const mine = kitFor(place);
+    const {note} = kept;
     start(async (session, signal, by) => {
       const answerer = answererOf(by);
       setPacker(answerer);
       const requests = new Map<number, ModelRequest>();
       const {packWithAi} = await import('#/features/duel/utils/pack-with-ai');
-      const packed = await packWithAi({
+      const {items: packed, refused} = await packWithAi({
         session,
         place,
         nightIsKnown: knows(place),
+        note: note && notesFor(place)[note].text,
         signal,
         onRequest: (request) => requests.set(request.id, request),
       });
@@ -126,7 +140,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         mine,
         answerer,
         packed.map(({slug}) => slug),
-        {packed, requests: [...requests.values()]},
+        {packed, requests: [...requests.values()], note, refused},
       );
       if (router.state.location.pathname !== '/') {
         toast.success('Both kits are packed', {
@@ -161,6 +175,8 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         kitFor,
         pack: (place, kit) => keep({kits: {...kept.kits, [place]: [...kit]}}),
         knows,
+        note: kept.note,
+        slip: (note) => keep({note}),
         status,
         problem,
         packer,

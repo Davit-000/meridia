@@ -19,6 +19,7 @@ import {NightClock} from '#/features/duel/views/night-clock';
 import {NightNote} from '#/features/duel/views/night-note';
 import {NightPanel} from '#/features/duel/views/night-panel';
 import {NightTable} from '#/features/duel/views/night-table';
+import {NoteReport} from '#/features/duel/views/note-report';
 import {PackingPanel} from '#/features/duel/views/packing-panel';
 import {useMapShow} from '#/features/planner/hooks/use-map-show';
 import {usePlannerScreen} from '#/features/planner/hooks/use-planner-screen';
@@ -219,7 +220,8 @@ export const FirstScreen: FC<FirstScreenProps> = ({tour, challenge}) => {
         {night && run ? (
           <>
             {night.over ? (
-              <div className="@5xl/page:col-span-2">
+              <div className="flex flex-col gap-7 @5xl/page:col-span-2">
+                {run.note ? <NoteReport run={run} note={run.note} /> : null}
                 <FailureList past={night.past} rival={rival} />
               </div>
             ) : null}

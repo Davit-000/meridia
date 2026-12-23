@@ -10,6 +10,7 @@ import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {bestPoints, judge} from '#/features/duel/utils/duel-rules';
 import {costOf} from '#/features/duel/utils/night-beats';
+import {noteOutcome} from '#/features/duel/utils/note-outcome';
 import {verdictWords} from '#/features/duel/utils/verdict-words';
 import {ChallengeDialog} from '#/features/duel/views/challenge-dialog';
 import {NightClock} from '#/features/duel/views/night-clock';
@@ -35,6 +36,14 @@ export const NightPanel: FC<NightPanelProps> = ({
   const {duel} = run;
   const rival = rivalName(run.rival);
   const {now, past, over} = night;
+  const noted =
+    run.note &&
+    noteOutcome({
+      ...run,
+      id: run.note,
+      place: duel.place,
+      kit: duel.theirs,
+    });
 
   return (
     <div className="flex flex-col gap-4 @3xl/page:col-span-2 @6xl/page:col-span-1">
@@ -63,6 +72,7 @@ export const NightPanel: FC<NightPanelProps> = ({
         names={{mine: 'You', theirs: rival}}
         past={past}
         over={over}
+        fell={noted?.fell}
       />
       {over ? <Text variant="small">{usedBy(run)}</Text> : null}
     </div>

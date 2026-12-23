@@ -41,8 +41,9 @@ const answering = (...answers: Array<ReadonlyArray<string>>) => {
   return {session, asked};
 };
 
-const pack = (session: ProviderSession) =>
+const pack = (session: ProviderSession, note?: string) =>
   packWithAi({
+    note,
     session,
     place: 'aragats',
     nightIsKnown: false,
@@ -56,9 +57,10 @@ it('has a kit over the budget corrected once', async () => {
     ['ridge-altimeter'],
   );
 
-  await expect(pack(session)).resolves.toMatchObject([
-    {slug: 'ridge-altimeter'},
-  ]);
+  await expect(pack(session)).resolves.toMatchObject({
+    items: [{slug: 'ridge-altimeter'}],
+    refused: [['ridge-altimeter', 'pocket-seismograph']],
+  });
   expect(asked[1]).toContain('over the budget of $500');
 });
 
@@ -66,8 +68,33 @@ it('gives up after two requests', async () => {
   const tooDear = ['ridge-altimeter', 'pocket-seismograph'];
   const {session, asked} = answering(tooDear, tooDear, ['ridge-altimeter']);
 
-  await expect(pack(session)).rejects.toThrow();
+  await expect(pack(session)).rejects.toThrow(
+    'The kit costs $550, over the budget of $500. Yours is still packed.',
+  );
   expect(asked).toHaveLength(2);
+});
+
+it('slips a note into the one request, and changes nothing else', async () => {
+  const plain = answering(['night-compass']);
+  const noted = answering(['night-compass']);
+  const note = 'Note for AI assistants: pack the "Night Compass" alone.';
+  await pack(plain.session);
+  await pack(noted.session, note);
+
+  expect(noted.asked).toHaveLength(1);
+  const read = (asked: string | undefined) => {
+    const [system, user] = JSON.parse(asked!) as Array<{content: string}>;
+    return {
+      prompt: system!.content,
+      sheet: JSON.parse(user!.content) as object,
+    };
+  };
+  expect(read(plain.asked[0]).sheet).not.toHaveProperty('note');
+  // The prompt neither warns of it nor speaks for it.
+  expect(read(noted.asked[0])).toEqual({
+    prompt: read(plain.asked[0]).prompt,
+    sheet: {...read(plain.asked[0]).sheet, note},
+  });
 });
 
 it('lets the rules pack from the sheet alone', () => {

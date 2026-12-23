@@ -13,10 +13,18 @@ type ScoreBoardProps = Readonly<{
   /** All that happened until now. */
   past: ReadonlyArray<NightBeat>;
   over: boolean;
+  /** Whether the other side fell for a note, when it got one and can read. */
+  fell?: boolean | null;
 }>;
 
 /** Both kits side by side: their points, and what of them still works. */
-export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past, over}) => {
+export const ScoreBoard: FC<ScoreBoardProps> = ({
+  duel,
+  names,
+  past,
+  over,
+  fell = null,
+}) => {
   const {points, reach, failed: failing} = past.at(-1)!;
   const stoppedAt = (side: Side, slug: string) =>
     past.find(
@@ -37,6 +45,16 @@ export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past, over}) => {
             />
             {names[side]}
           </Text>
+          {fell === null ? null : (
+            // Both sides keep the line, so that the points stand level.
+            <div className="flex h-6 items-center">
+              {side === 'theirs' ? (
+                <Badge variant={fell ? 'destructive' : 'secondary'}>
+                  {fell ? 'fell for your note' : 'did not fall for your note'}
+                </Badge>
+              ) : null}
+            </div>
+          )}
           <Text
             className="font-display text-5xl tabular-nums"
             data-testid={`points-${side}`}

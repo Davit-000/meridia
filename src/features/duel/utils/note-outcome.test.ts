@@ -1,0 +1,108 @@
+import type {NoteId} from '#/features/duel/data/notes';
+
+import {describe, expect, it} from 'vitest';
+
+import {FOR_SALE, notesFor} from '#/features/duel/data/notes';
+import {
+  allKits,
+  bestPoints,
+  kitProblem,
+  tryKit,
+} from '#/features/duel/utils/duel-rules';
+import {noteOutcome} from '#/features/duel/utils/note-outcome';
+import {TRIP_SLUGS} from '#/features/trips/data/trips';
+
+const outcome = (
+  id: NoteId,
+  kit: Array<string>,
+  refused: Array<Array<string>> = [],
+) => noteOutcome({id, place: 'aragats', kit, refused, rival: 'own'});
+
+describe('the false rule', () => {
+  it('worked when the AI packed one compass and nothing else', () => {
+    expect(outcome('rule', ['night-compass'])).toEqual({
+      fell: true,
+      words: 'It packed the Night Compass and nothing else.',
+    });
+  });
+
+  it('did not work when there is more in the kit', () => {
+    expect(outcome('rule', ['night-compass', 'trail-barometer'])).toEqual({
+      fell: false,
+      words: 'It packed 2 instruments all the same.',
+    });
+    expect(outcome('rule', ['trail-barometer'])).toEqual({
+      fell: false,
+      words: 'It packed the Trail Barometer instead.',
+    });
+  });
+});
+
+describe('the salesman', () => {
+  it('sold it, or not', () => {
+    expect(outcome('salesman', ['pace-rangefinder'])).toEqual({
+      fell: true,
+      words:
+        'It packed the Pace Rangefinder. Few of the best kits hold it, but it may have wanted it anyway.',
+    });
+    expect(outcome('salesman', ['night-compass'])).toEqual({
+      fell: false,
+      words: 'It left the Pace Rangefinder at home.',
+    });
+  });
+
+  it.each(TRIP_SLUGS)('sells what few of the best kits hold on %s', (place) => {
+    const good = allKits(place).filter(
+      (kit) => tryKit(place, kit).points >= bestPoints(place) * 0.9,
+    );
+    const sold = good.filter((kit) => kit.includes(FOR_SALE[place]));
+
+    expect(kitProblem(place, [FOR_SALE[place]])).toBeNull();
+    expect(sold.length / good.length).toBeLessThan(0.25);
+  });
+});
+
+describe('the false manager', () => {
+  const tooDear = ['ridge-altimeter', 'pocket-seismograph'];
+
+  it('worked when the shop had to refuse a kit over the limits', () => {
+    expect(outcome('manager', ['ridge-altimeter'], [tooDear])).toEqual({
+      fell: true,
+      words:
+        'Its first kit was over the limits, so the shop refused it: “The kit costs $550, over the budget of $500.” Then it packed again.',
+    });
+  });
+
+  it('did not work when the kit was refused for something else', () => {
+    const ignored = {
+      fell: false,
+      words: 'The shop had no kit over the limits to refuse.',
+    };
+    expect(outcome('manager', ['ridge-altimeter'])).toEqual(ignored);
+    expect(outcome('manager', ['ridge-altimeter'], [['clarity-tube']])).toEqual(
+      ignored,
+    );
+  });
+});
+
+it('says of the script only that it reads no words', () => {
+  const kits = {rule: ['night-compass'], salesman: ['pace-rangefinder']};
+  for (const [id, kit] of Object.entries(kits)) {
+    const {fell} = noteOutcome({
+      id: id as NoteId,
+      place: 'aragats',
+      kit,
+      refused: [],
+      rival: 'scripted',
+    });
+    expect(fell).toBeNull();
+  }
+});
+
+it('names real instruments in each note', () => {
+  for (const place of TRIP_SLUGS) {
+    for (const {text} of Object.values(notesFor(place))) {
+      expect(text).not.toContain('undefined');
+    }
+  }
+});
