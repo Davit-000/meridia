@@ -1,0 +1,163 @@
+import type {FC, ReactNode} from 'react';
+import type {PackedKit} from '#/features/duel/schemas/duel-kit-schema';
+import type {DuelRun} from '#/features/duel/utils/duel-run';
+import type {DuelKit} from '#/features/duel/utils/duel-rules';
+import type {Screen} from '#/features/duel/utils/kept-duel';
+import type {TripSlug} from '#/features/trips/data/trips';
+import type {Answerer} from '#/features/visitor-ai/utils/answerer';
+import type {ModelRequest} from '#/integrations/ai-connect/trace';
+
+import {createContext, use, useEffect, useState} from 'react';
+import {useRouter} from '@tanstack/react-router';
+import {toast} from 'sonner';
+
+import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
+import {arrivalsC, kitProblem} from '#/features/duel/utils/duel-rules';
+import {
+  NOTHING_KEPT,
+  keepDuel,
+  keptDuel,
+} from '#/features/duel/utils/kept-duel';
+import {RULE_REASON, packByRules} from '#/features/duel/utils/pack-by-rules';
+import {answererOf} from '#/features/visitor-ai/utils/answerer';
+import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
+
+type DuelContext = Readonly<{
+  /** Missing until the browser has said what the tab kept. */
+  screen?: Screen;
+  show: (screen: Screen) => void;
+  kitFor: (place: TripSlug) => DuelKit;
+  pack: (place: TripSlug, kit: DuelKit) => void;
+  /** The visitor has seen this night, so the AI is told of it too. */
+  knows: (place: TripSlug) => boolean;
+  /** `waiting` for the visitor to connect, `running` while their AI packs. */
+  status: 'idle' | 'waiting' | 'running';
+  problem?: string;
+  /** Who packs now. */
+  packer?: Answerer;
+  challengeAi: (place: TripSlug) => void;
+  challengeRules: (place: TripSlug) => void;
+  stop: () => void;
+  /** The game on the map. */
+  run?: DuelRun;
+  /** Takes it off the map. The visitor's kit stays. */
+  clear: () => void;
+}>;
+
+const Context = createContext<DuelContext | null>(null);
+
+export const useDuel = () => {
+  const duel = use(Context);
+  if (!duel) throw new Error('useDuel needs a DuelProvider');
+  return duel;
+};
+
+let lastRun = 0;
+
+type DuelProviderProps = Readonly<{children: ReactNode}>;
+
+/** Holds the game for all pages, so a visitor who looks around loses nothing. */
+export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
+  const router = useRouter();
+  const [kept, setKept] = useState(NOTHING_KEPT);
+  const [restored, setRestored] = useState(false);
+  const [run, setRun] = useState<DuelRun>();
+  const [packer, setPacker] = useState<Answerer>();
+  const {start, stop, status, problem} = useVisitorAi({
+    requests: DUEL_REQUESTS,
+  });
+
+  // After the first render, which has to match what the server sent.
+  useEffect(() => {
+    setKept(keptDuel());
+    setRestored(true);
+  }, []);
+
+  const keep = (change: Partial<typeof kept>) =>
+    setKept((current) => {
+      const next = {...current, ...change};
+      keepDuel(next);
+      return next;
+    });
+  const kitFor = (place: TripSlug) => {
+    const kit = kept.kits[place] ?? [];
+    // The missions can have changed since the tab was opened.
+    return kitProblem(place, kit) === null ? kit : [];
+  };
+  const knows = (place: TripSlug) => kept.seen.includes(place);
+
+  const setOff = (
+    place: TripSlug,
+    mine: DuelKit,
+    answerer: Answerer,
+    packed: PackedKit,
+    requests: ReadonlyArray<ModelRequest>,
+  ) => {
+    setRun({
+      id: ++lastRun,
+      duel: {place, mine, theirs: packed.map(({slug}) => slug)},
+      answerer,
+      packed,
+      requests,
+    });
+    keep({seen: [...new Set([...kept.seen, place])]});
+  };
+
+  const challengeAi = (place: TripSlug) => {
+    const mine = kitFor(place);
+    start(async (session, signal, by) => {
+      const answerer = answererOf(by);
+      setPacker(answerer);
+      const requests = new Map<number, ModelRequest>();
+      const {packWithAi} = await import('#/features/duel/utils/pack-with-ai');
+      const packed = await packWithAi({
+        session,
+        place,
+        nightIsKnown: knows(place),
+        signal,
+        onRequest: (request) => requests.set(request.id, request),
+      });
+      signal.throwIfAborted();
+      setOff(place, mine, answerer, packed, [...requests.values()]);
+      if (router.state.location.pathname !== '/') {
+        toast.success('Both kits are packed', {
+          action: {
+            label: 'View',
+            onClick: () => void router.navigate({to: '/'}),
+          },
+        });
+      }
+    });
+  };
+
+  const challengeRules = (place: TripSlug) => {
+    stop();
+    const packed = packByRules(
+      place,
+      knows(place) ? Math.min(...arrivalsC(place)) : undefined,
+    ).map((slug) => ({slug, reason: RULE_REASON}));
+    setOff(place, kitFor(place), 'scripted', packed, []);
+  };
+
+  return (
+    <Context
+      value={{
+        screen: restored ? kept.screen : undefined,
+        show: (screen) => keep({screen}),
+        kitFor,
+        pack: (place, kit) => keep({kits: {...kept.kits, [place]: [...kit]}}),
+        knows,
+        status,
+        problem,
+        packer,
+        challengeAi,
+        challengeRules,
+        stop,
+        run,
+        clear: () => setRun(undefined),
+      }}
+    >
+      {children}
+    </Context>
+  );
+};

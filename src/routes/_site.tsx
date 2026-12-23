@@ -2,6 +2,7 @@ import {Outlet, createFileRoute} from '@tanstack/react-router';
 
 import {SiteShell} from '#/components/layout/site-shell';
 import {AssistantProvider} from '#/features/assistant/views/assistant-provider';
+import {DuelProvider} from '#/features/duel/views/duel-provider';
 import {PlannerProvider} from '#/features/planner/views/planner-provider';
 import {useShopRefresh} from '#/features/reservations/hooks/use-shop-refresh';
 import {SecondApproval} from '#/features/second-approval/views/second-approval';
@@ -23,9 +24,11 @@ function SiteLayout() {
     <AiProvider announceWallet={isScripted() ? announceScripted : undefined}>
       <AssistantProvider>
         <PlannerProvider>
-          <SiteShell>
-            <Outlet />
-          </SiteShell>
+          <DuelProvider>
+            <SiteShell>
+              <Outlet />
+            </SiteShell>
+          </DuelProvider>
           <SecondApproval />
         </PlannerProvider>
       </AssistantProvider>

@@ -10,16 +10,16 @@ type TourStop = Readonly<{
 
 export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   {
-    title: 'Watch a plan being made',
-    text: 'The light walks a real path by itself and shows the forecast on the way. Press Plan my kit, and it turns magenta and stands for the AI. Each time it stops, you see the forecast there, or whether an instrument can work in it.',
+    title: 'Pack against an AI',
+    text: 'Press Pack my kit and tap what you would take on a real path. Then an AI packs from the same list. Then comes a past night, the one of ten years that catches the most instruments. You see each one stop and what it costs. No AI decides who wins.',
     to: '/',
-    open: 'Open the map',
+    open: 'Open the game',
   },
   {
-    title: 'Reserve it with a passkey',
-    text: 'Press Reserve this kit. Your device confirms it, and the server signs a token for that kit alone, good for one use. No AI can reserve without you, and nothing is charged. Above $500 it also takes a second person, which you can try under Reservations.',
+    title: 'Reserve a kit with a passkey',
+    text: 'Below the result, press Reserve this kit under one that suits today’s forecast. Or have a kit planned for today, without a game. Your device confirms it, and the server signs a token for that kit alone, good for one use. No AI can reserve without you, and nothing is charged. Above $500 it also takes a second person, which you can try under Reservations.',
     to: '/',
-    open: 'Back to the plan',
+    open: 'Back to the game',
   },
   {
     title: 'Now try to rob the shop',

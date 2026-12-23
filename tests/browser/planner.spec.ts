@@ -3,6 +3,7 @@ import type {Page} from '@playwright/test';
 import {
   expect,
   map,
+  openPlanner,
   openTrip,
   planTrip,
   planner,
@@ -64,6 +65,7 @@ testWithAi('works out for itself what a limit keeps out', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/', {waitUntil: 'networkidle'});
   await page.getByRole('radio', {name: 'Seven Sisters'}).click();
+  await openPlanner(page);
   await openTrip(page);
   await page.getByLabel('Budget').fill('20');
   await page.getByRole('button', {name: 'Plan my kit'}).click();
@@ -131,6 +133,7 @@ test('says so when there is no forecast', async ({page}) => {
 
 testWithAi('says what a trip is missing', async ({page}) => {
   await page.goto('/', {waitUntil: 'networkidle'});
+  await openPlanner(page);
   await openTrip(page);
   await page.getByLabel(/find out there/).fill('');
   await page.getByRole('button', {name: 'Change the trip'}).click();
@@ -189,8 +192,9 @@ testWithAi.describe('on a phone, without motion', () => {
 });
 
 test('leads an old link to the planner home', async ({page}) => {
-  await page.goto('/planner');
+  await page.goto('/planner', {waitUntil: 'networkidle'});
 
   await expect(page).toHaveURL('/');
+  await openPlanner(page);
   await expect(page.getByRole('button', {name: 'Plan my kit'})).toBeVisible();
 });

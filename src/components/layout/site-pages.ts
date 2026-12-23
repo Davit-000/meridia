@@ -19,7 +19,7 @@ type SitePage = Readonly<{
 }>;
 
 export const SITE_PAGES: ReadonlyArray<SitePage> = [
-  {to: '/', name: 'Plan a kit', icon: BackpackIcon},
+  {to: '/', name: 'Play', icon: BackpackIcon},
   {to: '/', hash: 'catalog', name: 'Catalog', icon: CompassIcon},
   {to: '/guides', name: 'Guides', icon: BookOpenIcon},
   {to: '/reservations', name: 'Reservations', icon: TicketIcon},

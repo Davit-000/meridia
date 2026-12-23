@@ -1,6 +1,8 @@
-import {assistant, expect, header, map, testWithAi} from './site';
+import {FRAGILE_KITS, SCREENS, expectClearBoxes} from './night-box';
+import {assistant, expect, header, map, test, testWithAi} from './site';
 
 // The other tests have no 3D, see `playwright.config.ts`.
+test.use({launchOptions: {args: []}});
 testWithAi.use({
   launchOptions: {args: []},
   viewport: {width: 400, height: 800},
@@ -44,3 +46,28 @@ testWithAi('leaves the header above it free to click', async ({page}) => {
   await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
   await expect(assistant(page)).toBeVisible();
 });
+
+for (const [device, viewport] of SCREENS) {
+  for (const path of Object.keys(FRAGILE_KITS) as Array<
+    keyof typeof FRAGILE_KITS
+  >) {
+    test(`keeps the box of a failure clear on ${path}, on ${device}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      // Where things lie is worked out without the picture itself, which would
+      // take too long without a graphics chip.
+      await page.addInitScript(() => {
+        WebGL2RenderingContext.prototype.readPixels = () => {};
+        WebGL2RenderingContext.prototype.drawElements = () => {};
+      });
+      await page.goto('/', {waitUntil: 'networkidle'});
+      await page.getByRole('radio', {name: path}).click();
+      await expect(map(page)).toHaveAttribute('data-relief', 'on', {
+        timeout: 20_000,
+      });
+
+      await expectClearBoxes(page, path);
+    });
+  }
+}

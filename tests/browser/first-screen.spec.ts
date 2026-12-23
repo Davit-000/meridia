@@ -1,8 +1,18 @@
 import type {Page} from '@playwright/test';
 
-import {ask, assistant, expect, map, openTrip, test, testWithAi} from './site';
+import {
+  ask,
+  assistant,
+  expect,
+  map,
+  openPlanner,
+  openTrip,
+  test,
+  testWithAi,
+} from './site';
 
 const plan = (page: Page) => page.getByRole('button', {name: 'Plan my kit'});
+const play = (page: Page) => page.getByRole('button', {name: 'Pack my kit'});
 const paths = (page: Page) =>
   page.getByRole('radiogroup', {name: 'Choose a real path'});
 const title = (page: Page) => page.getByRole('heading', {level: 1});
@@ -10,7 +20,7 @@ const light = (page: Page) => page.getByRole('slider', {name: 'Walk the path'});
 
 /** Everything a visitor needs to start, without scrolling. */
 const expectFirstScreen = async (page: Page) => {
-  for (const part of [title(page), paths(page), map(page), plan(page)]) {
+  for (const part of [title(page), paths(page), map(page), play(page)]) {
     await expect(part).toBeInViewport({ratio: 1});
   }
 };
@@ -37,6 +47,7 @@ for (const [name, viewport] of [
     testWithAi('keeps the map in place from press to kit', async ({page}) => {
       await page.goto('/', {waitUntil: 'networkidle'});
       const before = await placeOfMap(page);
+      await openPlanner(page);
       await plan(page).click();
       const skip = page.getByRole('button', {name: 'Show the kit now'});
       await expect(skip).toBeVisible();
@@ -57,6 +68,8 @@ testWithAi.describe('in Safari on a phone', () => {
 
   testWithAi('keeps the button clear of the notice', async ({page}) => {
     await page.goto('/', {waitUntil: 'networkidle'});
+    await expect(play(page)).toBeInViewport({ratio: 1});
+    await openPlanner(page);
     await expect(plan(page)).toBeInViewport({ratio: 1});
     await plan(page).click();
     await page.getByRole('button', {name: 'Show the kit now'}).click();
@@ -84,11 +97,13 @@ test('changes the whole scene with the path', async ({page}) => {
   await page.goto('/', {waitUntil: 'networkidle'});
   await page.getByRole('radio', {name: 'Seven Sisters'}).click();
 
+  await expect(title(page)).toHaveText('Out-pack your AI on the Seven Sisters');
+  await expect(map(page)).toContainText('Birling Gap');
+  await expect(page.getByRole('row', {name: /Birling Gap/})).toBeVisible();
+  await openPlanner(page);
   await expect(title(page)).toHaveText(
     'Watch an AI pack for the Seven Sisters',
   );
-  await expect(map(page)).toContainText('Birling Gap');
-  await expect(page.getByRole('row', {name: /Birling Gap/})).toBeVisible();
   await expect(page.getByRole('main')).toContainText(
     '2 days, up to $300. We survey the rock pools',
   );
@@ -96,6 +111,7 @@ test('changes the whole scene with the path', async ({page}) => {
 
 test('keeps what was typed for a path', async ({page}) => {
   await page.goto('/', {waitUntil: 'networkidle'});
+  await openPlanner(page);
   await openTrip(page);
   await page.getByLabel(/find out there/).fill('We measure the wind.');
   await page.getByLabel('Length').fill('5');
@@ -130,8 +146,8 @@ test('walks by itself until it is stopped', async ({page}) => {
   await expect(light(page)).toHaveAttribute('aria-valuenow', stoppedAt);
   // Nobody asked for news of the walk.
   await expect(
-    page.getByRole('group', {name: 'Your trip'}).getByRole('status'),
-  ).toHaveText(['']);
+    page.getByRole('group', {name: 'The game'}).getByRole('status'),
+  ).toHaveCount(0);
 });
 
 test('stands still for a visitor who asked for less motion', async ({page}) => {
@@ -149,6 +165,7 @@ test('stands still for a visitor who asked for less motion', async ({page}) => {
 testWithAi('walks again over a finished plan', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/', {waitUntil: 'networkidle'});
+  await openPlanner(page);
   await plan(page).click();
   await expect(page.getByTestId('kit-total')).toBeVisible();
   await expect(light(page)).toHaveAttribute('aria-valuenow', '4110');

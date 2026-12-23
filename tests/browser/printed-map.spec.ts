@@ -1,58 +1,8 @@
-import type {Page} from '@playwright/test';
-
-import {expect, map, test, testWithAi} from './site';
+import {faultsOf, namesOn} from './map-names';
+import {expectClearBoxes} from './night-box';
+import {expect, map, openPlanner, test, testWithAi} from './site';
 
 // These tests run without 3D, so what they see is the printed map.
-
-type Box = Readonly<{
-  name: string;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}>;
-
-/** Where the names of the stops are, without those that had no room. */
-const namesOn = (page: Page) =>
-  map(page).evaluate((element) => {
-    const boxOf = (name: string, part: Element): Box => {
-      const {left, right, top, bottom} = part.getBoundingClientRect();
-      return {name, left, right, top, bottom};
-    };
-    const edge = boxOf('the map', element);
-    const padding = getComputedStyle(element);
-    return {
-      // Words lie over its padding, or it fades there.
-      map: {
-        ...edge,
-        left: edge.left + parseFloat(padding.paddingLeft),
-        bottom: edge.bottom - parseFloat(padding.paddingBottom),
-      },
-      names: [...element.querySelectorAll<SVGElement>('[data-part="name"]')]
-        .filter(({style}) => style.opacity !== '0')
-        .map((name) => boxOf(name.textContent, name)),
-    };
-  });
-
-const meet = (a: Box, b: Box) =>
-  a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-
-/** What is wrong with the names, in words. */
-const faultsOf = async (page: Page) => {
-  const {map: edge, names} = await namesOn(page);
-  return names.flatMap((name, index) => [
-    ...names
-      .slice(index + 1)
-      .filter((other) => meet(name, other))
-      .map((other) => `${name.name} lies on ${other.name}`),
-    ...(name.left < edge.left ||
-    name.right > edge.right ||
-    name.top < edge.top ||
-    name.bottom > edge.bottom
-      ? [`${name.name} leaves the map`]
-      : []),
-  ]);
-};
 
 const PATHS = [
   {name: 'Mount Aragats', from: 'Lake Kari', to: 'South summit'},
@@ -83,10 +33,23 @@ for (const [device, viewport] of [
       });
     }
 
+    for (const path of [
+      'Mount Aragats',
+      'Seven Sisters',
+      'Hornisgrinde',
+    ] as const) {
+      test(`keeps the box of a failure clear on ${path}`, async ({page}) => {
+        await page.goto('/', {waitUntil: 'networkidle'});
+
+        await expectClearBoxes(page, path);
+      });
+    }
+
     testWithAi('keeps a kit’s names apart as well', async ({page}) => {
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.goto('/', {waitUntil: 'networkidle'});
       await page.getByRole('radio', {name: 'Seven Sisters'}).click();
+      await openPlanner(page);
       await page.getByRole('button', {name: 'Plan my kit'}).click();
       await expect(map(page)).toContainText('Clarity Tube');
 

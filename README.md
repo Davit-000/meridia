@@ -1,10 +1,12 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. It opens on the map of a real path, with a light that walks it past the heights and today's forecast. One button has an AI plan the kit for it, on the same map, and the shop checks each instrument against the heights, the forecast and the tide. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. Or have a kit planned for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
 TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
+
+![An instrument that stops at the steepest part of Mount Aragats, what that costs, and the points of both kits](docs/screenshots/test-night.jpg)
 
 ![A planned kit on Mount Aragats: the path to the south summit, and the instruments to use at each stop](docs/screenshots/plan.png)
 
@@ -26,11 +28,15 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 **With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window.
 
-**With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours, enough for one plan.
+**With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours, enough for one plan or one game.
 
-**Without a model:** press **Try it with a scripted stand-in**, near **Plan my kit**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
+**Without a model:** pack a kit and press **Play against fixed rules**. For the rest of the site, press **Or just have a kit planned**, then **Try it with a scripted stand-in**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
 
-Press **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** leads through it. Then ask the assistant to:
+Press **Pack my kit**, tap what you would take, and let your AI pack against you. Each instrument brings its points at every stop where it still works. Below the result, reserve either kit that suits today's forecast.
+
+![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
+
+Then press **Or just have a kit planned** and **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** leads through it. Then ask the assistant to:
 
 - _Compare instruments for a river survey_
 - _Reserve the Night Compass_, then confirm with a passkey
@@ -51,7 +57,8 @@ One folder in [src/features](src/features) for each part of the shop:
 | Feature                                         | What it does                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------- |
 | [trips](src/features/trips)                     | The real paths: their map, the forecast, and whether an instrument can work there |
-| [planner](src/features/planner)                 | The first screen: the trip, the AI's run on the map, and the plan that comes out  |
+| [duel](src/features/duel)                       | The first screen and its game: the missions, the test nights and the rules        |
+| [planner](src/features/planner)                 | The trip, the AI's run on the map, and the plan that comes out                    |
 | [catalog](src/features/catalog)                 | The instruments, their stock, the search and the finder                           |
 | [guides](src/features/guides)                   | The guides, and the search in them                                                |
 | [reservations](src/features/reservations)       | Kits, reservations, and the passkey that approves one                             |
@@ -73,6 +80,7 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 | --------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------- |
 | Assistant       | A chat of our own that stays open across pages, reads photos and PDFs, and shows the shop's cards      | `useAiChat`, `useAttachments`               | [use-assistant-chat.ts](src/features/assistant/hooks/use-assistant-chat.ts) |
 | Finder          | A description becomes filters the visitor sees and can remove                                          | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/utils/find-filters.ts)               |
+| Game            | The visitor's AI packs against them, and the shop checks its kit and counts the points                 | `session.chat` with `responseFormat`        | [pack-with-ai.ts](src/features/duel/utils/pack-with-ai.ts)                  |
 | Kit planner     | An agent loop over read-only tools, shown on a real map as it runs, then a plan the shop checks        | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
 | Free answers    | A visitor with no account gets a plan that fits into 3 requests                                        | `ConnectionState`, `answeringState`         | [connection-for.ts](src/integrations/ai-connect/connection-for.ts)          |
 | Tools           | One MCP server for the page and for connectors, joined with two tools of the open page                 | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
@@ -84,6 +92,12 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 | Late connection | A task started before connecting begins once the visitor connects                                      | `answeringState`, `openPicker`              | [use-visitor-ai.ts](src/integrations/ai-connect/use-visitor-ai.ts)          |
 | Discovery       | The TensorPass app finds the shop's tools                                                              | MCP Server Card, AI Catalog                 | [mcp\_.server-card.ts](src/routes/api/mcp_.server-card.ts)                  |
 | Scripted wallet | The wallet's side of the protocol, for reviewers and tests                                             | `WalletProvider`                            | [scripted-wallet.ts](src/features/scripted-demo/utils/scripted-wallet.ts)   |
+
+## How the game is kept fair
+
+- Both sides get the same list, points and limits. Neither sees the other's kit, nor how cold the night gets. The AI gets [one sheet](src/features/duel/utils/duel-sheet.ts), and a test makes sure that the night is not in it.
+- [balance.test.ts](src/features/duel/utils/balance.test.ts) tries every kit within the limits: quite different ones come close to the best, no simple rule packs it, and most kits lose points on the way.
+- The night is a real one, judged by the published limits of the instruments alone. [find-test-nights.ts](scripts/find-test-nights.ts) chose it from 3,652, as the one that catches the most instruments on their way. It was not the coldest.
 
 ## How a reservation is protected
 
@@ -167,6 +181,8 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.
 - Nobody has checked yet how TensorPass counts free answers, or that the free models take tools and a JSON schema. The brief plan takes 3 requests at most, and we take each to count as one answer.
 - The relief needs WebGL 2 and a graphics chip. Other browsers keep the printed map, with the same plan on it.
+- No real AI has played the game yet. Another model may pack another kit, and a weak one may send a kit that the shop refuses twice.
+- The nights of the game come from a weather model that worked the past out afterwards. Nobody measured them on the path.
 - The three paths are fixed. `node scripts/make-trips.ts` makes them again from open data. The heights are those of the terrain data, which rounds off a sharp summit.
 - The picture of a shared link, `public/share.png`, is a screenshot of the map. It does not follow changes to it.
 - Free answers and Sign in with TensorPass need a site key. Without one, AI Connect logs a warning to the console.
@@ -176,6 +192,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - Paths, water and woods: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. This covers `public/trips` and `src/features/trips/data/trip-paths.ts`.
 - Heights: [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 - Forecast and tide: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for sites without advertising.
+- Past nights in `src/features/duel/data/test-nights.ts`: [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from ERA5 and ERA5-Land of the Copernicus Climate Change Service and the IFS of ECMWF, reduced to three nights.
 
 ## Notes on AI Connect 0.1.26
 

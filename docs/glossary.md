@@ -61,6 +61,26 @@ _Avoid_: Suggestion, recommendation
 **Lookup**:
 One call of a reading **Tool** while a **Plan** is made.
 
+**Duel**:
+One game on a **Trip**'s path: the **Visitor** and an AI each pack a **Kit** for its **Mission**, and the **Test night** tests both. The page calls it the game.
+_Avoid_: Match, battle, challenge
+
+**Mission**:
+The ten questions of a path, the points for each, and the limits on price and weight. One **Instrument** answers one question, at every **Stop** where it still works.
+_Avoid_: Quest, level
+
+**Test night**:
+The past night that catches the most **Instruments**: of 3,652, no other stops more of them on the way along a path, after they worked at the first **Stop**. It is not the coldest one. A weather model worked it out afterwards, and nobody measured it there.
+_Avoid_: Worst night, record night, storm
+
+**Failure**:
+An **Instrument** that stops at the first **Stop** colder than its published limit. It is out for the rest of the **Test night**, and its points from there on are lost.
+_Avoid_: Breakdown, damage
+
+**Fixed rules**:
+What packs against a **Visitor** without an AI: the most points for the money, with no thought for the cold. The page calls it the script, as it does the **Scripted wallet**.
+_Avoid_: Computer, bot, AI
+
 **Map**:
 The real ground of a **Trip** with its path. It is sent as a printed map and rises to a relief in the browser.
 _Avoid_: Chart, island
@@ -68,6 +88,9 @@ _Avoid_: Chart, island
 **Guide light**:
 The light on the **Map** while it stands for the AI, in magenta. It goes to each **Stop** where the shop found something out.
 _Avoid_: Drone, cursor
+
+**Two lights**:
+Both **Kits** on the **Map** in the **Test night**: the **Visitor**'s in yellow, the AI's in magenta.
 
 **Walk**:
 The light going along the path from **Stop** to **Stop** with no AI at work, in the ink of the map. It shows heights and forecast, and the **Visitor** can stop it or take the light themselves.

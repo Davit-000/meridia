@@ -16,4 +16,8 @@ export type MapScene = Readonly<{
   known: ReadonlySet<number>;
   /** A search went out from where the light is. */
   searching: boolean;
+  /** A second light goes beside the first one. */
+  rival?: boolean;
+  /** In a past night, the height in metres above which it freezes. */
+  freezingAbove?: number;
 }>;

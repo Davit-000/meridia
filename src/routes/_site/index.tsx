@@ -12,7 +12,7 @@ import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
 import {searchCatalog} from '#/features/catalog/utils/search-catalog';
 import {ActiveFilters} from '#/features/catalog/views/active-filters';
 import {CatalogList} from '#/features/catalog/views/catalog-list';
-import {TripPlanner} from '#/features/planner/views/trip-planner';
+import {FirstScreen} from '#/features/duel/views/first-screen';
 import {TourButton} from '#/features/tour/views/tour-button';
 
 export const Route = createFileRoute('/_site/')({
@@ -29,7 +29,7 @@ function HomePage() {
 
   return (
     <>
-      <TripPlanner tour={<TourButton />} />
+      <FirstScreen tour={<TourButton />} />
 
       <PageSection
         id="catalog"

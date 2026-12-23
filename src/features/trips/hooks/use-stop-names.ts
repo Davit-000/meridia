@@ -4,6 +4,7 @@ import type {MapScene} from '#/features/trips/drawings/map-scene';
 
 import {useEffect, useEffectEvent, useLayoutEffect} from 'react';
 
+import {placeNote} from '#/features/trips/drawings/note-place';
 import {arrangeNames} from '#/features/trips/drawings/stop-names';
 
 /** Keeps the names on the printed map apart. The relief moves its own. */
@@ -14,6 +15,7 @@ export const useStopNames = (
 ) => {
   const arrange = () => {
     if (map.current && !map.current.dataset.relief) {
+      placeNote(map.current);
       arrangeNames(map.current, trip.stops, scene);
     }
   };

@@ -7,6 +7,7 @@ import {FRAME} from '#/features/trips/data/map-frame';
 import {Eased} from '#/features/trips/drawings/eased';
 import {FLAT, MIDDLE, project} from '#/features/trips/drawings/relief-camera';
 import {createReliefRenderer} from '#/features/trips/drawings/relief-renderer';
+import {placeNote} from '#/features/trips/drawings/note-place';
 import {arrangeNames} from '#/features/trips/drawings/stop-names';
 import {pointAt} from '#/features/trips/utils/trip-stops';
 import {onTheWay} from '#/features/trips/utils/walk-beats';
@@ -21,6 +22,8 @@ const LIGHT_HEIGHT = 16;
 const PING_SECONDS = 1.5;
 
 const FLAG_HEIGHT = 20;
+/** Higher than any path, so nothing on the map is frozen. */
+const NO_FROST = 9000;
 /** Without a graphics chip, one picture takes longer and holds up the page. */
 const TOO_SLOW_MS = 40;
 
@@ -43,6 +46,7 @@ export const openReliefStage = (
   if (!renderer) return null;
 
   const length = trip.path.at(-1)![2];
+  const highest = Math.max(...trip.stops.map(({height}) => height)) + 60;
   const onPath = (metres: number, above = 0): Spot => {
     const [x, y] = pointAt(trip.path, Math.min(length, Math.max(0, metres)));
     return {x, y, z: terrain.heightAt(x, y) + above};
@@ -80,8 +84,9 @@ export const openReliefStage = (
   const fog = new Eased(0, 0.9);
   const light = new Eased(0, 0.9);
   const ai = new Eased(0, 0.8);
+  const frost = new Eased(NO_FROST, 1.6);
   const lights = trip.stops.map(() => new Eased(0, 0.6));
-  const all = [...Object.values(camera), fog, light, ai, ...lights];
+  const all = [...Object.values(camera), fog, light, ai, frost, ...lights];
   const ping = {since: -9};
   /** The walk to the next stop, at the pace of the slider below the map. */
   const way = {
@@ -119,6 +124,7 @@ export const openReliefStage = (
     if (scene.paceMs === 0 || still) light.target = scene.light;
     else if (scene.light !== way.to) way.restart(light.value, scene);
     ai.target = scene.byAi ? 1 : 0;
+    frost.target = scene.freezingAbove ?? NO_FROST;
     // The AI is quick. A walk takes its time.
     const calm = scene.following ? 1.4 : 2.6;
     camera.x.seconds = camera.y.seconds = camera.zoom.seconds = calm;
@@ -159,6 +165,7 @@ export const openReliefStage = (
       fog: fog.value,
       ai: ai.value,
       walked: light.value,
+      frost: frost.value,
       lights: [
         ...trip.stops.map(({x, y}, index) => ({
           x,
@@ -187,13 +194,17 @@ export const openReliefStage = (
     });
     // Measuring text is slow, and names do not jump from one picture to the next.
     pictures += 1;
-    if (still || pictures % 8 === 1) arrangeNames(map, trip.stops, scene);
     const at = draw(own);
     part('light')?.setAttribute('transform', `translate(${at.x} ${at.y})`);
     const foot = draw(ground);
     part('beam')?.setAttribute('d', `M0 0L${foot.x - at.x} ${foot.y - at.y}`);
     const note = part('note');
-    if (note) {
+    const atStop = map.querySelector('[data-noted]') !== null;
+    if (still || pictures % 8 === 1) {
+      if (atStop) placeNote(map);
+      arrangeNames(map, trip.stops, scene);
+    }
+    if (note && !atStop) {
       const inside =
         svg.getBoundingClientRect().left - map.getBoundingClientRect().left;
       const half = note.offsetWidth / 2 + 4;
@@ -338,7 +349,17 @@ export const openReliefStage = (
 
   return {
     show: (next: MapScene) => {
+      const turns =
+        (scene.freezingAbove === undefined) !==
+        (next.freezingAbove === undefined);
       scene = next;
+      if (turns) {
+        // The night has colours of its own, which the page has put on by now.
+        renderer.readTheme();
+        // Its frost comes from the top of the mountain and not from the sky.
+        if (next.freezingAbove === undefined) frost.jump(NO_FROST);
+        else frost.jump(Math.max(next.freezingAbove, highest));
+      }
       aim();
       show();
       refresh();

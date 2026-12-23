@@ -80,6 +80,25 @@ testWithAi('is accessible with a plan on the map', async ({page}) => {
   );
 });
 
+testWithAi(
+  'is accessible while packing and after the night',
+  async ({page}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('/', {waitUntil: 'networkidle'});
+    const faults = async () => {
+      const {violations} = await new AxeBuilder({page}).analyze();
+      return violations.map(({id, nodes}) => `${id}: ${nodes[0]?.html}`);
+    };
+    await page.getByRole('button', {name: 'Pack my kit'}).click();
+    await page.getByRole('button', {name: 'Night Compass'}).click();
+    expect(await faults()).toEqual([]);
+
+    await page.getByRole('button', {name: 'Now the script packs'}).click();
+    await expect(page.getByRole('button', {name: 'Play again'})).toBeVisible();
+    expect(await faults()).toEqual([]);
+  },
+);
+
 test('gives a shared link a picture at a whole address', async ({
   page,
   request,

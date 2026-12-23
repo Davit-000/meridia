@@ -29,5 +29,13 @@ const moment = new Intl.DateTimeFormat('en-GB', {
 export const formatMoment = (iso: string) =>
   `${moment.format(new Date(iso))} UTC`;
 
+const day = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+
+/** A date without a time, such as 2021-09-25. */
+export const formatDay = (date: string) => day.format(new Date(date));
+
 export const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);

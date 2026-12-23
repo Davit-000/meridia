@@ -35,6 +35,6 @@ export const freeOffer = (
       left === null
         ? `No AI account? Your first ${answers(count)} are on TensorPass`
         : `You have ${answers(count)} left, with no account`,
-    description: `${requests > 1 ? `One ${task} can take all ${requests}. ` : ''}They come from free models, whose providers may train on what you write.`,
+    description: `${requests > 1 ? `One ${task} can take ${requests === count ? 'all ' : ''}${requests}. ` : ''}They come from free models, whose providers may train on what you write.`,
   };
 };

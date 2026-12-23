@@ -21,6 +21,7 @@ const toggleVariants = cva(
         sm: "h-8 min-w-8 px-1.5",
         lg: "h-10 min-w-10 px-2.5",
         card: "h-auto gap-1.5 p-3.5",
+        tile: "h-auto min-w-0 gap-0.5 px-2.5 py-2",
       },
     },
     defaultVariants: {
