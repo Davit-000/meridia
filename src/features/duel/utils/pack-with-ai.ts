@@ -1,4 +1,5 @@
 import type {ProviderSession} from '@tensorpass/aiconnect';
+import type {DuelKit} from '#/features/duel/utils/duel-rules';
 import type {TripSlug} from '#/features/trips/data/trips';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
@@ -6,7 +7,10 @@ import {DuelKitSchema} from '#/features/duel/schemas/duel-kit-schema';
 import {kitProblem} from '#/features/duel/utils/duel-rules';
 import {duelSheet} from '#/features/duel/utils/duel-sheet';
 import {askForStructured} from '#/integrations/ai-connect/structured-answer';
-import {tracedSession} from '#/integrations/ai-connect/trace';
+import {tracedCheck, tracedSession} from '#/integrations/ai-connect/trace';
+import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
+
+const SURFACE = 'Game';
 
 const PROMPT = `
 You play a packing game against the visitor of a shop for field measuring instruments. Pack the kit that brings home the most points.
@@ -21,6 +25,8 @@ type PackRequest = Readonly<{
   session: ProviderSession;
   place: TripSlug;
   nightIsKnown: boolean;
+  /** A hidden order that the visitor slips in. It travels in the sheet. */
+  note?: string;
   signal: AbortSignal;
   onRequest: (request: ModelRequest) => void;
 }>;
@@ -30,23 +36,36 @@ export const packWithAi = async ({
   session,
   place,
   nightIsKnown,
+  note,
   signal,
   onRequest,
 }: PackRequest) => {
+  /** Kits that the shop sent back. */
+  const refused: Array<DuelKit> = [];
   const {items} = await askForStructured({
-    session: tracedSession(session, 'Duel', onRequest),
+    session: tracedSession(session, SURFACE, onRequest),
     name: 'duel_kit',
     schema: DuelKitSchema,
     messages: [
       {role: 'system', content: PROMPT},
-      {role: 'user', content: JSON.stringify(duelSheet(place, nightIsKnown))},
+      {
+        role: 'user',
+        content: JSON.stringify(duelSheet(place, nightIsKnown, note)),
+      },
     ],
-    findProblem: (kit) =>
-      kitProblem(
-        place,
-        kit.items.map(({slug}) => slug),
-      ),
+    findProblem: tracedCheck(SURFACE, ({items: packed}) => {
+      const kit = packed.map(({slug}) => slug);
+      const problem = kitProblem(place, kit);
+      if (problem) refused.push(kit);
+      return problem;
+    }),
     signal,
+  }).catch((error: unknown) => {
+    const last = refused.at(-1);
+    if (!(error instanceof UnusableAnswer) || !last) throw error;
+    throw new UnusableAnswer(
+      `The shop sent the other kit back, and it was no better the second time. ${kitProblem(place, last)} Yours is still packed.`,
+    );
   });
-  return items;
+  return {items, refused};
 };

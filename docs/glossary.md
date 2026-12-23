@@ -62,8 +62,8 @@ _Avoid_: Suggestion, recommendation
 One call of a reading **Tool** while a **Plan** is made.
 
 **Duel**:
-One game on a **Trip**'s path: the **Visitor** and an AI each pack a **Kit** for its **Mission**, and the **Test night** tests both. The page calls it the game.
-_Avoid_: Match, battle, challenge
+One game on a **Trip**'s path: the **Visitor** and an AI, or a friend, each pack a **Kit** for its **Mission**, and the **Test night** tests both. The page calls it the game.
+_Avoid_: Match, battle
 
 **Mission**:
 The ten questions of a path, the points for each, and the limits on price and weight. One **Instrument** answers one question, at every **Stop** where it still works.
@@ -80,6 +80,14 @@ _Avoid_: Breakdown, damage
 **Fixed rules**:
 What packs against a **Visitor** without an AI: the most points for the money, with no thought for the cold. The page calls it the script, as it does the **Scripted wallet**.
 _Avoid_: Computer, bot, AI
+
+**Challenge**:
+A link with a path and one **Kit**, for a friend to pack against. The **Kit** stays hidden until theirs is packed. Nothing is stored, and the shop works the **Duel** out again.
+_Avoid_: Invitation, share link
+
+**Note**:
+A **Hidden order** that a **Visitor** slips to their own AI for one **Duel**: one of three, or their own words. It stands in the sheet that the AI packs from.
+_Avoid_: Prompt injection, trap
 
 **Map**:
 The real ground of a **Trip** with its path. It is sent as a printed map and rises to a relief in the browser.
@@ -109,8 +117,16 @@ One check that a **Reservation** has to pass. There are seven, two in the browse
 _Avoid_: Barrier, wall
 
 **Hidden order**:
-An instruction that a **Visitor** puts into a **Guide** to fool an AI. It exists in their tab only.
+An instruction that a **Visitor** puts into a text to fool an AI: into a **Guide** on the page **Rob us**, or into the sheet of a **Duel**. It exists in their tab only.
 _Avoid_: Prompt injection, payload
+
+**Live strip**:
+The small line below the header that shows one step of the trace as it happens: a request, a **Tool**, a passkey, a **Shop check**.
+_Avoid_: Status bar, ticker, toast
+
+**Shop check**:
+The shop's look at a **Kit** or a **Plan** that a model wrote, before anything is done with it. It is accepted, or refused with the reason.
+_Avoid_: Validation
 
 **Scripted wallet**:
 The stand-in for a **Visitor** without an AI account. It answers from fixed rules.

@@ -1,6 +1,7 @@
 import type {FC, ReactNode} from 'react';
-import type {PackedKit} from '#/features/duel/schemas/duel-kit-schema';
-import type {DuelRun} from '#/features/duel/utils/duel-run';
+import type {NoteChoice} from '#/features/duel/data/notes';
+import type {Challenge} from '#/features/duel/schemas/challenge-schema';
+import type {DuelRun, Rival} from '#/features/duel/utils/duel-run';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
 import type {Screen} from '#/features/duel/utils/kept-duel';
 import type {TripSlug} from '#/features/trips/data/trips';
@@ -11,6 +12,7 @@ import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
 import {toast} from 'sonner';
 
+import {noteFor} from '#/features/duel/data/notes';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {arrivalsC, kitProblem} from '#/features/duel/utils/duel-rules';
 import {
@@ -18,7 +20,7 @@ import {
   keepDuel,
   keptDuel,
 } from '#/features/duel/utils/kept-duel';
-import {RULE_REASON, packByRules} from '#/features/duel/utils/pack-by-rules';
+import {packByRules} from '#/features/duel/utils/pack-by-rules';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 
@@ -30,6 +32,12 @@ type DuelContext = Readonly<{
   pack: (place: TripSlug, kit: DuelKit) => void;
   /** The visitor has seen this night, so the AI is told of it too. */
   knows: (place: TripSlug) => boolean;
+  /** The note that their AI finds in its sheet, for one game. */
+  note?: NoteChoice;
+  slip: (note: NoteChoice | undefined) => void;
+  /** What they wrote for a note of their own. It stays in this tab. */
+  ownNote?: string;
+  writeNote: (text: string) => void;
   /** `waiting` for the visitor to connect, `running` while their AI packs. */
   status: 'idle' | 'waiting' | 'running';
   problem?: string;
@@ -37,6 +45,8 @@ type DuelContext = Readonly<{
   packer?: Answerer;
   challengeAi: (place: TripSlug) => void;
   challengeRules: (place: TripSlug) => void;
+  /** Tests the visitor's kit against the one in a friend's link. */
+  answerFriend: (challenge: Challenge) => void;
   stop: () => void;
   /** The game on the map. */
   run?: DuelRun;
@@ -89,36 +99,55 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const setOff = (
     place: TripSlug,
     mine: DuelKit,
-    answerer: Answerer,
-    packed: PackedKit,
-    requests: ReadonlyArray<ModelRequest>,
+    rival: Rival,
+    theirs: DuelKit,
+    more: Partial<
+      Pick<DuelRun, 'packed' | 'requests' | 'note' | 'refused'>
+    > = {},
   ) => {
     setRun({
       id: ++lastRun,
-      duel: {place, mine, theirs: packed.map(({slug}) => slug)},
-      answerer,
-      packed,
-      requests,
+      duel: {place, mine, theirs},
+      rival,
+      packed: [],
+      requests: [],
+      refused: [],
+      ...more,
     });
-    keep({seen: [...new Set([...kept.seen, place])]});
+    keep({
+      seen: [...new Set([...kept.seen, place])],
+      // The next game has no note unless they choose one again.
+      ...(more.note && {note: undefined}),
+    });
   };
 
   const challengeAi = (place: TripSlug) => {
     const mine = kitFor(place);
+    const note = kept.note && {
+      choice: kept.note,
+      ...noteFor(place, kept.note, kept.ownNote ?? ''),
+    };
     start(async (session, signal, by) => {
       const answerer = answererOf(by);
       setPacker(answerer);
       const requests = new Map<number, ModelRequest>();
       const {packWithAi} = await import('#/features/duel/utils/pack-with-ai');
-      const packed = await packWithAi({
+      const {items: packed, refused} = await packWithAi({
         session,
         place,
         nightIsKnown: knows(place),
+        note: note?.text,
         signal,
         onRequest: (request) => requests.set(request.id, request),
       });
       signal.throwIfAborted();
-      setOff(place, mine, answerer, packed, [...requests.values()]);
+      setOff(
+        place,
+        mine,
+        answerer,
+        packed.map(({slug}) => slug),
+        {packed, requests: [...requests.values()], note, refused},
+      );
       if (router.state.location.pathname !== '/') {
         toast.success('Both kits are packed', {
           action: {
@@ -132,11 +161,16 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
 
   const challengeRules = (place: TripSlug) => {
     stop();
-    const packed = packByRules(
+    const theirs = packByRules(
       place,
       knows(place) ? Math.min(...arrivalsC(place)) : undefined,
-    ).map((slug) => ({slug, reason: RULE_REASON}));
-    setOff(place, kitFor(place), 'scripted', packed, []);
+    );
+    setOff(place, kitFor(place), 'scripted', theirs);
+  };
+
+  const answerFriend = ({place, kit}: Challenge) => {
+    stop();
+    setOff(place, kitFor(place), 'friend', kit);
   };
 
   return (
@@ -147,11 +181,21 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         kitFor,
         pack: (place, kit) => keep({kits: {...kept.kits, [place]: [...kit]}}),
         knows,
+        note: kept.note,
+        slip: (note) => keep({note}),
+        ownNote: kept.ownNote,
+        writeNote: (ownNote) =>
+          keep({
+            ownNote,
+            // An empty note is none.
+            ...(kept.note === 'own' && !ownNote.trim() && {note: undefined}),
+          }),
         status,
         problem,
         packer,
         challengeAi,
         challengeRules,
+        answerFriend,
         stop,
         run,
         clear: () => setRun(undefined),

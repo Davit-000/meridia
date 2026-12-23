@@ -281,3 +281,38 @@ Two sets of missions failed before: in the first, one simple rule packed the bes
 **Reserving** stays what it was: a kit goes through today's forecast, the passkey, and a second person above $500. The game itself reserves nothing.
 
 **Consequences:** having a kit planned takes one press more. Two kits and a path are all that it takes to work a game out again, which a link could carry. The points belong to the limits of the instruments and the nights, so changing one of these means choosing the points again, and the test says when.
+
+---
+
+## D21 — A game can be sent, and an AI can be tempted
+
+**Decided:** 2026-12-23
+
+**Decision.** Adds three things to the game of D20: a challenge for a friend, a note for the visitor's own AI, and a strip that shows what AI Connect does at this moment. The first screen and the rules of the game stay as they were.
+
+![On a phone: the notes, a night after one, the result to send, and the friend's side before and after. A stand-in for tests packed here, and no real AI](screenshots/challenge.jpg)
+
+**The challenge.** A link holds a path and one letter for each instrument, and nothing else. The shop works the whole game out again from that, so there are no points and no winner in it that a page would have to believe. The kit stands behind the `#`, which browsers send to no server, and nothing is stored. The page says that someone curious could read it there.
+
+- **Anyone can write a link**, so it is checked by a schema and by the rules for every kit. It has no room for words or names, and the letters are consonants, so that nobody can make the shop say something. A broken link and one from an older game get the same friendly page.
+- **"Your friend's kit"** is all that the page says of it. It cannot know who or what packed it, or whether they had seen the night, which it says before the friend packs.
+- **The letters never change**, since a link that was sent would then mean another kit. A changed limit can make an old kit too heavy, and then its link opens the friendly page.
+- **No picture to send.** It would show the kit that has to stay hidden.
+
+**The note.** A visitor can slip their own AI a hidden order. They choose it, so nobody plays against an opponent that was weakened without a word, and a game without a note is the normal one. It stands in the sheet that the AI packs from, so it costs no request more. The prompt is the same with a note and without one: it neither warns of it nor speaks for it.
+
+- **What falling for it means** is defined by the kit alone, and claimed only where nobody would pack so by themselves: one compass and nothing else, or a refused kit that is just the six with the most points, which cost far more than the limit. A kit that is a little over the limits may be a wrong sum, so the page says that it cannot tell. The salesman's instrument is in less than a quarter of the best kits, but an AI may want it anyway, so there the page says only that it did what the note says. `note-outcome.test.ts` has each case.
+- **The false manager** shows the shop's part: it refuses that kit, and the AI packs again with the second request that a game may take. If that is refused too, there is no game, and the visitor's kit stays.
+- **A note of their own** has no outcome. The page shows the note, the kit and the reasons, and the visitor judges, since nobody can see why a model packed something. It stays in the tab, goes to their own AI only, and is in no link, no request to us and no entry under the hood.
+- **The page claims no protection** that it does not have. The shop cannot keep an AI from believing a note. It checks the kit, the limits and every order.
+- **The fixed rules read no words**, so a note does nothing to them, and the page says that instead of staging a fall.
+
+**The strip.** It hangs on the line below the header and reads the same trace as Under the hood. It takes no room of its own, so nothing moves when it comes and goes. Lookups take a few milliseconds, so it spaces them out: a step can be shown a little late, and never early. It is no live region, since the page already tells a screen reader what goes on. When a visitor scrolls, it stays at the upper edge for as long as something happens.
+
+The shop's checks of a kit and of a plan are in the trace now. They are the shop's own part of each run, and without them the strip would show only the AI.
+
+**The notice of the scripted demo** is the lower edge of the window now. As a box over the page, it lay on the score of a night on a laptop.
+
+**Consequences:** what a model made up is no longer repeated in the words of a refused kit, since the page shows them. The result has two buttons, and a friend's has three.
+
+**Revisit if:** a real AI has read the notes. None had when this was written, so nobody knows how tempting they are.

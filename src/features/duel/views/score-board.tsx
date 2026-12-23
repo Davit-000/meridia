@@ -7,16 +7,34 @@ import {Text} from '#/components/common/text';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {cn} from '#/utils/cn';
 
+/** Rules read nothing, so there is nothing to say of them. */
+const NOTE_WORDS = {
+  fell: 'fell for your note',
+  did: 'did what your note says',
+  unclear: 'got your note',
+  resisted: 'did not fall for your note',
+  open: 'got your own note',
+  unread: null,
+} as const;
+
 type ScoreBoardProps = Readonly<{
   duel: Duel;
   names: Readonly<Record<Side, string>>;
   /** All that happened until now. */
   past: ReadonlyArray<NightBeat>;
   over: boolean;
+  /** What became of the note that the other side got. */
+  note?: keyof typeof NOTE_WORDS;
 }>;
 
 /** Both kits side by side: their points, and what of them still works. */
-export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past, over}) => {
+export const ScoreBoard: FC<ScoreBoardProps> = ({
+  duel,
+  names,
+  past,
+  over,
+  note = 'unread',
+}) => {
   const {points, reach, failed: failing} = past.at(-1)!;
   const stoppedAt = (side: Side, slug: string) =>
     past.find(
@@ -24,7 +42,11 @@ export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past, over}) => {
     );
 
   return (
-    <div className="grid grid-cols-2 gap-x-5">
+    <div
+      data-testid="score-board"
+      // Wide enough beside the map for a name and its badge on one line.
+      className="grid grid-cols-2 gap-x-5 @6xl/page:w-[29rem]"
+    >
       {(['mine', 'theirs'] as const).map((side) => (
         <div key={side} role="group" aria-label={names[side]}>
           <Text className="flex items-center gap-2 text-sm font-semibold">
@@ -37,6 +59,16 @@ export const ScoreBoard: FC<ScoreBoardProps> = ({duel, names, past, over}) => {
             />
             {names[side]}
           </Text>
+          {NOTE_WORDS[note] === null ? null : (
+            // Both sides keep the line, so that the points stand level.
+            <div className="flex h-6 items-center">
+              {side === 'theirs' ? (
+                <Badge variant={note === 'fell' ? 'destructive' : 'secondary'}>
+                  {NOTE_WORDS[note]}
+                </Badge>
+              ) : null}
+            </div>
+          )}
           <Text
             className="font-display text-5xl tabular-nums"
             data-testid={`points-${side}`}

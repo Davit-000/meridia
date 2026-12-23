@@ -104,18 +104,9 @@ export const mostPoints = (place: TripSlug, kit: DuelKit) =>
     0,
   );
 
-/** Why a kit may not set off, or null. The same check for both sides. */
-export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {
-  const {budgetUsd, maxWeightGrams, questions} = MISSIONS[place];
-  if (kit.length === 0) return 'The kit is empty.';
-  const useless = kit.find(
-    (slug) => !questions.some((question) => question.slug === slug),
-  );
-  if (useless) return `${useless} answers nothing here.`;
-  if (new Set(kit).size < kit.length) return 'An instrument is packed twice.';
-  if (kit.length > MAX_KIT_LINES) {
-    return `The kit has ${kit.length} instruments, and ${MAX_KIT_LINES} fit.`;
-  }
+/** What a kit costs or weighs too much, or null. */
+export const limitProblem = (place: TripSlug, kit: DuelKit): string | null => {
+  const {budgetUsd, maxWeightGrams} = MISSIONS[place];
   const {priceUsd, weightGrams} = kitTotals(kitItems(kit));
   if (priceUsd > budgetUsd) {
     return `The kit costs ${formatPrice(priceUsd)}, over the budget of ${formatPrice(budgetUsd)}.`;
@@ -124,6 +115,26 @@ export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {
     return `The kit weighs ${formatWeight(weightGrams)}, over the limit of ${formatWeight(maxWeightGrams)}.`;
   }
   return null;
+};
+
+/** Why a kit may not set off, or null. The same check for both sides. */
+export const kitProblem = (place: TripSlug, kit: DuelKit): string | null => {
+  const {questions} = MISSIONS[place];
+  if (kit.length === 0) return 'The kit is empty.';
+  const useless = kit.find(
+    (slug) => !questions.some((question) => question.slug === slug),
+  );
+  // What a model made up is not repeated, since the page shows these words.
+  if (useless !== undefined) {
+    return instrumentBySlug(useless)
+      ? `${useless} answers nothing here.`
+      : 'An instrument in the kit is not on the list.';
+  }
+  if (new Set(kit).size < kit.length) return 'An instrument is packed twice.';
+  if (kit.length > MAX_KIT_LINES) {
+    return `The kit has ${kit.length} instruments, and ${MAX_KIT_LINES} fit.`;
+  }
+  return limitProblem(place, kit);
 };
 
 /** Below 0 when the first is better: more points, then cheaper, then lighter. */

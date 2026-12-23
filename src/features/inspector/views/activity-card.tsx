@@ -22,12 +22,15 @@ import {clearTrace, traceAtom} from '#/integrations/ai-connect/trace';
 const tokensOf = ({usage}: TraceEntry) =>
   usage ? `${usage.inputTokens} in, ${usage.outputTokens} out` : null;
 
+const ENDED = {done: '', failed: 'Failed, ', refused: 'Refused, '} as const;
+
 const timeOf = ({status, ms}: TraceEntry) =>
   status === 'running' ? (
     <Badge variant="secondary">Running</Badge>
   ) : (
-    <Badge variant={status === 'failed' ? 'destructive' : 'outline'}>
-      {status === 'failed' ? `Failed, ${ms} ms` : `${ms} ms`}
+    <Badge variant={status === 'done' ? 'outline' : 'destructive'}>
+      {ENDED[status]}
+      {ms} ms
     </Badge>
   );
 

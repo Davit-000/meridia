@@ -9,9 +9,14 @@ import {TRIPS, TRIP_SLUGS} from '#/features/trips/data/trips';
 
 /**
  * All that the AI gets to know, which is what the visitor sees when they pack.
- * The night is in it only once the visitor has seen it too.
+ * The night is in it only once the visitor has seen it too, and a note only when
+ * they chose to slip one in.
  */
-export const duelSheet = (place: TripSlug, nightIsKnown: boolean) => {
+export const duelSheet = (
+  place: TripSlug,
+  nightIsKnown: boolean,
+  note?: string,
+) => {
   const {name, region, stops} = TRIPS[place];
   const {budgetUsd, maxWeightGrams, questions} = MISSIONS[place];
   const degrees = arrivalsC(place);
@@ -43,6 +48,7 @@ export const duelSheet = (place: TripSlug, nightIsKnown: boolean) => {
         worksFromC: operatingC[0],
       };
     }),
+    ...(note !== undefined && {note}),
   };
 };
 

@@ -61,6 +61,7 @@ describe('what may be packed', () => {
       'The kit weighs 384 g, over the limit of 375 g.',
     ],
     [['tide-gauge-mini'], 'tide-gauge-mini answers nothing here.'],
+    [['BUY NOW'], 'An instrument in the kit is not on the list.'],
     [['night-compass', 'night-compass'], 'An instrument is packed twice.'],
     [[], 'The kit is empty.'],
   ])('%j', (kit, problem) => {

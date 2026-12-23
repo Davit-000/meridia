@@ -8,10 +8,19 @@ export type TraceEntry = Readonly<{
   surface: string;
   name: string;
   detail?: string;
-  status: 'running' | 'done' | 'failed';
+  /** `refused` is a check that did its work and found something. */
+  status: 'running' | 'done' | 'failed' | 'refused';
   ms?: number;
   usage?: Usage;
 }>;
+
+const [STRUCTURED, STEP] = ['Structured answer', 'Model step'];
+
+/** The names of the entries that are requests to a model. */
+export const MODEL_STEPS: ReadonlyArray<string> = [STRUCTURED, STEP];
+
+/** The name of an entry in which the site checked what a model wrote. */
+export const SHOP_CHECK = 'Shop check';
 
 const LIMIT = 100;
 
@@ -50,6 +59,24 @@ export const traced = async <T>(
   }
 };
 
+/** The same check of an answer, with what it found recorded. */
+export const tracedCheck =
+  <T>(surface: string, findProblem: (value: T) => string | null) =>
+  (value: T) => {
+    const begun = performance.now();
+    const problem = findProblem(value);
+    const entry: TraceEntry = {
+      id: ++lastId,
+      surface,
+      name: SHOP_CHECK,
+      detail: problem ?? 'accepted',
+      status: problem ? 'refused' : 'done',
+      ms: Math.round(performance.now() - begun),
+    };
+    traceAtom.set((entries) => [entry, ...entries].slice(0, LIMIT));
+    return problem;
+  };
+
 /** One request to the model, reported when it goes out and when it is answered. */
 export type ModelRequest = Readonly<{id: number; usage?: Usage}>;
 
@@ -67,9 +94,7 @@ export const tracedSession = (
     traced(
       {
         surface,
-        name: request.options?.responseFormat
-          ? 'Structured answer'
-          : 'Model step',
+        name: request.options?.responseFormat ? STRUCTURED : STEP,
       },
       async () => {
         const id = ++lastRequest;

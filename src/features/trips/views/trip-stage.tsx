@@ -37,7 +37,8 @@ type TripStageProps = Readonly<{
   show: StageShow;
   /** Another path cannot be chosen now. */
   busy: boolean;
-  onChoose: (place: TripSlug) => void;
+  /** Missing where the path is given. */
+  onChoose?: (place: TripSlug) => void;
   /** The past night is on the map, and not today's forecast. */
   night?: boolean;
   /** Lies over the map. */
@@ -70,7 +71,7 @@ export const TripStage: FC<TripStageProps> = ({
   <div
     data-testid="stage"
     className={cn(
-      'relative -mx-4.5 -mt-7 flex flex-col gap-3 px-4.5 pt-4 [--stage:clamp(35rem,100svh-4.875rem,54rem)] md:-mx-10 md:px-10 @3xl/page:-mt-10 @6xl/page:grid @6xl/page:min-h-(--stage) @6xl/page:grid-cols-[27rem_1fr] @6xl/page:grid-rows-[auto_1fr] @6xl/page:gap-x-10 @6xl/page:gap-y-5 @6xl/page:pt-10',
+      'relative -mx-4.5 -mt-7 flex flex-col gap-3 px-4.5 pt-4 [--stage:clamp(35rem,100svh-4.875rem-var(--notice-room),54rem)] md:-mx-10 md:px-10 @3xl/page:-mt-10 @6xl/page:grid @6xl/page:min-h-(--stage) @6xl/page:grid-cols-[27rem_1fr] @6xl/page:grid-rows-[auto_1fr] @6xl/page:gap-x-10 @6xl/page:gap-y-5 @6xl/page:pt-10',
       night &&
         'night overflow-clip bg-background pb-5 text-foreground @6xl/page:rounded-b-2xl',
     )}
@@ -90,7 +91,12 @@ export const TripStage: FC<TripStageProps> = ({
       >
         {lead}
       </Text>
-      <PathChoice place={trip.slug} disabled={busy} onChoose={onChoose} />
+      {onChoose ? (
+        // Beside the map, a night at work needs this room for its score.
+        <div className={cn(night && busy && '@6xl/page:hidden')}>
+          <PathChoice place={trip.slug} disabled={busy} onChoose={onChoose} />
+        </div>
+      ) : null}
     </div>
 
     <div

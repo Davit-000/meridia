@@ -7,6 +7,8 @@ import {Button} from '#/components/ui/button';
 import {Toaster} from '#/components/ui/sonner';
 import {useIsDark} from '#/components/theme/theme-toggle';
 import {useAssistant} from '#/features/assistant/views/assistant-provider';
+import {LiveStrip} from '#/features/inspector/views/live-strip';
+import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
 import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
 import {TourStrip} from '#/features/tour/views/tour-strip';
 import {cn} from '#/utils/cn';
@@ -20,12 +22,15 @@ type SiteShellProps = Readonly<{children: ReactNode}>;
 export const SiteShell: FC<SiteShellProps> = ({children}) => {
   const {open} = useAssistant();
   const dark = useIsDark();
+  const scripted = useIsScripted();
 
   return (
     <>
       <div
         className={cn(
           'transition-[padding] duration-200',
+          // How much of the window's lower edge the notice takes.
+          scripted ? 'pb-(--notice) [--notice-room:var(--notice)]' : null,
           open && 'lg:pr-(--assistant-width)',
         )}
       >
@@ -38,6 +43,7 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
               <a href="#main">Skip to content</a>
             </Button>
             <SiteHeader />
+            <LiveStrip />
             <TourStrip />
             <main
               id="main"
@@ -52,7 +58,12 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
       </div>
       <ScriptedNotice />
       <ConfirmDialog />
-      <Toaster theme={dark ? 'dark' : 'light'} position="bottom-center" />
+      <Toaster
+        theme={dark ? 'dark' : 'light'}
+        position="bottom-center"
+        offset={{bottom: 'calc(var(--notice) + 1rem)'}}
+        mobileOffset={{bottom: 'calc(var(--notice) + 0.5rem)'}}
+      />
     </>
   );
 };

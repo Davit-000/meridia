@@ -11,7 +11,7 @@ type TourStop = Readonly<{
 export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   {
     title: 'Pack against an AI',
-    text: 'Press Pack my kit and tap what you would take on a real path. Then an AI packs from the same list. Then comes a past night, the one of ten years that catches the most instruments. You see each one stop and what it costs. No AI decides who wins.',
+    text: 'Press Pack my kit and tap what you would take on a real path. Then an AI packs from the same list. Then comes a past night, the one of ten years that catches the most instruments. You see each one stop and what it costs. No AI decides who wins. Slip your AI a note to fool it, or send a friend the link and let them pack against you.',
     to: '/',
     open: 'Open the game',
   },
@@ -29,7 +29,7 @@ export const TOUR_STOPS: ReadonlyArray<TourStop> = [
   },
   {
     title: 'Look under the hood',
-    text: 'Every request, tool call, attack and passkey check of this tab is listed there, with its time and the tokens it took.',
+    text: 'The small strip below the header shows each step as it happens. Every request, tool call, attack and check of this tab is listed there, with its time and the tokens it took.',
     to: '/under-the-hood',
     open: 'Open Under the hood',
   },

@@ -21,7 +21,7 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
   },
   {
     part: 'Game',
-    does: 'The visitor’s AI packs a kit against them: one request, one checked JSON object, and one more to correct it. The shop plays the night and counts the points.',
+    does: 'The visitor’s AI packs a kit against them: one request, one checked JSON object, and one more to correct it. A note that the visitor slips in travels in the same request. The shop plays the night and counts the points.',
     api: 'session.chat, responseFormat',
     file: 'src/features/duel/utils/pack-with-ai.ts',
   },

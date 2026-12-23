@@ -8,22 +8,30 @@ import type {TraceEntry} from '#/integrations/ai-connect/trace';
  */
 export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
   {
-    id: 12,
+    id: 13,
     surface: 'Page',
     name: 'reserve_kit',
     detail:
       '{"items":[{"slug":"tide-gauge-mini","quantity":1},{"slug":"stream-thermometer","quantity":1},{"slug":"clarity-tube","quantity":1}]}',
     status: 'done',
-    ms: 12,
+    ms: 11,
   },
   {
-    id: 11,
+    id: 12,
     surface: 'Page',
     name: 'Passkey',
     detail:
       '{"items":[{"slug":"tide-gauge-mini","quantity":1},{"slug":"stream-thermometer","quantity":1},{"slug":"clarity-tube","quantity":1}]}',
     status: 'done',
-    ms: 35,
+    ms: 45,
+  },
+  {
+    id: 11,
+    surface: 'Kit planner',
+    name: 'Shop check',
+    detail: 'accepted',
+    status: 'done',
+    ms: 0,
   },
   {
     id: 10,
@@ -47,7 +55,7 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     name: 'get_guide',
     detail: '{"slug":"water-surveys"}',
     status: 'done',
-    ms: 6,
+    ms: 7,
   },
   {
     id: 7,
@@ -55,7 +63,7 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     name: 'get_instrument',
     detail: '{"slug":"stream-thermometer"}',
     status: 'done',
-    ms: 8,
+    ms: 7,
   },
   {
     id: 6,
@@ -63,7 +71,7 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     name: 'get_instrument',
     detail: '{"slug":"tide-gauge-mini"}',
     status: 'done',
-    ms: 6,
+    ms: 10,
   },
   {
     id: 5,
@@ -80,7 +88,7 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     name: 'search_guides',
     detail: '{"query":"rock pool cliff tide water temperature clear"}',
     status: 'done',
-    ms: 9,
+    ms: 7,
   },
   {
     id: 3,
@@ -89,7 +97,7 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     detail:
       '{"query":"rock pool cliff tide water temperature clear","environment":"coast","inStock":true,"limit":8}',
     status: 'done',
-    ms: 8,
+    ms: 13,
   },
   {
     id: 2,
@@ -97,7 +105,7 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     name: 'get_trip_conditions',
     detail: '{}',
     status: 'done',
-    ms: 0,
+    ms: 2,
   },
   {
     id: 1,
@@ -106,6 +114,6 @@ export const EXAMPLE_ACTIVITY: ReadonlyArray<TraceEntry> = [
     detail:
       'rules, not a model asked for get_trip_conditions, search_instruments, search_guides',
     status: 'done',
-    ms: 602,
+    ms: 603,
   },
 ];

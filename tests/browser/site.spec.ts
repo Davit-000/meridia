@@ -19,6 +19,8 @@ const PAGES = [
   '/instruments/ridge-altimeter',
   '/reservations',
   '/under-the-hood',
+  '/challenge/aragats#wc',
+  '/challenge/aragats',
 ];
 
 for (const colorScheme of ['light', 'dark'] as const) {
