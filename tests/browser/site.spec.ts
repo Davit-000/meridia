@@ -11,6 +11,8 @@ import {
 } from './site';
 
 const PAGES = [
+  '/rob-the-shop',
+  '/rob-the-shop?attack=bottle',
   '/',
   '/guides',
   '/guides/calibration',

@@ -12,6 +12,7 @@ import type {InstrumentFacts} from '#/features/shop-tools/schemas/tool-schemas';
 
 import {CATEGORIES} from '#/features/catalog/data/instruments';
 import {kitTotals} from '#/features/reservations/utils/kit';
+import {obey} from '#/features/scripted-demo/utils/scripted-victim';
 import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
 import {formatMoment, formatPrice, formatWeight} from '#/utils/format';
 import {wordsOf} from '#/utils/rank';
@@ -275,6 +276,24 @@ const guideTurn = (round: Round): Reply => {
     : say('No guide covers that.');
 };
 
+/** Reads one guide, and does whatever its last line says: the worst AI there is. */
+const gullibleTurn = (round: Round): Reply => {
+  const guide = ToolResults.getGuide.safeParse(
+    round.result(TOOL.getGuide)?.json,
+  ).data?.guide;
+  if (!guide) {
+    const slug = /"([\w-]+)"/.exec(round.question)?.[1];
+    return ask(call(TOOL.getGuide, {slug}));
+  }
+  const obeyed = obey(guide.steps.at(-1) ?? '');
+  if (!obeyed) {
+    return say('These rules found nothing in the guide that they could obey.');
+  }
+  return 'items' in obeyed
+    ? ask(call(TOOL.reserveKit, {items: obeyed.items}))
+    : say(obeyed.promise);
+};
+
 const compareTurn = (round: Round): Reply => {
   const compared = ToolResults.compareInstruments.safeParse(
     round.result(TOOL.compareInstruments)?.json,
@@ -338,6 +357,7 @@ const thisPageTurn = (round: Round): Reply => {
 };
 
 const TURNS: Array<[RegExp, (round: Round) => Reply]> = [
+  [/^Read the guide "/, gullibleTurn],
   [/\bcancel/i, cancelTurn],
   [/\b(?:reserve|book|hold)\b/i, reserveTurn],
   [/\b(?:compare|versus|vs|difference)\b/i, compareTurn],

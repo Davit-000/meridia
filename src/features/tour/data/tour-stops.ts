@@ -22,8 +22,14 @@ export const TOUR_STOPS: ReadonlyArray<TourStop> = [
     open: 'Back to the plan',
   },
   {
+    title: 'Now try to rob the shop',
+    text: 'Pick an attack and press its button. It goes to the real server, and the picture shows which check stops it. It takes no AI, except for the bottle.',
+    to: '/rob-the-shop',
+    open: 'Open the harbour',
+  },
+  {
     title: 'Look under the hood',
-    text: 'Every request, tool call and passkey check of this tab is listed there, with its time and the tokens it took.',
+    text: 'Every request, tool call, attack and passkey check of this tab is listed there, with its time and the tokens it took.',
     to: '/under-the-hood',
     open: 'Open Under the hood',
   },
