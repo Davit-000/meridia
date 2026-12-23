@@ -14,7 +14,7 @@ export type AttackId = (typeof ATTACK_IDS)[number];
 /** What lies on the bow of the boat. */
 export type Papers = 'none' | 'bottle' | 'forged' | 'real';
 
-export type Attack = Readonly<{
+type Attack = Readonly<{
   id: AttackId;
   title: string;
   /** What the thief does. */

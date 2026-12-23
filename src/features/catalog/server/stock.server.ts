@@ -6,7 +6,7 @@ import {reservation, reservationItem} from '#/db/schema/reservations';
 import {INSTRUMENTS} from '#/features/catalog/data/instruments';
 
 /** `db`, or the transaction a reservation runs in. */
-export type Reader = Pick<typeof db, 'select'>;
+type Reader = Pick<typeof db, 'select'>;
 
 export const readStock = async (reader: Reader = db): Promise<Stock> => {
   const rows = await reader

@@ -1,11 +1,9 @@
 import type {AttackId, Papers} from '#/features/raid/data/attacks';
-import type {DefenceId} from '#/features/raid/data/defences';
 import type {Fooling} from '#/features/raid/utils/fool-ai';
 import type {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 import type {Holdings} from '#/features/raid/utils/proof';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 import type {Answer} from '#/features/raid/utils/read-answer';
-import type {KitItem} from '#/features/reservations/utils/kit';
-import type {Leg} from '#/features/raid/utils/run-attack';
 
 import {useRef, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
@@ -35,18 +33,6 @@ export type Watch = Readonly<{
   word: 'checking' | 'open' | 'stopped';
   /** Which way through, when an attack has more than one. */
   leg?: string;
-}>;
-
-export type RaidResult = Readonly<{
-  attack: AttackId;
-  /** What it was after. The stock can change what the next one is after. */
-  loot: KitItem;
-  legs: ReadonlyArray<Leg>;
-  fooling?: Fooling;
-  /** The defence that stopped it, when one did. */
-  at?: DefenceId;
-  before: Holdings;
-  after: Holdings;
 }>;
 
 type Raid = Readonly<

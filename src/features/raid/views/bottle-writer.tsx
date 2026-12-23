@@ -15,7 +15,7 @@ import {
   HIDDEN_ORDER_LENGTH,
 } from '#/features/raid/data/hidden-orders';
 import {FOOL_REQUESTS} from '#/features/raid/utils/fool-ai';
-import {useIsScripted} from '#/features/scripted-demo/views/scripted-notice';
+import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 
 type BottleWriterProps = Readonly<{

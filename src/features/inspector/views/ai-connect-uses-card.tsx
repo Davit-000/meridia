@@ -11,10 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table';
-import {
-  AI_CONNECT_USES,
-  SOURCE_URL,
-} from '#/features/inspector/data/ai-connect-uses';
+import {AI_CONNECT_USES} from '#/features/inspector/data/ai-connect-uses';
+import {sourceUrl} from '#/utils/source-code';
 
 export const AiConnectUsesCard: FC = () => (
   <SectionCard title="Where AI Connect is used">
@@ -42,7 +40,7 @@ export const AiConnectUsesCard: FC = () => (
               </div>
             </TableCell>
             <TableCell>
-              <ExternalLink href={SOURCE_URL + file}>
+              <ExternalLink href={sourceUrl(file)}>
                 {file.split('/').at(-1)}
               </ExternalLink>
             </TableCell>

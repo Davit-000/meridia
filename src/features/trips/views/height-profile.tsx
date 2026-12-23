@@ -4,11 +4,10 @@ import type {RealTrip} from '#/features/trips/data/trips';
 import {Text} from '#/components/common/text';
 import {Slider} from '#/components/ui/slider';
 import {pointAt} from '#/features/trips/utils/trip-stops';
+import {formatKilometres} from '#/utils/format';
 
 const WIDTH = 720;
 const HEIGHT = 74;
-
-const kilometres = (metres: number) => `${(metres / 1000).toFixed(1)} km`;
 
 type HeightProfileProps = Readonly<{
   trip: RealTrip;
@@ -37,7 +36,7 @@ export const HeightProfile: FC<HeightProfileProps> = ({
     )
     .join('L');
   const here = Math.round(pointAt(path, light)[3]);
-  const words = `${kilometres(light)}, about ${here} m above the sea`;
+  const words = `${formatKilometres(light)}, about ${here} m above the sea`;
 
   return (
     <div className="flex flex-col gap-1">

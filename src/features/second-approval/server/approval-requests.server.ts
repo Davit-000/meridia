@@ -25,7 +25,7 @@ import {Refusal} from '#/utils/refusal';
 const KEEP_MS = 24 * 60 * 60 * 1000;
 
 type Row = typeof approvalRequest.$inferSelect;
-export type Decision = 'approve' | 'refuse';
+type Decision = 'approve' | 'refuse';
 
 /**
  * Worked out from the id and our key, so that it is stored nowhere and the
@@ -57,8 +57,6 @@ const forVisitor = (row: Row) => ({
   reservationId: row.reservationId,
 });
 
-export type OwnRequest = ReturnType<typeof forVisitor>;
-
 /** What someone with the link may see: the kit, and nothing of the visitor. */
 const forSecondPerson = (row: Row, readerId: string) => {
   if (row.visitorId === readerId) return {state: 'own' as const};
@@ -77,8 +75,7 @@ const forSecondPerson = (row: Row, readerId: string) => {
   };
 };
 
-export type SharedRequest =
-  ReturnType<typeof forSecondPerson> | {state: 'unknown'};
+type SharedRequest = ReturnType<typeof forSecondPerson> | {state: 'unknown'};
 
 /**
  * Stores a kit that the visitor's passkey confirmed, to wait for a second

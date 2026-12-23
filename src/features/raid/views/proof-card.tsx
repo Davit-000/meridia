@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import type {RaidResult} from '#/features/raid/hooks/use-raid';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
 
 import {LoadingButton} from '#/components/common/loading-button';

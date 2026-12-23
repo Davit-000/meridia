@@ -1,6 +1,5 @@
 import type {FC} from 'react';
 
-import {useSyncExternalStore} from 'react';
 import {TheaterIcon} from 'lucide-react';
 
 import {Button} from '#/components/ui/button';
@@ -11,15 +10,8 @@ import {
   ItemMedia,
   ItemTitle,
 } from '#/components/ui/item';
-import {
-  isScripted,
-  setScripted,
-} from '#/features/scripted-demo/utils/scripted-mode';
-
-const never = () => () => {};
-
-export const useIsScripted = () =>
-  useSyncExternalStore(never, isScripted, () => false);
+import {useIsScripted} from '#/features/scripted-demo/hooks/use-is-scripted';
+import {setScripted} from '#/features/scripted-demo/utils/scripted-mode';
 
 /** Says on every page that no model is answering, while that is so. */
 export const ScriptedNotice: FC = () =>

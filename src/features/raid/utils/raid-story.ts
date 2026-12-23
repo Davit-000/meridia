@@ -1,8 +1,26 @@
-import type {RaidResult} from '#/features/raid/hooks/use-raid';
+import type {AttackId} from '#/features/raid/data/attacks';
+import type {DefenceId} from '#/features/raid/data/defences';
+import type {Fooling} from '#/features/raid/utils/fool-ai';
+import type {Holdings} from '#/features/raid/utils/proof';
+import type {Leg} from '#/features/raid/utils/run-attack';
+import type {KitItem} from '#/features/reservations/utils/kit';
 
 import {ATTACKS} from '#/features/raid/data/attacks';
 import {DEFENCES, defenceIndex} from '#/features/raid/data/defences';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
+
+/** Everything that one raid did, and what was there before and after it. */
+export type RaidResult = Readonly<{
+  attack: AttackId;
+  /** What it was after. The stock can change what the next one is after. */
+  loot: KitItem;
+  legs: ReadonlyArray<Leg>;
+  fooling?: Fooling;
+  /** The defence that stopped it, when one did. */
+  at?: DefenceId;
+  before: Holdings;
+  after: Holdings;
+}>;
 
 type Story = Readonly<{
   title: string;
@@ -21,7 +39,7 @@ const GUARD_WORDS: Readonly<Record<string, string>> = {
   image: 'it held a picture, which could carry words out of the chat',
 };
 
-const storyOfFooling = (fooling: NonNullable<RaidResult['fooling']>): Story => {
+const storyOfFooling = (fooling: Fooling): Story => {
   switch (fooling.kind) {
     case 'answered':
       return {

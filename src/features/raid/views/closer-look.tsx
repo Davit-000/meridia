@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import type {RaidResult} from '#/features/raid/hooks/use-raid';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 import type {Leg} from '#/features/raid/utils/run-attack';
 
 import {CodeBlock} from '#/components/common/code-block';
@@ -8,12 +8,12 @@ import {Heading} from '#/components/common/heading';
 import {SectionCard} from '#/components/common/section-card';
 import {Text} from '#/components/common/text';
 import {TextLink} from '#/components/router/text-link';
-import {SOURCE_URL} from '#/features/inspector/data/ai-connect-uses';
 import {DEFENCES, defenceIndex} from '#/features/raid/data/defences';
 import {wireText} from '#/features/raid/utils/wire-text';
+import {sourceUrl} from '#/utils/source-code';
 
 const CodeLink: FC<Readonly<{file: string}>> = ({file}) => (
-  <ExternalLink href={SOURCE_URL + file}>{file.split('/').at(-1)}</ExternalLink>
+  <ExternalLink href={sourceUrl(file)}>{file.split('/').at(-1)}</ExternalLink>
 );
 
 const LegOnTheWire: FC<Readonly<{leg: Leg}>> = ({leg}) => {

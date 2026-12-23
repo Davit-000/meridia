@@ -13,7 +13,7 @@ export const ENVIRONMENTS = [
   'field',
 ] as const;
 
-export type Category = (typeof CATEGORIES)[number];
+type Category = (typeof CATEGORIES)[number];
 export type Environment = (typeof ENVIRONMENTS)[number];
 
 /** What the instrument reads. The scale drawn on every card comes from these numbers. */

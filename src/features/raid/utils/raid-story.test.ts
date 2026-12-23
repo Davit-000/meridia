@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 
-import type {RaidResult} from '#/features/raid/hooks/use-raid';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 import type {Leg} from '#/features/raid/utils/run-attack';
 
 import {storyOf} from '#/features/raid/utils/raid-story';

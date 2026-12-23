@@ -38,7 +38,7 @@ const present = (row: Row) => ({
   expiresAt: row.expiresAt.toISOString(),
 });
 
-export type Reservation = ReturnType<typeof present>;
+type Reservation = ReturnType<typeof present>;
 
 /**
  * The visitor's own reservations: active ones first, then the newest. The limit

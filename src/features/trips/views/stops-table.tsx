@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table';
+import {formatKilometres} from '#/utils/format';
 
 type StopsTableProps = Readonly<{
   trip: RealTrip;
@@ -55,7 +56,7 @@ export const StopsTable: FC<StopsTableProps> = ({
                 {stop.slope > 0 ? `, ${stop.slope}°` : null}
               </TableCell>
               <TableCell className="text-right">
-                {(stop.metres / 1000).toFixed(1)} km
+                {formatKilometres(stop.metres)}
               </TableCell>
               <TableCell className="text-right">{stop.height} m</TableCell>
               <TableCell className="text-right">

@@ -1,5 +1,5 @@
 import type {FC, ReactNode} from 'react';
-import type {RaidResult} from '#/features/raid/hooks/use-raid';
+import type {RaidResult} from '#/features/raid/utils/raid-story';
 
 import {useEffect, useRef} from 'react';
 
