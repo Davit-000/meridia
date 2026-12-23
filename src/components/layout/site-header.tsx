@@ -4,7 +4,7 @@ import {MessageCircleIcon} from 'lucide-react';
 
 import {AccountStatus} from '#/components/layout/account-status';
 import {SiteMenu} from '#/components/layout/site-menu';
-import {SITE_PAGES} from '#/components/layout/site-pages';
+import {SITE_PAGES, activeOptionsOf} from '#/components/layout/site-pages';
 import {NavLink} from '#/components/router/nav-link';
 import {PlainLink} from '#/components/router/plain-link';
 import {ThemeToggle} from '#/components/theme/theme-toggle';
@@ -35,13 +35,14 @@ export const SiteHeader: FC = () => {
           className="hidden @4xl/page:flex"
         >
           <NavigationMenuList className="gap-5">
-            {SITE_PAGES.map(({to, name}) => (
-              <NavigationMenuItem key={name}>
+            {SITE_PAGES.map((page) => (
+              <NavigationMenuItem key={page.name}>
                 <NavLink
-                  to={to}
-                  activeOptions={{exact: to === '/', includeSearch: false}}
+                  to={page.to}
+                  hash={page.hash}
+                  activeOptions={activeOptionsOf(page)}
                 >
-                  {name}
+                  {page.name}
                 </NavLink>
               </NavigationMenuItem>
             ))}

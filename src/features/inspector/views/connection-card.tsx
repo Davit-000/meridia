@@ -7,7 +7,8 @@ import {KeyValueList} from '#/components/common/key-value-list';
 import {SectionCard} from '#/components/common/section-card';
 import {Badge} from '#/components/ui/badge';
 import {useIsScripted} from '#/features/scripted-demo/views/scripted-notice';
-import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
+import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
+import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 
 const STATES: Record<ConnectionState['status'], string> = {
   checking: 'Looking for a wallet',
@@ -22,6 +23,7 @@ const STATES: Record<ConnectionState['status'], string> = {
 export const ConnectionCard: FC = () => {
   const {client, state} = useAiConnect();
   const scripted = useIsScripted();
+  const free = useAnswerer() === 'free';
   const connected = state.status === 'connected' ? state : undefined;
   const wallet = scripted ? 'This page, as a stand-in' : client.walletHost;
 
@@ -33,15 +35,24 @@ export const ConnectionCard: FC = () => {
           {STATES[state.status]}
         </Badge>
       }
-      footer={connected ? null : <ScriptedOffer />}
+      footer={connected ? null : <AiOffer />}
     >
       <KeyValueList
         items={[
           {
             label: 'Answered by',
-            value: connected?.providerName ?? 'Nobody yet',
+            value:
+              connected?.providerName ??
+              (free
+                ? 'TensorPass’s free answers, until you connect your AI'
+                : 'Nobody, until you connect your AI'),
           },
-          {label: 'Model', value: connected?.model ?? 'Chosen in the wallet'},
+          {
+            label: 'Model',
+            value:
+              connected?.model ??
+              (free ? 'A free one, not named' : 'Chosen in the wallet'),
+          },
           {
             label: 'Wallet runs in',
             value:

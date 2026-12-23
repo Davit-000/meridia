@@ -1,48 +1,61 @@
 import type {
   ChatMessage,
   ProviderSession,
-  ToolCall,
+  ToolSource,
 } from '@tensorpass/aiconnect';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
+import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
-import {isToolError, runConversation} from '@tensorpass/aiconnect';
+import {finalAnswer, isToolError, runConversation} from '@tensorpass/aiconnect';
 import {createChatGuard} from '@tensorpass/aiconnect/guards';
 
 import {KitPlanSchema} from '#/features/planner/schemas/kit-plan-schema';
 import {planProblem} from '#/features/planner/utils/plan-problem';
+import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
 import {guards} from '#/features/shop-tools/utils/guards';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
-import {askForStructured} from '#/integrations/ai-connect/structured-answer';
+import {
+  askForStructured,
+  structuredOptions,
+} from '#/integrations/ai-connect/structured-answer';
 import {onlyTools, tracedTools} from '#/integrations/ai-connect/tool-sources';
 import {tracedSession} from '#/integrations/ai-connect/trace';
-import {TOOL, ToolResults} from '#/features/shop-tools/schemas/tool-schemas';
+import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 import {formatPrice, formatWeight} from '#/utils/format';
 
-const PLANNER_PROMPT = `
+const SURFACE = 'Kit planner';
+const FORMAT = 'kit_plan';
+
+const TASK = `
 You are the kit planner of Meridian Instruments, a shop for field measuring instruments.
 Work out which readings the trip needs, then search the catalog for each one, with inStock set to true.
 Respect the budget and the weight limit for the whole kit, quantities included. A small kit that covers the trip is better than a full one.
 Read the guides that apply, for advice on calibration, batteries and taking readings.
-Finish with a short summary of what you found. The plan itself is asked for afterwards.
 `.trim();
 
+const PROMPT = {
+  full: `${TASK}\nFinish with a short summary of what you found. The plan itself is asked for afterwards.`,
+  brief: `${TASK}\nYou can call tools only once, so make every call you need in one answer. After their results you write the plan itself, as the JSON object asked for.`,
+};
+
 /** Reads only: the planner has no write it could be talked into. */
-const plannerTools = tracedTools(
-  onlyTools(shopTools, [
-    TOOL.searchInstruments,
-    TOOL.getInstrument,
-    TOOL.compareInstruments,
-    TOOL.searchGuides,
-    TOOL.getGuide,
-  ]),
-  'Kit planner',
-);
+const plannerTools = onlyTools(shopTools, [
+  TOOL.searchInstruments,
+  TOOL.getInstrument,
+  TOOL.compareInstruments,
+  TOOL.searchGuides,
+  TOOL.getGuide,
+]);
+
+type Found = Readonly<{slug: string; available: number}>;
 
 export type PlanStep = Readonly<{
   id: string;
   name: string;
   arguments: Record<string, unknown>;
   status: 'running' | 'done' | 'failed';
+  /** The instruments its result holds, with the units free at that moment. */
+  found: ReadonlyArray<Found>;
 }>;
 
 const describeTrip = ({description, days, budgetUsd, maxWeightGrams}: Trip) =>
@@ -57,64 +70,100 @@ const describeTrip = ({description, days, budgetUsd, maxWeightGrams}: Trip) =>
       : 'Weight limit: none given',
   ].join('\n');
 
-/** The stock a tool result mentions, by slug. */
-const stockIn = ({name}: ToolCall, result: string) => {
+/** The instruments a tool result holds. The guides' results hold none. */
+const instrumentsIn = (result: string): ReadonlyArray<Found> => {
   if (isToolError(result)) return [];
   const json: unknown = JSON.parse(result);
-  const one = ToolResults.getInstrument.safeParse(json);
-  const found =
-    name === TOOL.getInstrument && one.success
-      ? [one.data.instrument]
-      : (ToolResults.searchInstruments.pick({instruments: true}).safeParse(json)
-          .data?.instruments ?? []);
-  return found.map(({slug, available}) => [slug, available] as const);
+  const one = ToolResults.getInstrument.safeParse(json).data;
+  const several = ToolResults.searchInstruments
+    .pick({instruments: true})
+    .safeParse(json).data;
+  const facts = one ? [one.instrument] : (several?.instruments ?? []);
+  return facts.map(({slug, available}) => ({slug, available}));
 };
+
+/**
+ * The loop's last step offers no tools. Asking for the plan there saves the
+ * request that would otherwise only sum up.
+ */
+const concludingWithPlan = (session: ProviderSession): ProviderSession => ({
+  ...session,
+  chat: (request) =>
+    session.chat(
+      request.tools
+        ? request
+        : {...request, options: structuredOptions(FORMAT, KitPlanSchema)},
+    ),
+});
+
+type PlanRequest = Readonly<{
+  session: ProviderSession;
+  trip: Trip;
+  /** At most three requests to the model, for an account that has few. */
+  brief: boolean;
+  signal: AbortSignal;
+  onStep: (step: PlanStep) => void;
+  onRequest?: (request: ModelRequest) => void;
+  tools?: ToolSource;
+}>;
 
 /**
  * An agent loop over the shop's tools, then one structured answer. The model
  * picks and explains; the shop checks each pick and does the arithmetic.
  */
-export const planKit = async (
-  session: ProviderSession,
-  trip: Trip,
-  signal: AbortSignal,
-  onStep: (step: PlanStep) => void,
-) => {
-  const model = tracedSession(session, 'Kit planner');
+export const planKit = async ({
+  session,
+  trip,
+  brief,
+  signal,
+  onStep,
+  onRequest,
+  tools = plannerTools,
+}: PlanRequest) => {
+  const model = tracedSession(session, SURFACE, onRequest);
   const guard = createChatGuard(guards);
   const stock: Record<string, number> = {};
   const question: Array<ChatMessage> = [
-    {role: 'system', content: PLANNER_PROMPT},
+    {role: 'system', content: brief ? PROMPT.brief : PROMPT.full},
     {role: 'user', content: describeTrip(trip)},
   ];
 
-  const found = await runConversation({
-    session: model,
+  const conversation = await runConversation({
+    session: brief ? concludingWithPlan(model) : model,
     messages: question,
-    tools: plannerTools,
-    maxSteps: 7,
+    tools: tracedTools(tools, SURFACE),
+    maxSteps: brief ? 2 : 7,
     guard,
     signal,
-    onToolCall: (call) => onStep({...call, status: 'running'}),
+    onToolCall: (call) => onStep({...call, status: 'running', found: []}),
     onToolResult: (call, result) => {
-      Object.assign(stock, Object.fromEntries(stockIn(call, result)));
-      onStep({...call, status: isToolError(result) ? 'failed' : 'done'});
+      const found = instrumentsIn(result);
+      found.forEach(({slug, available}) => (stock[slug] = available));
+      const status = isToolError(result) ? 'failed' : 'done';
+      onStep({...call, status, found});
     },
   });
+  if (!conversation.some(({role}) => role === 'tool')) {
+    throw new UnusableAnswer(
+      'The answer came without a look at the catalog, so there is no plan to trust. Try again, or connect an AI with a stronger model.',
+    );
+  }
 
+  const asked: ChatMessage = {
+    role: 'user',
+    content: 'Write the plan for this trip as the JSON object asked for.',
+  };
   return askForStructured({
     session: model,
-    name: 'kit_plan',
+    name: FORMAT,
     schema: KitPlanSchema,
     // Keeps the tool results in the envelopes the loop sent them in.
     messages: guard.forModel([
       ...question,
-      ...found,
-      {
-        role: 'user',
-        content: 'Write the plan for this trip as the JSON object asked for.',
-      },
+      ...(brief ? conversation.slice(0, -1) : conversation),
+      ...(brief ? [] : [asked]),
     ]),
+    given: brief ? finalAnswer(conversation)?.content : undefined,
     findProblem: (plan) => planProblem(plan, stock, trip),
     signal,
   });

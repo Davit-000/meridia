@@ -8,6 +8,7 @@ import {Toaster} from '#/components/ui/sonner';
 import {useIsDark} from '#/components/theme/theme-toggle';
 import {useAssistant} from '#/features/assistant/views/assistant-provider';
 import {ScriptedNotice} from '#/features/scripted-demo/views/scripted-notice';
+import {TourStrip} from '#/features/tour/views/tour-strip';
 import {cn} from '#/utils/cn';
 
 type SiteShellProps = Readonly<{children: ReactNode}>;
@@ -28,7 +29,7 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
           open && 'lg:pr-(--assistant-width)',
         )}
       >
-        <div className="@container/page mx-auto max-w-336 px-4.5 md:px-10">
+        <div className="@container/page mx-auto overflow-x-clip max-w-336 px-4.5 md:px-10">
           <div className="flex min-h-dvh flex-col">
             <Button
               asChild
@@ -37,6 +38,7 @@ export const SiteShell: FC<SiteShellProps> = ({children}) => {
               <a href="#main">Skip to content</a>
             </Button>
             <SiteHeader />
+            <TourStrip />
             <main
               id="main"
               tabIndex={-1}

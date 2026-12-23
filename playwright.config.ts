@@ -19,7 +19,14 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
-  use: {trace: 'retain-on-failure'},
+  // A scripted plan takes about four seconds, and longer on a busy machine.
+  expect: {timeout: 12_000},
+  use: {
+    trace: 'retain-on-failure',
+    // Drawn without a graphics chip, the island would slow every test down.
+    // Without 3D they get the printed chart. `island.spec.ts` turns it on.
+    launchOptions: {args: ['--disable-3d-apis']},
+  },
   projects: [
     {
       name: 'node',
@@ -36,7 +43,13 @@ export default defineConfig({
     {
       command: 'node server.prod.mjs',
       url: `${NODE}/api/health`,
-      env: {...env, PORT: '5190', DATA_DIR: 'memory://'},
+      env: {
+        ...env,
+        PORT: '5190',
+        DATA_DIR: 'memory://',
+        // Each test comes from an address of its own: see `tests/browser/site.ts`.
+        ADDRESS_HEADER: 'cf-connecting-ip',
+      },
     },
     {
       command: 'node tests/support/cloudflare-host.ts',

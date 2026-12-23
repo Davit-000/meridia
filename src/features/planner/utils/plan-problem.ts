@@ -17,7 +17,8 @@ export const planProblem = (
   const problems = items.flatMap(({slug, quantity}) => {
     const left = stock[slug];
     if (left === undefined) {
-      return `${slug} was not returned by any search. Use only: ${Object.keys(stock).join(', ')}.`;
+      const known = Object.keys(stock).join(', ');
+      return `${slug} was not returned by any search. ${known ? `Use only: ${known}.` : 'None returned an instrument, so leave items empty.'}`;
     }
     return left < quantity
       ? `${slug} has ${left} in stock, and the plan asks for ${quantity}.`

@@ -7,7 +7,8 @@ import {useNavigate} from '@tanstack/react-router';
 import {AiTaskStatus} from '#/components/common/ai-task-status';
 import {InputGroupButton} from '#/components/ui/input-group';
 import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
-import {ScriptedOffer} from '#/features/scripted-demo/views/scripted-offer';
+import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
+import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 import {useAppForm} from '#/integrations/form';
 
@@ -16,6 +17,7 @@ type FinderFormProps = Readonly<{query?: string}>;
 /** Keywords need nothing. A description is turned into filters by the visitor's AI. */
 export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
   const navigate = useNavigate();
+  const answerer = useAnswerer();
   const {start, stop, status, problem} = useVisitorAi();
 
   const show = (filters: CatalogFilters) =>
@@ -54,7 +56,7 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
             onClick={findWithAi}
           >
             <SparklesIcon data-icon="inline-start" />
-            Find with my AI
+            Find with AI
           </InputGroupButton>
         )}
       </form.Subscribe>
@@ -95,10 +97,9 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
       </form.AppField>
       <AiTaskStatus
         status={status}
-        running="Your AI is choosing filters"
+        running={`${ANSWERER_WORDS[answerer ?? 'own'].subject} is choosing filters`}
         problem={problem}
       />
-      <ScriptedOffer />
     </form>
   );
 };

@@ -13,32 +13,33 @@ import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
 import {searchCatalog} from '#/features/catalog/utils/search-catalog';
 import {ActiveFilters} from '#/features/catalog/views/active-filters';
 import {CatalogList} from '#/features/catalog/views/catalog-list';
-import {FieldChart} from '#/features/catalog/views/field-chart';
+import {TripPlanner} from '#/features/planner/views/trip-planner';
+import {TourButton} from '#/features/tour/views/tour-button';
 
 export const Route = createFileRoute('/_site/')({
   validateSearch: CatalogSearchSchema,
   loader: ({context}) =>
     context.queryClient.query({...stockQuery, staleTime: 'static'}),
-  component: CatalogPage,
+  component: HomePage,
 });
 
-function CatalogPage() {
+function HomePage() {
   const filters = withoutEmpty(Route.useSearch());
   const {data: stock} = useStockSuspenseQuery();
   const found = searchCatalog(filters, stock);
 
   return (
     <>
-      <div className="grid items-center gap-10 @5xl/page:grid-cols-[5fr_7fr]">
-        <div className="flex flex-col gap-7">
+      <TripPlanner
+        header={
           <PageHeader
-            title="What do you need to measure?"
-            description="Fourteen instruments for ridges, rivers and coasts. Your own AI account finds the right one, and the shop never sees your key."
+            title="Describe a trip. Watch the AI pack for it."
+            description="This demo shop holds no AI key. The AI answers from your browser, and the shop checks each pick for stock, price and weight."
+            action={<TourButton />}
           />
-          <FinderForm key={filters.query} query={filters.query} />
-        </div>
-        <FieldChart matching={new Set(found.map(({slug}) => slug))} />
-      </div>
+        }
+        matching={new Set(found.map(({slug}) => slug))}
+      />
 
       <PageSection
         id="catalog"
@@ -49,6 +50,7 @@ function CatalogPage() {
           </Text>
         }
       >
+        <FinderForm key={filters.query} query={filters.query} />
         <ActiveFilters filters={filters} />
         <CatalogList instruments={found} stock={stock} />
       </PageSection>

@@ -6,8 +6,12 @@ import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {setScripted} from '#/features/scripted-demo/utils/scripted-mode';
 
+type ScriptedOfferProps = Readonly<{lead?: string}>;
+
 /** For a visitor whose browser has no AI account to connect. */
-export const ScriptedOffer: FC = () => {
+export const ScriptedOffer: FC<ScriptedOfferProps> = ({
+  lead = 'No AI account at hand?',
+}) => {
   const {state} = useAiConnect();
   if (state.status === 'connected') return null;
 
@@ -16,7 +20,7 @@ export const ScriptedOffer: FC = () => {
     <Text variant="small" className="min-h-6">
       {state.status === 'noWallet' ? (
         <>
-          No AI account at hand?{' '}
+          {lead}{' '}
           <Button
             type="button"
             variant="link"

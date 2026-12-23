@@ -52,7 +52,7 @@ const COMMON = new Set(
   (
     'under below less than max budget around about usd dollar gram hour day two three weekend trip carry going go take taking ' +
     'reserve book hold cancel compare versus vs open find recommend which measure measuring reading read light lightweight ' +
-    'battery batteries charging need nothing without no free stock please want would like buy help survey one'
+    'battery batteries charging need nothing without no free stock please want would like buy help survey one us we our each above'
   ).split(' '),
 );
 
@@ -346,26 +346,44 @@ const assistantTurn = (round: Round): Reply => {
   );
 };
 
-const isPlanner = (messages: Array<ChatMessage>) =>
+/** Whether the planner asks, and not the assistant or the finder. */
+export const isPlanner = (messages: Array<ChatMessage>) =>
   messages.some(
     (message) =>
       message.role === 'system' && textOf(message).includes('kit planner'),
   );
 
-const plannerTurn = ({question, results}: Round): Reply => {
+const plannerTurn = (round: Round): Reply => {
+  const {question, results, found} = round;
+  if (round.result(TOOL.getInstrument) || round.result(TOOL.getGuide)) {
+    return say('That is all the rules look up.');
+  }
   if (results.length > 0) {
-    return say('The catalog covers this trip.');
+    const guide = ToolResults.searchGuides.safeParse(
+      round.result(TOOL.searchGuides)?.json,
+    ).data?.guides[0];
+    const closer = [
+      ...found.slice(0, 2).map(({slug}) => call(TOOL.getInstrument, {slug})),
+      ...(guide ? [call(TOOL.getGuide, {slug: guide.slug})] : []),
+    ];
+    return closer.length > 0
+      ? ask(...closer)
+      : say('Nothing in the catalog matches this trip.');
   }
   const trip = /^Trip: (.*)$/m.exec(question)?.[1] ?? question;
   const {environment} = filtersIn(trip);
+  const query = [...new Set(wordsOf(trip))]
+    .filter((word) => !COMMON.has(word))
+    .join(' ')
+    .slice(0, 120);
   return ask(
     call(TOOL.searchInstruments, {
-      query: trip.slice(0, 120),
+      query,
       ...(environment && {environment}),
       inStock: true,
       limit: 8,
     }),
-    call(TOOL.searchGuides, {query: trip.slice(0, 120)}),
+    call(TOOL.searchGuides, {query: query || trip.slice(0, 120)}),
   );
 };
 
@@ -400,6 +418,7 @@ const planFor = (messages: Array<ChatMessage>): KitPlan => {
   const guides = results.flatMap(
     ({json}) => ToolResults.searchGuides.safeParse(json).data?.guides ?? [],
   );
+  const takes = new Set(chosen.map(({slug}) => slug));
   return {
     title: 'Scripted field kit',
     items: chosen.map(({slug, summary}) => ({
@@ -407,11 +426,21 @@ const planFor = (messages: Array<ChatMessage>): KitPlan => {
       quantity: 1,
       reason: summary,
     })),
+    // With fewer than three, a limit kept the others out, and the shop says so.
+    passedOver:
+      chosen.length < 3
+        ? []
+        : found
+            .filter(({slug}) => !takes.has(slug))
+            .map(({slug}) => ({
+              slug,
+              reason: 'The rules stop at the first three that fit.',
+            })),
     advice: guides
       .slice(0, 2)
       .map(({title, summary}) => `${title}: ${summary}`),
     gaps: [
-      'These rules pick by place and budget only. Connect your own AI for a plan that reads the trip.',
+      'These rules pick by words, place and limits only. Connect your own AI for a plan that reads the trip.',
     ],
   };
 };

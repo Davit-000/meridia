@@ -12,13 +12,16 @@ export const MeasureScale: FC<MeasureScaleProps> = ({measure, width = 280}) => {
   const x = (value: number) =>
     INSET + ((value - min) / (max - min)) * (width - 2 * INSET);
   const step = majorStep / TICKS_PER_STEP;
-  const ticks = Array.from(
+  const values = Array.from(
     {length: Math.round((max - min) / step) + 1},
-    (_, index) => ({
-      value: min + index * step,
-      labelled: index % TICKS_PER_STEP === 0,
-    }),
+    (_, index) => min + index * step,
   );
+  const isLabelled = (_: number, index: number) => index % TICKS_PER_STEP === 0;
+  const labelled = values.filter(isLabelled);
+  const between = values.filter((value, index) => !isLabelled(value, index));
+  // One path for all ticks of a kind. A line for each cost the server a lot.
+  const ticks = (at: ReadonlyArray<number>, end: number) =>
+    at.map((value) => `M${+x(value).toFixed(2)} 1V${end}`).join('');
 
   return (
     <figure>
@@ -38,24 +41,20 @@ export const MeasureScale: FC<MeasureScaleProps> = ({measure, width = 280}) => {
           height="7"
           className="fill-secondary"
         />
-        {ticks.map(({value, labelled}) => (
-          <g key={value}>
-            <line
-              x1={x(value)}
-              x2={x(value)}
-              y1="1"
-              y2={labelled ? 16 : 11}
-              strokeWidth={labelled ? 1.4 : 0.8}
-              className={
-                labelled ? 'stroke-foreground' : 'stroke-muted-foreground'
-              }
-            />
-            {labelled ? (
-              <text x={x(value)} y="30" textAnchor="middle">
-                {Math.round(value)}
-              </text>
-            ) : null}
-          </g>
+        <path
+          d={ticks(between, 11)}
+          strokeWidth="0.8"
+          className="stroke-muted-foreground"
+        />
+        <path
+          d={ticks(labelled, 16)}
+          strokeWidth="1.4"
+          className="stroke-foreground"
+        />
+        {labelled.map((value) => (
+          <text key={value} x={x(value)} y="30" textAnchor="middle">
+            {Math.round(value)}
+          </text>
         ))}
       </svg>
     </figure>

@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {MenuIcon} from 'lucide-react';
 
 import {AccountStatus} from '#/components/layout/account-status';
-import {SITE_PAGES} from '#/components/layout/site-pages';
+import {SITE_PAGES, activeOptionsOf} from '#/components/layout/site-pages';
 import {ButtonLink} from '#/components/router/button-link';
 import {ThemeToggle} from '#/components/theme/theme-toggle';
 import {Button} from '#/components/ui/button';
@@ -37,18 +37,19 @@ export const SiteMenu: FC = () => {
           </SheetDescription>
         </SheetHeader>
         <nav aria-label="Main" className="flex flex-col gap-1 px-2">
-          {SITE_PAGES.map(({to, name, icon: Icon}) => (
+          {SITE_PAGES.map(({icon: Icon, ...page}) => (
             <ButtonLink
-              key={name}
-              to={to}
+              key={page.name}
+              to={page.to}
+              hash={page.hash}
               variant="ghost"
-              activeOptions={{exact: to === '/', includeSearch: false}}
+              activeOptions={activeOptionsOf(page)}
               activeProps={{className: 'bg-muted'}}
               className="justify-start"
               onClick={() => setOpen(false)}
             >
               <Icon data-icon="inline-start" />
-              {name}
+              {page.name}
             </ButtonLink>
           ))}
         </nav>

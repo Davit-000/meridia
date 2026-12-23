@@ -28,6 +28,29 @@ Something a model can call. Most are on the MCP server; two act on the open page
 **Approval token**:
 Proof, good for one use, that a **Visitor** confirmed one call with their passkey.
 
+**Trip**:
+What a **Visitor** describes to have a **Kit** planned: where they go, for how long, and the limits on price and weight.
+_Avoid_: Journey, project
+
+**Plan**:
+A **Kit** that an AI proposes for a **Trip**, with its reasons, once the shop has checked it. A brief plan takes three requests at most.
+_Avoid_: Suggestion, recommendation
+
+**Lookup**:
+One call of a reading **Tool** while a **Plan** is made. The chart shows what it returned.
+
+**Chart**:
+The coast with each **Instrument** where it is used. It is sent as a printed chart and rises to an island in the browser.
+_Avoid_: Map
+
+**Guide light**:
+The light on the **Chart** that stands for the AI. It goes to each **Instrument** that a **Lookup** returned.
+_Avoid_: Drone, cursor
+
+**Free answers**:
+What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models.
+_Avoid_: Trial, credits
+
 **Scripted wallet**:
 The stand-in for a **Visitor** without an AI account. It answers from fixed rules.
 _Avoid_: Mock, fake AI

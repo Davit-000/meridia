@@ -88,3 +88,19 @@ export const ask = async (page: Page, question: string) => {
   await expect(panel.getByRole('button', {name: 'Send'})).toBeEnabled();
   await panel.getByRole('textbox').press('Enter');
 };
+
+export const planner = (page: Page) =>
+  page.getByRole('group', {name: 'Your trip'});
+
+/** Fills in one of the example trips and has it planned. */
+export const planExample = async (page: Page, name: string) => {
+  await expect(header(page)).toContainText('Your AI');
+  await page.getByRole('button', {name}).click();
+  await page.getByRole('button', {name: 'Plan my kit'}).click();
+};
+
+/** The mark of one instrument, named with what the plan made of it. */
+export const mark = (page: Page, name: string) =>
+  page
+    .getByRole('navigation', {name: 'Instruments by where they are used'})
+    .getByRole('link', {name, exact: true});

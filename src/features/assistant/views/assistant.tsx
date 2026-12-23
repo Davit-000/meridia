@@ -19,6 +19,7 @@ import {useKeptFocus} from '#/features/assistant/hooks/use-kept-focus';
 import {useUncoveredPage} from '#/features/assistant/hooks/use-uncovered-page';
 import {AssistantComposer} from '#/features/assistant/views/assistant-composer';
 import {AssistantConversation} from '#/features/assistant/views/assistant-conversation';
+import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 
 type AssistantProps = Readonly<{
   ref: Ref<AssistantHandle>;
@@ -29,6 +30,7 @@ type AssistantProps = Readonly<{
 /** The conversation and the draft live here and not in the sheet, which closes. */
 export const Assistant: FC<AssistantProps> = ({ref, open, onOpenChange}) => {
   const {state, isPickerOpen, closePicker} = useAiConnect();
+  const free = useAnswerer() === 'free';
   const chat = useAssistantChat();
   const draft = useAssistantDraft(() => onOpenChange(true));
   const keptFocus = useKeptFocus();
@@ -61,7 +63,9 @@ export const Assistant: FC<AssistantProps> = ({ref, open, onOpenChange}) => {
           <SheetDescription>
             {state.status === 'connected'
               ? `Answers come from ${state.providerName}`
-              : 'Answers come from your own AI account'}
+              : free
+                ? 'Answers come from TensorPass, for free'
+                : 'Answers come from your own AI account'}
           </SheetDescription>
           {chat.turns.length > 0 ? (
             <Button

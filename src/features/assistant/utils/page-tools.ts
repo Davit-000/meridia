@@ -36,8 +36,11 @@ const open = async (
     case 'catalog':
       await router.navigate({to: '/', hash: 'catalog'});
       return true;
-    default:
-      await router.navigate({to: `/${page}`});
+    case 'planner':
+      await router.navigate({to: '/'});
+      return true;
+    case 'reservations':
+      await router.navigate({to: '/reservations'});
       return true;
   }
 };

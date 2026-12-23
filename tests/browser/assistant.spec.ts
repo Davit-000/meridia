@@ -79,5 +79,5 @@ test('stops a takeover before it reaches the model or a tool', async ({
 
   // A link keeps the page loaded, and the record of its calls with it.
   await page.getByRole('link', {name: 'Under the hood'}).click();
-  await expect(page.getByText('Nothing yet')).toBeVisible();
+  await expect(page.getByText('Example, not yours')).toBeVisible();
 });
