@@ -20,7 +20,7 @@ import {Separator} from '#/components/ui/separator';
 import {useAssistant} from '#/features/assistant/views/assistant-provider';
 
 export const SiteHeader: FC = () => {
-  const {open, toggle} = useAssistant();
+  const {open, toggle, prepare, button} = useAssistant();
   const entryOf = useMenuEntry();
 
   return (
@@ -69,7 +69,13 @@ export const SiteHeader: FC = () => {
           <div className="hidden @xl/page:block">
             <ThemeToggle />
           </div>
-          <Button aria-expanded={open} onClick={toggle}>
+          <Button
+            ref={button}
+            aria-expanded={open}
+            onPointerEnter={prepare}
+            onFocus={prepare}
+            onClick={toggle}
+          >
             <MessageCircleIcon
               data-icon="inline-start"
               className="hidden @xl/page:block"

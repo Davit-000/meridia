@@ -129,6 +129,100 @@ export const connectPlanner = (page: Page, name: string) =>
     announce();
   }, name);
 
+/** One answer of a model: words, calls of tools, or the code of a failure. */
+export type Reply = Readonly<{
+  content?: string;
+  calls?: ReadonlyArray<readonly [name: string, args: object]>;
+  fails?: string;
+}>;
+
+/** What a wallet or the free answers return for these replies, one by one. */
+const REPLIES = `(replies, model) => {
+  let asked = 0;
+  return (onText) => {
+    const {content = '', calls, fails} = replies[Math.min(asked, replies.length - 1)];
+    asked += 1;
+    window.requestsToAi = asked;
+    if (fails) throw Object.assign(new Error(fails), {status: 429, code: fails});
+    if (content) onText?.(content);
+    const toolCalls = calls?.map(([name, args], index) => ({
+      id: asked + '-' + index, name, arguments: args,
+    }));
+    return {
+      message: {role: 'assistant', content, ...(toolCalls && {toolCalls})},
+      finishReason: toolCalls ? 'toolCalls' : 'stop',
+      model,
+    };
+  };
+}`;
+
+/** Puts a wallet in the page whose model gives these replies in a chat. */
+export const connectTalker = (page: Page, replies: ReadonlyArray<Reply>) =>
+  page.addInitScript(`{
+    const reply = (${REPLIES})(${JSON.stringify(replies)}, 'stand-in');
+    const link = {
+      connected: true, providerName: 'Stand-in AI', model: 'stand-in',
+      reads: {image: false, pdf: false},
+    };
+    const detail = {
+      isAIWallet: true, host: 'extension', onLink: () => () => {},
+      request: async (method, params, onEvent) => method === 'chat'
+        ? reply((delta) => onEvent?.({kind: 'text', delta})) : link,
+    };
+    const announce = () =>
+      window.dispatchEvent(new CustomEvent('aiwallet:announce', {detail}));
+    window.addEventListener('aiwallet:request', announce);
+    announce();
+  }`);
+
+/** How many requests the replies above have answered. */
+export const requestsToAi = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as {requestsToAi?: number}).requestsToAi ?? 0,
+  );
+
+/** Finds the client of AI Connect in the open page, for the functions below. */
+const exposeClient = (page: Page) =>
+  page.evaluate(() => {
+    type Fiber = {
+      memoizedProps?: {client?: unknown} | null;
+      return?: Fiber | null;
+    };
+    const main = document.querySelector('main')!;
+    const key = Object.keys(main).find((name) =>
+      name.startsWith('__reactFiber$'),
+    )!;
+    let fiber = (main as unknown as Record<string, Fiber>)[key];
+    while (fiber && !fiber.memoizedProps?.client) fiber = fiber.return!;
+    Object.assign(window, {aiClient: fiber!.memoizedProps!.client});
+  });
+
+/**
+ * Like `offerFreeAnswers` below, for a chat with these replies. The last of the
+ * free answers ends them, as a refusal with `free_used` does.
+ */
+export const offerFreeReplies = async (
+  page: Page,
+  left: number,
+  replies: ReadonlyArray<Reply>,
+) => {
+  await exposeClient(page);
+  await page.evaluate(`{
+    const reply = (${REPLIES})(${JSON.stringify(replies)}, 'free');
+    const offerWith = (left) => window.aiClient.setState({
+      status: 'noWallet',
+      free: left === 0 ? {left: 0, ended: 'free_used'} : {
+        left,
+        session: {
+          providerId: 'tensorpass', model: 'free',
+          chat: async ({onText}) => { offerWith(left - 1); return reply(onText); },
+        },
+      },
+    });
+    offerWith(${left});
+  }`);
+};
+
 /**
  * Gives the open page the state in which TensorPass offers free answers, with a
  * stand-in that answers. The tests have no site key, and TensorPass gives a
@@ -139,49 +233,44 @@ export const offerFreeAnswers = (
   page: Page,
   offer: Readonly<{left: number | null; kit: ReadonlyArray<string>}>,
 ) =>
-  page.evaluate(({left, kit}) => {
-    type Client = {setState: (state: unknown) => void};
-    type Fiber = {
-      memoizedProps?: {client?: Client} | null;
-      return?: Fiber | null;
-    };
-    const main = document.querySelector('main')!;
-    const key = Object.keys(main).find((name) =>
-      name.startsWith('__reactFiber$'),
-    )!;
-    let fiber = (main as unknown as Record<string, Fiber>)[key];
-    while (fiber && !fiber.memoizedProps?.client) fiber = fiber.return!;
-    const client = fiber!.memoizedProps!.client!;
-    const offerWith = (count: number | null) =>
-      client.setState({
-        status: 'noWallet',
-        free:
-          count === 0
-            ? {left: 0, ended: 'free_used'}
-            : {
-                left: count,
-                session: {
-                  providerId: 'tensorpass',
-                  model: 'free',
-                  chat: async () => {
-                    offerWith((count ?? 3) - 1);
-                    const items = kit.map((slug) => ({slug, reason: 'Good.'}));
-                    return {
-                      message: {
-                        role: 'assistant',
-                        content: JSON.stringify({items}),
-                      },
-                      finishReason: 'stop',
-                      model: 'free',
-                      usage: {
-                        inputTokens: 900,
-                        outputTokens: 60,
-                        cachedInputTokens: 0,
-                      },
-                    };
+  exposeClient(page).then(() =>
+    page.evaluate(({left, kit}) => {
+      type Client = {setState: (state: unknown) => void};
+      const client = (window as unknown as {aiClient: Client}).aiClient;
+      const offerWith = (count: number | null) =>
+        client.setState({
+          status: 'noWallet',
+          free:
+            count === 0
+              ? {left: 0, ended: 'free_used'}
+              : {
+                  left: count,
+                  session: {
+                    providerId: 'tensorpass',
+                    model: 'free',
+                    chat: async () => {
+                      offerWith((count ?? 3) - 1);
+                      const items = kit.map((slug) => ({
+                        slug,
+                        reason: 'Good.',
+                      }));
+                      return {
+                        message: {
+                          role: 'assistant',
+                          content: JSON.stringify({items}),
+                        },
+                        finishReason: 'stop',
+                        model: 'free',
+                        usage: {
+                          inputTokens: 900,
+                          outputTokens: 60,
+                          cachedInputTokens: 0,
+                        },
+                      };
+                    },
                   },
                 },
-              },
-      });
-    offerWith(left);
-  }, offer);
+        });
+      offerWith(left);
+    }, offer),
+  );

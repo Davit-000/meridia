@@ -4,6 +4,8 @@ import {useEffect, useState} from 'react';
 import {useAiConnect} from '@tensorpass/aiconnect-react';
 import {useAttachments} from '@tensorpass/aiconnect-react/parts';
 
+import {keptQuestion} from '#/features/assistant/utils/kept-question';
+
 const ATTACHMENTS = {maxFiles: 3, voice: false};
 
 const holdsFiles = ({dataTransfer}: DragEvent) =>
@@ -15,7 +17,11 @@ const holdsFiles = ({dataTransfer}: DragEvent) =>
  */
 export const useAssistantDraft = (onCarried: () => void) => {
   const {client} = useAiConnect();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => {
+    // Its files went with the last page, so it does not go out by itself.
+    const kept = keptQuestion();
+    return kept?.hadFiles ? kept.text : '';
+  });
   const files = useAttachments(ATTACHMENTS);
 
   useEffect(
