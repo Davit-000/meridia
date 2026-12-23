@@ -127,5 +127,9 @@ export const planTrip = async (page: Page, name: string) => {
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 };
 
+/** Shows the fields of the trip. The page needs none of them to start. */
+export const openTrip = (page: Page) =>
+  page.getByRole('button', {name: 'Change the trip'}).click();
+
 /** The picture of the path. Only what is drawn on it can be read from it. */
 export const map = (page: Page) => page.getByTestId('trip-map');

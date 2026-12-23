@@ -1,6 +1,6 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. Pick a real path, and watch an AI plan the kit for it. Its light walks the path over the real terrain, and the shop checks each instrument against the heights, today's forecast and the tide. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments. It opens on the map of a real path, with a light that walks it past the heights and today's forecast. One button has an AI plan the kit for it, on the same map, and the shop checks each instrument against the heights, the forecast and the tide. The planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
 
 **Live:** https://meridian.vernatun.workers.dev
 
@@ -28,9 +28,9 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 **With nothing:** on the live site, TensorPass gives a visitor 3 free answers in 24 hours, enough for one plan.
 
-**Without a model:** press **Try it with a scripted stand-in** under the trip. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
+**Without a model:** press **Try it with a scripted stand-in**, near **Plan my kit**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
 
-Choose a path, press **Plan my kit**, and reserve the kit with a passkey. **Take the one-minute tour** leads through it. Then ask the assistant to:
+Press **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** leads through it. Then ask the assistant to:
 
 - _Compare instruments for a river survey_
 - _Reserve the Night Compass_, then confirm with a passkey
@@ -51,7 +51,7 @@ One folder in [src/features](src/features) for each part of the shop:
 | Feature                                         | What it does                                                                      |
 | ----------------------------------------------- | --------------------------------------------------------------------------------- |
 | [trips](src/features/trips)                     | The real paths: their map, the forecast, and whether an instrument can work there |
-| [planner](src/features/planner)                 | The trip a visitor describes, the AI's run, and the plan that comes out of it     |
+| [planner](src/features/planner)                 | The first screen: the trip, the AI's run on the map, and the plan that comes out  |
 | [catalog](src/features/catalog)                 | The instruments, their stock, the search and the finder                           |
 | [guides](src/features/guides)                   | The guides, and the search in them                                                |
 | [reservations](src/features/reservations)       | Kits, reservations, and the passkey that approves one                             |

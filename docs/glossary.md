@@ -66,8 +66,12 @@ The real ground of a **Trip** with its path. It is sent as a printed map and ris
 _Avoid_: Chart, island
 
 **Guide light**:
-The light on the **Map** that stands for the AI. It walks the path to each **Stop** where the shop found something out.
+The light on the **Map** while it stands for the AI, in magenta. It goes to each **Stop** where the shop found something out.
 _Avoid_: Drone, cursor
+
+**Walk**:
+The light going along the path from **Stop** to **Stop** with no AI at work, in the ink of the map. It shows heights and forecast, and the **Visitor** can stop it or take the light themselves.
+_Avoid_: Animation, preview, demo
 
 **Free answers**:
 What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models.

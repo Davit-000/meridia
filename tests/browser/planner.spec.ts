@@ -1,6 +1,14 @@
 import type {Page} from '@playwright/test';
 
-import {expect, map, planTrip, planner, test, testWithAi} from './site';
+import {
+  expect,
+  map,
+  openTrip,
+  planTrip,
+  planner,
+  test,
+  testWithAi,
+} from './site';
 
 const total = (page: Page) => page.getByTestId('kit-total');
 const checked = (page: Page) => page.getByText('The shop checked it:');
@@ -56,6 +64,7 @@ testWithAi('works out for itself what a limit keeps out', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/', {waitUntil: 'networkidle'});
   await page.getByRole('radio', {name: 'Seven Sisters'}).click();
+  await openTrip(page);
   await page.getByLabel('Budget').fill('20');
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 
@@ -122,10 +131,17 @@ test('says so when there is no forecast', async ({page}) => {
 
 testWithAi('says what a trip is missing', async ({page}) => {
   await page.goto('/', {waitUntil: 'networkidle'});
+  await openTrip(page);
   await page.getByLabel(/find out there/).fill('');
+  await page.getByRole('button', {name: 'Change the trip'}).click();
+  await expect(page.getByLabel(/find out there/)).toBeHidden();
   await page.getByRole('button', {name: 'Plan my kit'}).click();
 
+  // The fields open by themselves, since one of them needs the visitor.
   await expect(page.getByText('Say what you need to find out')).toBeVisible();
+  await page.getByLabel(/find out there/).fill('We need the wind.');
+  await page.getByRole('button', {name: 'Plan my kit'}).click();
+  await expect(page.getByText('is planning your kit')).toBeVisible();
 });
 
 testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
@@ -144,7 +160,7 @@ testWithAi('ends the lookup of a plan that is stopped', async ({page}) => {
   await page.getByRole('button', {name: 'Stop'}).click();
   await expect(running).toHaveCount(0);
   await expect(page.getByText('You stopped the plan.')).toBeVisible();
-  await expect(page.getByLabel(/find out there/)).toHaveValue(/rock pools/);
+  await expect(planner(page)).toContainText('We survey the rock pools');
   release();
 
   // A plan that starts over would ask the visitor's AI a second time.
@@ -176,5 +192,5 @@ test('leads an old link to the planner home', async ({page}) => {
   await page.goto('/planner');
 
   await expect(page).toHaveURL('/');
-  await expect(page.getByLabel(/find out there/)).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Plan my kit'})).toBeVisible();
 });

@@ -225,3 +225,21 @@ The shop has a new check with it. An instrument whose published limits do not co
 **What stayed as it was.** `shop-tools` and `reservations` import each other, since the contract of the tools covers reservations and the page reserves through the tools. No two files do. Each drawing also keeps a pace of its own, since each was tuned by eye.
 
 **Corrects a number of D16:** the largest budget of the example trips is $500, exactly the limit, and only a kit above it needs a second person.
+
+---
+
+## D19 — The map is the first screen
+
+**Decided:** 2026-12-23
+
+**Decision.** The home page opens on the map, on every size and beside the open assistant. The title, the paths and one button lie on it or directly with it. Before, the title and a form with five controls came first, and in a window below about 1,100 pixels the map started below them.
+
+**The trip needs no typing.** Each path has one, written out under the button so that the visitor knows what the AI is asked. The fields open with **Change the trip**, and by themselves when one of them is not valid. What was typed is kept for each path.
+
+**The light walks before a plan.** It goes from stop to stop and shows each one's height and forecast, so D17 stays true. This must not look like an AI at work. The walk is in the ink of the map, and magenta, the site's colour for what the chart adds, comes to the light only with a run, together with the fog.
+
+**The map keeps its place.** Its height depends on the window and not on what stands beside it, so nothing jumps from the press to the finished kit. The kit takes the place of the button. A visitor can skip the replay of a finished plan.
+
+**What moves can be stopped.** The walk has a button and a slider, and rests out of view, in a hidden tab, and for a visitor who asked for less motion. When it rests, the relief is not drawn again, which spares the battery.
+
+**Consequences:** the title names the path, so it changes with it. One sentence below it has to say whose AI it is and what the shop does. That the shop holds no key is left to what a run cost, below the kit. The server sends the fields no more, so the page became a little smaller.

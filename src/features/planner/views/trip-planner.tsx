@@ -107,8 +107,8 @@ export const TripPlanner: FC<TripPlannerProps> = ({tour}) => {
             variant="muted"
             className="max-w-none text-sm @3xl/page:text-base"
           >
-            It picks the measuring instruments. The shop checks each against the
-            real heights and today’s forecast.
+            Your own AI picks the instruments. The shop checks them against real
+            heights and today’s forecast.
           </Text>
           <PathChoice
             place={place.slug}
