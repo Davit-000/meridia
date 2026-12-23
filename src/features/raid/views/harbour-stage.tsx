@@ -1,5 +1,5 @@
 import type {FC, ReactNode} from 'react';
-import type {SceneState} from '#/features/raid/drawings/harbour-scene';
+import type {SceneState} from '#/features/raid/drawings/harbour-view';
 
 import {useEffect, useRef} from 'react';
 
