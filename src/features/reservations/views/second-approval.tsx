@@ -1,7 +1,7 @@
 import type {FC} from 'react';
 import type {OwnRequest} from '#/features/reservations/queries/use-own-request-query';
 
-import {useEffect} from 'react';
+import {useEffect, useRef} from 'react';
 import {useSelector} from '@tanstack/react-store';
 import {useQueryClient} from '@tanstack/react-query';
 import {useRouter} from '@tanstack/react-router';
@@ -36,11 +36,17 @@ const useNotice = (request: OwnRequest | null | undefined, shown: boolean) => {
   const state = request?.state;
   const reservationId = request?.reservationId;
 
+  // Sonner dismisses a frame later. With nothing there yet, that would take the
+  // notice that comes in between.
+  const noticed = useRef(false);
+
   useEffect(() => {
     if (!id || shown) {
-      toast.dismiss(TOAST);
+      if (noticed.current) toast.dismiss(TOAST);
+      noticed.current = false;
       return;
     }
+    noticed.current = true;
     if (state === 'waiting') {
       toast('A second person has yet to decide', {
         id: TOAST,
