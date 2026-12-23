@@ -57,7 +57,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
       />
       <div
         className={cn(
-          'sticky z-2 -mx-4.5 flex flex-col gap-2.5 border-t bg-background px-4.5 py-3 md:mx-0 md:px-0',
+          'sticky z-20 -mx-4.5 flex flex-col gap-2.5 border-t bg-background px-4.5 py-3 md:mx-0 md:px-0',
           // Above the notice of the scripted demo.
           scripted ? 'bottom-14 sm:bottom-16' : 'bottom-0',
         )}
@@ -74,6 +74,14 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
             limit={formatWeight(maxWeightGrams)}
           />
         </div>
+        {busy ? null : (
+          <AiOffer
+            compact
+            requests={DUEL_REQUESTS}
+            task="game"
+            withScript={false}
+          />
+        )}
         {busy ? (
           <Button
             key="stop"
@@ -97,37 +105,29 @@ export const PackingPanel: FC<PackingPanelProps> = ({place, onPlan}) => {
         )}
       </div>
       {busy ? null : (
-        <>
-          <AiOffer
-            compact
-            requests={DUEL_REQUESTS}
-            task="game"
-            withScript={false}
-          />
-          <Text variant="small">
-            {scripted ? null : (
-              <>
-                No AI?{' '}
-                <Button
-                  variant="link"
-                  className="h-auto p-0 text-sm"
-                  disabled={kit.length === 0}
-                  onClick={() => duel.challengeRules(place)}
-                >
-                  Play against fixed rules
-                </Button>{' '}
-                that take the most points for the money.{' '}
-              </>
-            )}
-            <Button
-              variant="link"
-              className="h-auto p-0 text-sm"
-              onClick={onPlan}
-            >
-              Have a kit planned instead
-            </Button>
-          </Text>
-        </>
+        <Text variant="small">
+          {scripted ? null : (
+            <>
+              No AI?{' '}
+              <Button
+                variant="link"
+                className="h-auto p-0 text-sm"
+                disabled={kit.length === 0}
+                onClick={() => duel.challengeRules(place)}
+              >
+                Play against fixed rules
+              </Button>{' '}
+              that take the most points for the money.{' '}
+            </>
+          )}
+          <Button
+            variant="link"
+            className="h-auto p-0 text-sm"
+            onClick={onPlan}
+          >
+            Have a kit planned instead
+          </Button>
+        </Text>
       )}
     </div>
   );

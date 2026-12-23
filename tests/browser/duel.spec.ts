@@ -127,6 +127,28 @@ testWithAi('does not play the night twice', async ({page}) => {
   await expect(page.getByRole('button', {name: 'Show who won'})).toBeVisible();
 });
 
+test('keeps the budget in view over the tile that was tapped', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 720});
+  await start(page);
+  const budget = page.getByText('$48 of $450');
+  await tile(page, 'Slope Clinometer').click();
+  // The tile keeps the focus, and slides below the bar.
+  await budget.evaluate((bar) => {
+    const box = (element: Element | null) => element!.getBoundingClientRect();
+    window.scrollTo(0, 0);
+    window.scrollBy(0, box(document.activeElement).top - box(bar).top + 20);
+  });
+
+  const isOnTop = await budget.evaluate((bar) => {
+    const {left, top, width, height} = bar.getBoundingClientRect();
+    const seen = document.elementFromPoint(left + width / 2, top + height / 2);
+    return bar.contains(seen);
+  });
+  expect(isOnTop).toBe(true);
+});
+
 testWithAi('keeps the kit when the page is loaded again', async ({page}) => {
   await start(page);
   await pack(page, 'Night Compass', 'Slope Clinometer');
