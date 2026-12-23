@@ -51,6 +51,27 @@ for (const [name, viewport] of [
   });
 }
 
+// What Safari's own bars leave of an iPhone's screen.
+testWithAi.describe('in Safari on a phone', () => {
+  testWithAi.use({viewport: {width: 390, height: 664}});
+
+  testWithAi('keeps the button clear of the notice', async ({page}) => {
+    await page.goto('/', {waitUntil: 'networkidle'});
+    await expect(plan(page)).toBeInViewport({ratio: 1});
+    await plan(page).click();
+    await page.getByRole('button', {name: 'Show the kit now'}).click();
+
+    const reserve = page.getByRole('button', {name: 'Reserve this kit'});
+    await expect(reserve).toBeInViewport({ratio: 1});
+    const notice = page.getByRole('complementary', {name: 'Scripted demo'});
+    const [button, over] = [
+      await reserve.boundingBox(),
+      await notice.boundingBox(),
+    ];
+    expect(button!.y + button!.height).toBeLessThanOrEqual(over!.y);
+  });
+});
+
 testWithAi('stays the first screen beside the assistant', async ({page}) => {
   await page.goto('/');
   await ask(page, 'Which compass works at night?');

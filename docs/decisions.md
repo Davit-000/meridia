@@ -240,7 +240,7 @@ The shop has a new check with it. An instrument whose published limits do not co
 
 **The light walks before a plan.** It goes from stop to stop and shows each one's height and forecast, so D17 stays true. This must not look like an AI at work. The walk is in the ink of the map, and magenta, the site's colour for what the chart adds, comes to the light only with a run, together with the fog.
 
-**The map keeps its place.** Its height depends on the window and not on what stands beside it, so nothing jumps from the press to the finished kit. The kit takes the place of the button. A visitor can skip the replay of a finished plan.
+**The map keeps its place.** Its height depends on the window and not on what stands beside it, so nothing jumps from the press to the finished kit. The kit takes the place of the button. Only in a window too short for it, such as Safari on an older iPhone, does the page move up by what is missing. A visitor can skip the replay of a finished plan.
 
 **What moves can be stopped.** The walk has a button and a slider, and rests out of view, in a hidden tab, and for a visitor who asked for less motion. When it rests, the relief is not drawn again, which spares the battery.
 

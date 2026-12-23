@@ -123,14 +123,14 @@ export const TripPlanner: FC<TripPlannerProps> = ({tour}) => {
 
         <div
           ref={map}
-          className="relative -mx-4.5 -mt-3 h-[clamp(15rem,100svh-35.5rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
+          className="relative -mx-4.5 -mt-3 h-[clamp(14rem,100svh-35.5rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
         >
           <TripMap
             key={place.slug}
             trip={place}
             conditions={conditions}
             scene={show.scene}
-            className="top-1/2 left-1/2 w-[112%] @3xl/page:w-[min(100%,48rem)] @6xl/page:top-[45%] @6xl/page:left-[calc(50%+14rem)] @6xl/page:w-[min(100cqw-30rem,var(--stage)*4/3)]"
+            className="top-1/2 left-1/2 w-[min(112%,25rem)] @3xl/page:w-[min(100%,48rem)] @6xl/page:top-[45%] @6xl/page:left-[calc(50%+14rem)] @6xl/page:w-[min(100cqw-30rem,var(--stage)*4/3)]"
             note={show.note ? <GuideNote {...show.note} /> : null}
             noteAt={show.noteAt}
             usedAt={show.usedAt}

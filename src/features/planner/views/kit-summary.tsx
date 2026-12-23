@@ -2,6 +2,8 @@ import type {FC} from 'react';
 import type {PlanRun} from '#/features/planner/utils/plan-run';
 import type {KitPlan} from '#/features/planner/schemas/kit-plan-schema';
 
+import {useEffect, useRef} from 'react';
+
 import {Text} from '#/components/common/text';
 import {ShopChecks} from '#/features/planner/views/shop-checks';
 import {kitLines, kitTotals} from '#/features/reservations/utils/kit';
@@ -37,12 +39,25 @@ export const KitSummary: FC<KitSummaryProps> = ({
   plan: {items},
 }) => {
   const totals = kitTotals(items);
+  const place = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // In a short window, it arrives with its button under the lower edge. A
+    // visitor who has scrolled away stays where they are.
+    const {top = -1} = place.current?.getBoundingClientRect() ?? {};
+    if (top < 0 || top > window.innerHeight) return;
+    place.current?.scrollIntoView({block: 'nearest'});
+  }, []);
 
   return (
     <div className="flex flex-col gap-1">
       {/* The card of the plan has the same in a table. */}
-      <Text asChild variant="price" className="flex flex-wrap gap-x-6 text-4xl">
-        <div aria-hidden="true" data-testid="kit-total">
+      <Text
+        asChild
+        variant="price"
+        className="flex scroll-mb-30 flex-wrap gap-x-6 text-4xl"
+      >
+        <div ref={place} aria-hidden="true" data-testid="kit-total">
           <Total
             amount={formatPrice(totals.priceUsd)}
             limit={trip.budgetUsd ? formatPrice(trip.budgetUsd) : undefined}
@@ -57,13 +72,13 @@ export const KitSummary: FC<KitSummaryProps> = ({
           />
         </div>
       </Text>
-      <Text className="text-sm @3xl/page:text-base">{namesOf(items)}</Text>
-      <div className="py-2">
+      <div className="pt-1 pb-2">
         <ReserveKitButton
           items={items.map(({slug, quantity}) => ({slug, quantity}))}
           label="Reserve this kit"
         />
       </div>
+      <Text className="text-sm @3xl/page:text-base">{namesOf(items)}</Text>
       <ShopChecks trip={trip} forecast={conditions !== null} />
     </div>
   );

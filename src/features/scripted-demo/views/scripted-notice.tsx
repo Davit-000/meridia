@@ -18,10 +18,11 @@ export const ScriptedNotice: FC = () =>
   useIsScripted() ? (
     <aside
       aria-label="Scripted demo"
-      className="fixed bottom-4 left-4 z-10 rounded-lg bg-card"
+      className="fixed bottom-2 left-2 z-10 rounded-lg bg-card sm:bottom-4 sm:left-4"
     >
-      <Item variant="outline" size="sm">
-        <ItemMedia>
+      {/* One line on a phone, where it lies over the page. */}
+      <Item variant="outline" size="sm" className="px-3 py-2 sm:px-4 sm:py-3">
+        <ItemMedia className="hidden sm:flex">
           <TheaterIcon />
         </ItemMedia>
         <ItemContent>
