@@ -15,13 +15,13 @@ import {dismissGame} from '#/features/duel/utils/game-notice';
 import {useShowPart} from '#/features/duel/hooks/use-show-part';
 import {ChallengePanel} from '#/features/duel/views/challenge-panel';
 import {useDuel} from '#/features/duel/views/duel-provider';
-import {FailureList} from '#/features/duel/views/failure-list';
-import {KitReport} from '#/features/duel/views/kit-report';
 import {NightClock} from '#/features/duel/views/night-clock';
-import {NightNote} from '#/features/duel/views/night-note';
-import {NightPanel} from '#/features/duel/views/night-panel';
-import {NightTable} from '#/features/duel/views/night-table';
-import {NoteReport} from '#/features/duel/views/note-report';
+import {
+  NightDetails,
+  NightNote,
+  NightPanel,
+  preloadNight,
+} from '#/features/duel/views/night-parts';
 import {PackingPanel} from '#/features/duel/views/packing-panel';
 import {TRIPS} from '#/features/trips/data/trips';
 import {
@@ -74,6 +74,12 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const place = trip.slug;
   const {days} = trip.brief;
   const {data: conditions, isError} = useConditionsQuery(place, days);
+
+  // While they pack, so that the night does not wait for its code.
+  const packs = screen === 'pack' || challenge !== undefined;
+  useEffect(() => {
+    if (packs) preloadNight();
+  }, [packs]);
 
   // Whoever sees the game needs no message about it.
   const seenAt = run && !challenge ? place : undefined;
@@ -187,7 +193,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
         ) : (
           <div className="flex flex-col items-start gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Button onClick={() => duel.show('pack')}>
+              <Button data-early-tap="action" onClick={() => duel.show('pack')}>
                 <BackpackIcon data-icon="inline-start" />
                 Pack my kit
               </Button>
@@ -203,36 +209,12 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
 
       <div className="grid items-start gap-x-10 gap-y-7 @5xl/page:grid-cols-2">
         {night && run ? (
-          <>
-            {night.over ? (
-              <div className="flex flex-col gap-7 wrap-anywhere @5xl/page:col-span-2">
-                {run.note ? <NoteReport {...run} note={run.note} /> : null}
-                <FailureList past={night.past} rival={rival} />
-              </div>
-            ) : null}
-            <div className="flex flex-col gap-7">
-              {night.over ? (
-                <KitReport
-                  run={run}
-                  checkFit={checkFit}
-                  side="mine"
-                  title="Your kit"
-                />
-              ) : null}
-              <NightTable place={place} />
-            </div>
-            {night.over ? (
-              // The other side can have any name, also one long word.
-              <div className="wrap-anywhere">
-                <KitReport
-                  run={run}
-                  checkFit={checkFit}
-                  side="theirs"
-                  title={`${rival}’s kit`}
-                />
-              </div>
-            ) : null}
-          </>
+          <NightDetails
+            run={run}
+            night={night}
+            rival={rival}
+            checkFit={checkFit}
+          />
         ) : null}
         {night ? null : (
           <StopsTable

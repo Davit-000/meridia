@@ -99,7 +99,9 @@ testWithAi(
     expect(await faults()).toEqual([]);
 
     await page.getByRole('button', {name: 'Now the script packs'}).click();
-    await expect(page.getByRole('button', {name: 'Play again', exact: true})).toBeVisible();
+    await expect(
+      page.getByRole('button', {name: 'Play again', exact: true}),
+    ).toBeVisible();
     expect(await faults()).toEqual([]);
   },
 );

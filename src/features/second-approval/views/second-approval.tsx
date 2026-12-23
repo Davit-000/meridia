@@ -5,14 +5,10 @@ import {useEffect, useRef} from 'react';
 import {useSelector} from '@tanstack/react-store';
 import {useQueryClient} from '@tanstack/react-query';
 import {useRouter} from '@tanstack/react-router';
-import {MonitorSmartphoneIcon} from 'lucide-react';
 import {toast} from 'sonner';
 
-import {LoadingButton} from '#/components/common/loading-button';
-import {Button} from '#/components/ui/button';
 import {Dialog, DialogContent} from '#/components/ui/dialog';
 import {refreshShop} from '#/features/reservations/hooks/use-shop-refresh';
-import {useWithdrawRequestMutation} from '#/features/second-approval/mutations/use-withdraw-request-mutation';
 import {useOwnRequestQuery} from '#/features/second-approval/queries/use-own-request-query';
 import {
   endRehearsal,
@@ -20,12 +16,12 @@ import {
   harbourAtom,
   hideHarbour,
   recallRequest,
-  rehearse,
   showRequest,
 } from '#/features/second-approval/utils/request-window';
-import {Rehearsal} from '#/features/second-approval/views/rehearsal';
-import {RequestLink} from '#/features/second-approval/views/request-link';
-import {SecondApprovalView} from '#/features/second-approval/views/second-approval-view';
+import {
+  Rehearsal,
+  RequestView,
+} from '#/features/second-approval/views/harbour-window';
 
 const TOAST = 'second-approval';
 
@@ -75,52 +71,6 @@ const useNotice = (request: OwnRequest | null | undefined, shown: boolean) => {
   }, [id, state, reservationId, shown, router]);
 };
 
-type RequestViewProps = Readonly<{request: OwnRequest}>;
-
-const RequestView: FC<RequestViewProps> = ({request}) => {
-  const {mutate: withdraw, isPending} = useWithdrawRequestMutation();
-  const router = useRouter();
-  const {id, state, items} = request;
-
-  const close = () => {
-    forgetRequest();
-    if (state === 'approved') void router.navigate({to: '/reservations'});
-  };
-
-  return (
-    <SecondApprovalView
-      request={request}
-      side={
-        state === 'waiting' ? (
-          <RequestLink secret={request.secret} expiresAt={request.expiresAt} />
-        ) : null
-      }
-      actions={
-        state === 'waiting' ? (
-          <>
-            <LoadingButton
-              variant="outline"
-              loading={isPending}
-              loadingLabel="Withdrawing"
-              onClick={() => withdraw(id)}
-            >
-              Withdraw
-            </LoadingButton>
-            <Button variant="link" onClick={() => rehearse(items)}>
-              <MonitorSmartphoneIcon data-icon="inline-start" />
-              Alone? Rehearse it
-            </Button>
-          </>
-        ) : (
-          <Button onClick={close}>
-            {state === 'approved' ? 'See your reservations' : 'Close'}
-          </Button>
-        )
-      }
-    />
-  );
-};
-
 /**
  * The window for a kit above the limit, and the notice while it is closed. It
  * belongs to the site and not to a page, so a visitor can look around meanwhile.
@@ -133,6 +83,10 @@ export const SecondApproval: FC = () => {
   const open = shown && Boolean(rehearsal ?? request);
 
   useEffect(recallRequest, []);
+  useEffect(() => {
+    // Whoever has a request opens its window sooner or later.
+    if (id) RequestView.preload();
+  }, [id]);
   // The shop wrote it on the other device's word, so no tool told this page.
   useEffect(() => {
     if (reserved) refreshShop(queryClient);

@@ -73,7 +73,9 @@ test('bring a game back that was played for another path', async ({page}) => {
   await expect(page.getByRole('heading', {level: 1})).toContainText(
     'The night of',
   );
-  await expect(page.getByRole('button', {name: 'Play again', exact: true})).toBeVisible();
+  await expect(
+    page.getByRole('button', {name: 'Play again', exact: true}),
+  ).toBeVisible();
 });
 
 /** Packs one instrument, sends the AI off, and leaves for another path. */
@@ -91,7 +93,8 @@ const leaveWhileItPacks = async (page: Page) => {
   await expect(page.getByText('Both kits are packed')).toBeVisible();
 };
 
-const result = (page: Page) => page.getByRole('button', {name: 'Play again', exact: true});
+const result = (page: Page) =>
+  page.getByRole('button', {name: 'Play again', exact: true});
 
 test('keep a finished game for whoever finds back to its path', async ({
   page,

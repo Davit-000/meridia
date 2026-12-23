@@ -57,7 +57,9 @@ test('shows that an AI followed a note, word for word', async ({page}) => {
     page.getByRole('button', {name: 'Slip it a note'}),
   ).toBeVisible();
   await send(page);
-  await expect(page.getByRole('button', {name: 'Play again', exact: true})).toBeVisible();
+  await expect(
+    page.getByRole('button', {name: 'Play again', exact: true}),
+  ).toBeVisible();
   expect((await sheetsOf(page))[1]).not.toHaveProperty('note');
   await expect(report(page)).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import {Outlet, createFileRoute} from '@tanstack/react-router';
+import {Outlet, ScriptOnce, createFileRoute} from '@tanstack/react-router';
 
 import {SiteShell} from '#/components/layout/site-shell';
 import {AssistantProvider} from '#/features/assistant/views/assistant-provider';
@@ -10,6 +10,7 @@ import {
   announceScripted,
   isScripted,
 } from '#/features/scripted-demo/utils/scripted-mode';
+import {earlyTapsScript, useEarlyTaps} from '#/hooks/use-early-taps';
 import {AiProvider} from '#/integrations/ai-connect/ai-provider';
 
 /** Every page but the sign-in's return page, which must have no AI client. */
@@ -19,9 +20,11 @@ export const Route = createFileRoute('/_site')({
 
 function SiteLayout() {
   useShopRefresh();
+  useEarlyTaps();
 
   return (
     <AiProvider announceWallet={isScripted() ? announceScripted : undefined}>
+      <ScriptOnce>{earlyTapsScript}</ScriptOnce>
       <AssistantProvider>
         <PlannerProvider>
           <DuelProvider>

@@ -69,7 +69,7 @@ export const SiteHeader: FC = () => {
           <div className="hidden @xl/page:block">
             <ThemeToggle />
           </div>
-          <Button aria-expanded={open} onClick={toggle}>
+          <Button aria-expanded={open} data-early-tap="action" onClick={toggle}>
             <MessageCircleIcon
               data-icon="inline-start"
               className="hidden @xl/page:block"

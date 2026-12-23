@@ -8,7 +8,13 @@ export {expect};
  * Fails on any page error, blocked resource or console error. Each test comes
  * from an address of its own, so they do not share one rate limit.
  */
-export const test = base.extend<{clean: void; weather: void}>({
+export const test = base.extend<{
+  clean: void;
+  weather: void;
+  /** Files are lost on purpose, and the browser reports each of them. */
+  mayMissFiles: boolean;
+}>({
+  mayMissFiles: [false, {option: true}],
   // The same frost on every day, so that a test does not depend on the weather.
   weather: [
     async ({page}, provide) => {
@@ -43,7 +49,7 @@ export const test = base.extend<{clean: void; weather: void}>({
     await provide({'cf-connecting-ip': `2001:db8::${testId.slice(-4)}`});
   },
   clean: [
-    async ({page}, provide) => {
+    async ({page, mayMissFiles}, provide) => {
       const problems: Array<string> = [];
       page.on('pageerror', ({message}) => problems.push(message));
       page.on('console', (message) => {
@@ -53,7 +59,7 @@ export const test = base.extend<{clean: void; weather: void}>({
         }
       });
       await provide();
-      expect(problems).toEqual([]);
+      if (!mayMissFiles) expect(problems).toEqual([]);
     },
     {auto: true},
   ],
