@@ -5,6 +5,7 @@ import {useEffect, useRef} from 'react';
 
 import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
+import {creditOf} from '#/features/raid/data/credits';
 import {storyOf} from '#/features/raid/utils/raid-story';
 
 type VerdictProps = Readonly<{
@@ -16,6 +17,7 @@ type VerdictProps = Readonly<{
 /** What came of the attack, nailed up in front of the gate. */
 export const Verdict: FC<VerdictProps> = ({result, actions}) => {
   const {title, quote, lesson} = storyOf(result);
+  const credit = creditOf(result);
   const place = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,6 +46,14 @@ export const Verdict: FC<VerdictProps> = ({result, actions}) => {
         </div>
       ) : null}
       <Text variant="small">{lesson}</Text>
+      {credit ? (
+        <Text variant="small">
+          <span className="font-semibold text-foreground">
+            Stopped by {credit.by}.
+          </span>{' '}
+          {credit.why}
+        </Text>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3 pt-1">{actions}</div>
     </div>
   );

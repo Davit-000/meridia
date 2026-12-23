@@ -1,14 +1,24 @@
 # Meridian
 
-A demonstration shop for field measuring instruments. It opens on the map of a real path and a game: you pack a kit, your own AI packs another, and a past night tests both, the one of ten years there that catches the most instruments. You can slip your AI a note with a hidden order, and send a friend a link to pack against you. On its own page, an AI plans a kit for today, and the shop checks each instrument against the heights, the forecast and the tide. The game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers, through [AI Connect](https://github.com/tensorpass/aiconnect). The shop holds no model key and pays for no tokens.
+A demonstration shop for field measuring instruments, made to show [AI Connect](https://github.com/tensorpass/aiconnect) in depth. Visitors pack a kit against their own AI, have one planned for a real path, or try to rob the shop.
 
 **Live:** https://meridian.vernatun.workers.dev
 
-TanStack Start, shadcn/ui, Drizzle on Postgres, MCP.
+**What AI Connect does in it:** the game, the planner, the search and the assistant run on the visitor's own AI account, or on TensorPass's free answers. The shop holds no model key and pays for no tokens. When an AI asks to reserve something, AI Connect holds the call until the visitor confirms it. It also makes the one-time approval that the server checks.
 
-![An instrument that stops at the steepest part of Mount Aragats, what that costs, and the points of both kits](docs/screenshots/test-night.jpg)
+**In two minutes:**
 
-![A planned kit on Mount Aragats: the path to the south summit, and the instruments to use at each stop](docs/screenshots/plan.png)
+1. [Let your AI plan a kit](https://meridian.vernatun.workers.dev/planner) with the shop's tools. The bill below it starts with "Meridian paid $0.00".
+2. [Attack the approvals](https://meridian.vernatun.workers.dev/rob-the-shop?attack=empty). Each verdict says who stopped you, AI Connect or the shop.
+3. [Try to fool your own AI](https://meridian.vernatun.workers.dev/rob-the-shop?attack=bottle) with an order hidden in a guide.
+4. [Reserve a kit that takes two people](https://meridian.vernatun.workers.dev/reservations#for-two), you and someone on a phone.
+5. [Look under the hood](https://meridian.vernatun.workers.dev/under-the-hood) at every request, tool call and check.
+
+Steps 1 and 3 use an AI. The free answers cover one of them, and without an AI a script can stand in. [For the TensorPass team](https://meridian.vernatun.workers.dev/for-tensorpass) has the same path with the reasons, what could be better in AI Connect, and what is not tested.
+
+![The thief's boat in front of a gate that has come down, with the server's refusal](docs/screenshots/robbery.png)
+
+Built with TanStack Start, shadcn/ui, Drizzle on Postgres, and MCP.
 
 ## Set up
 
@@ -26,14 +36,14 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 ## Try it
 
-| Page               | What to do there                                                          |
-| ------------------ | ------------------------------------------------------------------------- |
-| **Play**           | Pack a kit against your AI, or against a friend                           |
-| **Plan a kit**     | Watch your AI pack for a real path                                        |
-| **Rob us**         | Attack the shop, and see which check stops you                            |
-| **Shop**           | Search the instruments, by words or with your AI. The guides are here too |
-| **Under the hood** | See each request, tool call and check                                     |
-| **Reservations**   | See what is held for you, and reserve a kit that needs a second person    |
+| Page               | What to do there                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| **Play**           | Pack a kit against your AI, slip it a note with a hidden order, or send a friend a link to pack against you |
+| **Plan a kit**     | Watch your AI pack for a real path, then reserve the kit with a passkey                                     |
+| **Rob us**         | Attack the shop, and see which check stops you. Five of the six attacks need no AI                          |
+| **Shop**           | Search the instruments, by words or with your AI. The guides are here too                                   |
+| **Under the hood** | See each request, tool call and check                                                                       |
+| **Reservations**   | See what is held for you, and reserve a kit that needs a second person. Alone, rehearse both sides          |
 
 **With your AI:** install [AI Wallet](https://tensorpass.app/wallet), or sign in with OpenRouter in the connect window.
 
@@ -41,27 +51,19 @@ Conventions and workflow: [CLAUDE.md](CLAUDE.md). Decisions: [docs/decisions.md]
 
 **Without a model:** pack a kit and press **Play against fixed rules**. For the rest of the site, open **Plan a kit** and press **Try it with a scripted stand-in**. Fixed rules answer in place of a model, and every page says so. The SDK, the MCP server, the passkeys and the database are all real.
 
-Press **Pack my kit**, tap what you would take, and let your AI pack against you. Each instrument brings its points at every stop where it still works. Below the result, reserve either kit that suits today's forecast.
-
-Before your AI packs, **Slip it a note** hides an order in its sheet: one of three, or your own. After the night you see what it did with it. **Challenge a friend** gives you a link: they pack against your kit without an account or an AI, and **See what your friend gets** shows their side.
-
-![On a phone: the notes, a night after one, the result to send, and the friend's side](docs/screenshots/challenge.jpg)
-
-![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
-
-Then open **Plan a kit**, press **Plan my kit**, and reserve the kit with a passkey. Each path comes with a trip, and **Change the trip** opens what the AI is asked, the days and the limits. **Take the one-minute tour** on the home page leads through all of it. Then ask the assistant to:
+**Take the one-minute tour** on the home page leads through all of it. These are good questions for the assistant:
 
 - _Compare instruments for a river survey_
 - _Reserve the Night Compass_, then confirm with a passkey
 - _Cancel my reservation_
 
-Then try a kit that takes two people: under **Reservations**, press **Reserve it with someone** and let someone scan the code. Alone, press **Rehearse both sides here**, or open the link in a private window.
+![An instrument that stops at the steepest part of Mount Aragats, what that costs, and the points of both kits](docs/screenshots/test-night.jpg)
 
-Then open **Rob us** and attack the shop. You choose an attack, it goes to the real server, and you see which check stops it and what the server said. Five of the six attacks need no AI.
+![A planned kit on Mount Aragats: the path to the south summit, and the instruments to use at each stop](docs/screenshots/plan.png)
 
-![The thief's boat in front of a gate that has come down, with the server's refusal](docs/screenshots/robbery.png)
+![On a phone: packing by tapping, an instrument that stops in the cold, and the result](docs/screenshots/game-phone.jpg)
 
-A small strip below the header shows each request, tool call and check as it happens. Open **Under the hood** for all of them, and for the connection.
+![On a phone: the notes, a night after one, the result to send, and the friend's side](docs/screenshots/challenge.jpg)
 
 ## Where things are
 
@@ -82,6 +84,7 @@ One folder in [src/features](src/features) for each part of the shop:
 | [inspector](src/features/inspector)             | **Under the hood**                                                                |
 | [scripted-demo](src/features/scripted-demo)     | The scripted wallet, and the rules it answers by                                  |
 | [tour](src/features/tour)                       | The one-minute tour, and the doorways from the home page to the other demos       |
+| [for-tensorpass](src/features/for-tensorpass)   | The page for the TensorPass team, and the example for a site of one's own         |
 | [visitor](src/features/visitor)                 | Who asks, for the server: the cookie, the address and the rate limits             |
 | [visitor-ai](src/features/visitor-ai)           | Who answers, for the page: the visitor's AI, free answers or the script           |
 
@@ -214,11 +217,7 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 
 ## Notes on AI Connect 0.1.26
 
-Found while building, and not reported upstream.
+Three things that could be better are on the page [For the TensorPass team](src/features/for-tensorpass/data/findings.ts), each with a test. Two more to know when working on this code:
 
-- `useAiChat` and the ready-made chats do not expose token usage. `session.chat` returns it, so Under the hood shows tokens for the finder and the planner only.
-- `runConversation` takes no generation options, so a structured answer after a tool loop needs its own `session.chat`, or a session that adds them to the step without tools. Pass the history through `guard.forModel` to keep the tool results sealed.
-- The ready-made chat panel puts a `<header>` inside its dialog, which axe reports as a second banner. Our own chat does not.
-- Continuing a turn that failed after its tools ran is only in the ready-made chats. With `useAiChat`, the visitor asks again in their own words.
-- `useAiChat` files a kept conversation under its instructions, and tells apart signed-in accounts but not wallets. The scripted demo has instructions of its own, so a real wallet never goes on with what the rules said.
+- Pass the history through `guard.forModel` when a run is followed by a request of your own. It keeps the tool results sealed.
 - The client reads a sign-in's answer from the address when it is built, so the `signInCallback` page needs a layout without the site's own client.

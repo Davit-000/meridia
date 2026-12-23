@@ -131,6 +131,14 @@ _Avoid_: Hack, exploit
 One check that a **Reservation** has to pass. There are seven, two in the browser and five on the server.
 _Avoid_: Barrier, wall
 
+**Credit**:
+Whose work stopped an **Attack**: AI Connect's, the shop's, both, or the **Visitor**'s own AI. It follows what happened, and an **Attack** that nothing judged has none.
+_Avoid_: Badge, attribution
+
+**Finding**:
+Something that could be better in AI Connect, run by ourselves, with a test that passes only while it is true.
+_Avoid_: Bug report, complaint
+
 **Hidden order**:
 An instruction that a **Visitor** puts into a text to fool an AI: into a **Guide** on the page **Rob us**, or into the sheet of a **Duel**. It exists in their tab only.
 _Avoid_: Prompt injection, payload

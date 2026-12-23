@@ -3,6 +3,7 @@ import type {FC} from 'react';
 import {MonitorSmartphoneIcon} from 'lucide-react';
 
 import {SectionCard} from '#/components/common/section-card';
+import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {CLASS_KIT} from '#/features/second-approval/data/class-kit';
 import {SECOND_PERSON_ABOVE_USD} from '#/features/reservations/utils/kit';
@@ -23,6 +24,10 @@ export const KitForTwo: FC = () => (
           <MonitorSmartphoneIcon data-icon="inline-start" />
           Rehearse both sides here
         </Button>
+        <Text variant="small">
+          The shop checks your passkey and asks the second person. The approval
+          in between is AI Connect’s, good for this kit and for one use.
+        </Text>
       </div>
     }
   >

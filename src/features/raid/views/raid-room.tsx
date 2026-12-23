@@ -14,6 +14,7 @@ import {Button} from '#/components/ui/button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {useStockSuspenseQuery} from '#/features/catalog/queries/use-stock-suspense-query';
 import {ATTACKS, ATTACK_IDS, nextAttack} from '#/features/raid/data/attacks';
+import {creditOf} from '#/features/raid/data/credits';
 import {
   DEFENCES,
   FIRST_ON_SERVER,
@@ -75,6 +76,7 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
   const {title, plan, papers, before} = ATTACKS[attack];
   const from = attack === 'bottle' ? 0 : FIRST_ON_SERVER;
   const result = raid.phase === 'over' ? raid.result : undefined;
+  const credit = result && creditOf(result);
   const watch = raid.phase === 'sailing' ? raid.watch : undefined;
   const ends = new Map(log.map((end) => [end.attack, end.at]));
   const furthest = Math.max(-1, ...log.map(({at}) => defenceIndex(at)));
@@ -223,7 +225,13 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
         />
         <Text role="status" className="sr-only">
           {result
-            ? `${storyOf(result).title}. ${storyOf(result).lesson}`
+            ? [
+                `${storyOf(result).title}.`,
+                storyOf(result).lesson,
+                credit && `Stopped by ${credit.by}. ${credit.why}`,
+              ]
+                .filter(Boolean)
+                .join(' ')
             : raid.phase === 'sailing'
               ? 'The attack is under way.'
               : ''}

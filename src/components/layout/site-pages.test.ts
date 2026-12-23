@@ -24,7 +24,8 @@ describe('the marked entry of the menu', () => {
     expect(markedOn(path)).toEqual([name]);
   });
 
-  it('is none on a page that does not exist', () => {
+  it('is none on a page for a few readers, or one that does not exist', () => {
+    expect(markedOn('/for-tensorpass')).toEqual([]);
     expect(markedOn('/telescopes')).toEqual([]);
     expect(markedOn('/constructor')).toEqual([]);
   });

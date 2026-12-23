@@ -62,6 +62,12 @@ export const ApprovalCard: FC<ApprovalCardProps> = ({activity, title}) => {
       }
     >
       <Details call={call} />
+      {passkey ? (
+        <Text variant="small" className="pt-3">
+          AI Connect holds this call until you confirm. The shop’s server checks
+          your passkey.
+        </Text>
+      ) : null}
     </SectionCard>
   );
 };

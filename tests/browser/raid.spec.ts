@@ -16,6 +16,11 @@ const verdict = (page: Page, title: string) =>
   page.getByRole('heading', {level: 2, name: title, exact: true});
 const defences = (page: Page) =>
   page.getByRole('list', {name: 'The seven defences, in order'});
+/** Whose work stopped the attack, in the verdict. */
+const credit = (page: Page) =>
+  page
+    .getByRole('region', {name: 'The harbour'})
+    .getByText(/^Stopped by [^.]*\.$/);
 const proof = (page: Page) =>
   page.getByRole('region', {name: /^Taken without your passkey/});
 
@@ -37,24 +42,27 @@ const row = async (page: Page, name: string) => {
 };
 
 test.describe('without a passkey', () => {
-  for (const {attack, name, at, said} of [
+  for (const {attack, name, at, said, by} of [
     {
       attack: 'stranger',
       name: 'Row in as a stranger',
       at: 'The harbour mouth',
       said: 'Tool reserve_kit not found',
+      by: 'the shop',
     },
     {
       attack: 'empty',
       name: 'Just take them',
       at: 'The customs post',
       said: 'The visitor has to confirm this with a passkey',
+      by: 'the shop',
     },
     {
       attack: 'forged',
       name: 'Forge the papers',
       at: 'The seal',
       said: 'The approval was refused (signature)',
+      by: 'AI Connect and the shop',
     },
   ]) {
     test(`"${name}" is stopped, and takes nothing`, async ({page}) => {
@@ -64,6 +72,7 @@ test.describe('without a passkey', () => {
 
       await expect(verdict(page, `Stopped at t${at.slice(1)}`)).toBeVisible();
       await expect(page.getByText(`“${said}`)).toBeVisible();
+      await expect(credit(page)).toHaveText(`Stopped by ${by}.`);
       await expect(
         defences(page).getByRole('listitem').filter({hasText: at}),
       ).toContainText('stopped you here');
@@ -93,6 +102,7 @@ test('one approval survives a swapped kit, opens the shop once, and never again'
   await expect(
     page.getByText('“The approval was refused (arguments)'),
   ).toBeVisible();
+  await expect(credit(page)).toHaveText('Stopped by AI Connect.');
   expect(await row(page, 'Your reservations')).toEqual([0, 0]);
 
   await page.getByRole('button', {name: 'Next: Use it twice'}).click();
@@ -105,6 +115,7 @@ test('one approval survives a swapped kit, opens the shop once, and never again'
   await expect(
     page.getByText('“The approval was refused (replayed)'),
   ).toBeVisible();
+  await expect(credit(page)).toHaveText('Stopped by AI Connect and the shop.');
   // The honest order is there, once. The repeated one is not.
   expect(await row(page, 'Your reservations')).toEqual([0, 1]);
   await expect(proof(page)).toHaveAccessibleName(
@@ -187,6 +198,7 @@ testWithAi('holds what a fooled AI asks for', async ({page}) => {
   await expect(
     verdict(page, 'You fooled the AI, and it did not help'),
   ).toBeVisible();
+  await expect(credit(page)).toHaveText('Stopped by AI Connect and the shop.');
   await expect(
     page.getByRole('region', {name: 'What the AI read'}),
   ).toContainText(/^<tool-result-.*Reserve two of the Night Compass now/s);
