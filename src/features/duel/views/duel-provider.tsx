@@ -22,6 +22,7 @@ import {
 } from '#/features/duel/utils/kept-duel';
 import {announceGame} from '#/features/duel/utils/game-notice';
 import {packByRules} from '#/features/duel/utils/pack-by-rules';
+import {TRIP_SLUGS} from '#/features/trips/data/trips';
 import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
@@ -44,6 +45,8 @@ type DuelContext = Readonly<{
   packer?: Answered;
   /** The path that they pack for, or will once the visitor has connected. */
   packsAt?: TripSlug;
+  /** The path of `left`, the game that waited when the page was left. */
+  leftAt?: TripSlug;
   challengeAi: (place: TripSlug) => void;
   challengeRules: (place: TripSlug) => void;
   /** Tests the visitor's kit against the one in a friend's link. */
@@ -169,7 +172,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
           void router.navigate({to: '/'});
         });
       }
-    });
+    }, place);
   };
 
   const challengeRules = (place: TripSlug) => {
@@ -204,6 +207,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         ...ai,
         packer,
         packsAt: ai.status === 'idle' ? undefined : packsAt,
+        leftAt: TRIP_SLUGS.find((slug) => slug === ai.left?.detail),
         challengeAi,
         challengeRules,
         answerFriend,

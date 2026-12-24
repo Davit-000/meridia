@@ -55,7 +55,8 @@ export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
       <WaitingTime since={duel.startedAt} />
       <PlanOffer refusal={duel.refusal} />
       <LeftTask
-        left={kit.length > 0 ? duel.left : undefined}
+        // On another path, it would pack for the wrong one.
+        left={duel.leftAt === place && kit.length > 0 ? duel.left : undefined}
         onGoOn={() => duel.challengeAi(place)}
       >
         You wanted it to pack a kit before you signed in.

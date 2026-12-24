@@ -61,7 +61,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const chosen = useChosenPlace();
   const navigate = useNavigate();
   const packsAt = challenge ? undefined : duel.packsAt;
-  useStayAt(packsAt);
+  useStayAt(challenge ? undefined : (duel.packsAt ?? duel.leftAt));
   const asked = challenge?.place ?? packsAt ?? chosen;
   const game = duel.gameAt(asked, challenge !== undefined);
   // Against a friend, it belongs to exactly this challenge.

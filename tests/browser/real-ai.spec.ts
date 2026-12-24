@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test';
 
-import {expect, map, test} from './site';
+import {expect, map, openPage, test} from './site';
 import {connectStandIn, letItAnswer, signInWithoutPlan} from './stand-in-ai';
 
 const offer = (page: Page) =>
@@ -152,6 +152,57 @@ test.describe('what waited for an AI', () => {
 
     await page.getByRole('button', {name: 'Go on'}).click();
     await expect(page.getByRole('group', {name: 'Your Claude'})).toBeVisible();
+  });
+
+  test('is offered on its own path only', async ({page}) => {
+    await pack(page);
+    await page.getByRole('radio', {name: 'Hornisgrinde'}).click();
+    await page.getByRole('button', {name: 'Night Compass'}).click();
+    await send(page);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await connectStandIn(page, {kits: [['trail-barometer']], name: 'Claude'});
+    await page.reload({waitUntil: 'networkidle'});
+    const offered = page.getByText('Your AI is connected');
+    await expect(offered).toBeVisible();
+
+    // Both paths have a kit, and the AI was asked for one of them.
+    await page.getByRole('radio', {name: 'Mount Aragats'}).click();
+    await expect(
+      page.getByRole('button', {name: 'Now my Claude packs'}),
+    ).toBeEnabled();
+    await expect(offered).toHaveCount(0);
+
+    // It is not lost on the way.
+    await page.getByRole('radio', {name: 'Hornisgrinde'}).click();
+    await expect(offered).toBeVisible();
+    await page.getByRole('button', {name: 'Go on'}).click();
+    await expect(page.getByRole('group', {name: 'Your Claude'})).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('on Hornisgrinde');
+  });
+
+  test('is played on its own path when another was chosen since', async ({
+    page,
+  }) => {
+    await page.goto('/', {waitUntil: 'networkidle'});
+    await page.getByRole('radio', {name: 'Hornisgrinde'}).click();
+    await page.getByRole('button', {name: 'Pack my kit'}).click();
+    await page.getByRole('button', {name: 'Night Compass'}).click();
+    await page.getByRole('radio', {name: 'Mount Aragats'}).click();
+    await page.getByRole('button', {name: 'Summit Anemometer'}).click();
+    await send(page);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await openPage(page, 'Plan a kit');
+    await page.getByRole('radio', {name: 'Hornisgrinde'}).click();
+    await standIn(page).click();
+    await expect(page.getByRole('complementary')).toContainText(
+      'Scripted demo',
+    );
+    await openPage(page, 'Play');
+
+    await expect(page.getByRole('group', {name: 'The script'})).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('on Mount Aragats');
   });
 
   test('is forgotten when the visitor closes the window', async ({page}) => {
