@@ -1,7 +1,7 @@
 import type {FC, KeyboardEvent} from 'react';
 import type {CatalogFilters} from '#/features/catalog/utils/catalog-filters';
 
-import {useEffectEvent, useLayoutEffect} from 'react';
+import {useEffectEvent, useLayoutEffect, useRef} from 'react';
 import {SearchIcon, SparklesIcon, SquareIcon} from 'lucide-react';
 import {useNavigate} from '@tanstack/react-router';
 
@@ -22,7 +22,7 @@ type FinderFormProps = Readonly<{query?: string}>;
 export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
   const navigate = useNavigate();
   const answerer = useAnswerer();
-  const {start, stop, status, problem, refusal, left} = useVisitorAi({
+  const {start, stop, drop, status, problem, refusal, left} = useVisitorAi({
     name: 'search',
   });
 
@@ -35,12 +35,23 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
 
   const form = useAppForm({
     defaultValues: {description: query},
-    onSubmit: ({value}) => show({query: value.description.trim()}),
+    onSubmit: ({value}) => {
+      // An answer that comes later would replace this search.
+      drop();
+      return show({query: value.description.trim()});
+    },
   });
   // Another form in its place would take the focus from the button or the field
-  // that asked for the search.
-  const fillIn = useEffectEvent(() => form.reset({description: query}));
-  useLayoutEffect(() => fillIn(), [query]);
+  // that asked for the search. So this one starts afresh with each other query,
+  // also after a step back.
+  const shown = useRef(query);
+  const startAfresh = useEffectEvent(() => {
+    if (shown.current === query) return;
+    shown.current = query;
+    drop();
+    form.reset({description: query});
+  });
+  useLayoutEffect(() => startAfresh(), [query]);
 
   const findWithAi = () =>
     start(async (session, signal) => {

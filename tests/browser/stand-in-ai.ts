@@ -156,8 +156,15 @@ const REPLIES = `(replies, model) => {
   };
 }`;
 
-/** Puts a wallet in the page whose model gives these replies in a chat. */
-export const connectTalker = (page: Page, replies: ReadonlyArray<Reply>) =>
+/**
+ * Puts a wallet in the page whose model gives these replies in a chat. With
+ * `waits`, it waits for `letItAnswer` before each of them.
+ */
+export const connectTalker = (
+  page: Page,
+  replies: ReadonlyArray<Reply>,
+  {waits = false} = {},
+) =>
   page.addInitScript(`{
     const reply = (${REPLIES})(${JSON.stringify(replies)}, 'stand-in');
     const link = {
@@ -166,8 +173,12 @@ export const connectTalker = (page: Page, replies: ReadonlyArray<Reply>) =>
     };
     const detail = {
       isAIWallet: true, host: 'extension', onLink: () => () => {},
-      request: async (method, params, onEvent) => method === 'chat'
-        ? reply((delta) => onEvent?.({kind: 'text', delta})) : link,
+      request: async (method, params, onEvent) => {
+        if (method !== 'chat') return link;
+        if (${waits}) await new Promise((resolve) =>
+          window.addEventListener('test:answer', resolve, {once: true}));
+        return reply((delta) => onEvent?.({kind: 'text', delta}));
+      },
     };
     const announce = () =>
       window.dispatchEvent(new CustomEvent('aiwallet:announce', {detail}));
