@@ -36,7 +36,7 @@ test('reads the night out from a box that was there before', async ({page}) => {
   const heard = async () => {
     const texts = await Promise.all(
       before.map((box) =>
-        box!.evaluate((it) => (it.isConnected ? it.textContent : '')),
+        box.evaluate((it) => (it.isConnected ? it.textContent : '')),
       ),
     );
     return texts.join(' ');
