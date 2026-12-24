@@ -1,4 +1,6 @@
-import type {Locator} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+import type {Locator, Page} from '@playwright/test';
 
 import {
   ask,
@@ -10,46 +12,122 @@ import {
   testWithAi,
 } from './site';
 
-const start = {name: /one-minute tour/};
+const start = {name: /tour in three steps/};
+const tourOf = (page: Page) => page.getByRole('complementary', {name: 'Tour'});
 
-test('takes the tour only when asked, and ends it at any stop', async ({
+const SCREENS = [
+  ['a phone', {width: 390, height: 844}],
+  ['a small phone', {width: 390, height: 664}],
+  ['a laptop', {width: 1280, height: 720}],
+] as const;
+
+test('takes the tour only when asked, and ends it at any step', async ({
   page,
 }) => {
-  const tour = page.getByRole('complementary', {name: 'Tour'});
+  const tour = tourOf(page);
   await page.goto('/', {waitUntil: 'networkidle'});
   await expect(tour).toBeHidden();
 
   await page.getByRole('button', start).click();
   await expect(tour).toBeFocused();
-  await expect(tour).toContainText('1 of 5');
-  await tour.getByRole('button', {name: 'Next'}).click();
+  await expect(tour).toContainText('1 of 3');
   await page.reload();
-  await expect(tour).toContainText('2 of 5');
-
-  await tour.getByRole('link', {name: 'Open the planner'}).click();
-  await expect(page.getByRole('button', {name: 'Plan my kit'})).toBeVisible();
-  await tour.getByRole('button', {name: 'Next'}).click();
-  await tour.getByRole('link', {name: 'Show me that kit'}).click();
-  await expect(
-    page.getByRole('button', {name: 'Reserve it with someone'}),
-  ).toBeInViewport();
-  await tour.getByRole('button', {name: 'Next'}).click();
-  await tour.getByRole('link', {name: 'Open the harbour'}).click();
-  await expect(page.getByRole('heading', {level: 1})).toHaveText(
-    'Rob this shop',
-  );
-  await tour.getByRole('button', {name: 'Next'}).click();
-  await tour.getByRole('link', {name: 'Open Under the hood'}).click();
-  await expect(page.getByRole('heading', {level: 1})).toHaveText(
-    'Under the hood',
-  );
-  await tour.getByRole('button', {name: 'Finish'}).click();
+  await expect(tour).toContainText('1 of 3');
+  await tour.getByRole('button', {name: 'Leave the tour'}).click();
   await expect(tour).toBeHidden();
+});
 
-  await page.goto('/', {waitUntil: 'networkidle'});
-  await page.getByRole('button', start).click();
-  await tour.getByRole('button', {name: 'Skip the tour'}).click();
-  await expect(tour).toBeHidden();
+for (const [name, viewport] of SCREENS) {
+  testWithAi(`leads through three steps on ${name}`, async ({page}) => {
+    // Three pages, a passkey and a plan, one after the other.
+    testWithAi.slow();
+    await page.setViewportSize(viewport);
+    const tour = tourOf(page);
+    const panel = assistant(page);
+    /** All of it is on the screen, and it hides nothing of the step. */
+    const expectClear = async (button: Locator) => {
+      await expect(button).toBeInViewport({ratio: 1});
+      for (const own of await tour.locator('a, button').all()) {
+        await expect(own).toBeInViewport({ratio: 1});
+        const [inner, outer] = [
+          (await own.boundingBox())!,
+          (await tour.boundingBox())!,
+        ];
+        expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+        expect(inner.x + inner.width).toBeLessThanOrEqual(
+          outer.x + outer.width,
+        );
+      }
+      const notice = page.getByRole('complementary', {name: 'Scripted demo'});
+      const [strip, target, below] = [
+        (await tour.boundingBox())!,
+        (await button.boundingBox())!,
+        (await notice.boundingBox())!,
+      ];
+      expect(target.y).toBeGreaterThanOrEqual(strip.y + strip.height);
+      expect(target.y + target.height).toBeLessThanOrEqual(below.y);
+    };
+    await page.goto('/', {waitUntil: 'networkidle'});
+    await page.getByRole('button', start).click();
+
+    await tour.getByRole('button', {name: 'Ask the assistant'}).click();
+    await expect(panel.getByRole('textbox')).toHaveValue(
+      'Reserve the Night Compass',
+    );
+    await panel.getByRole('button', {name: 'Send'}).click();
+    await panel.getByRole('button', {name: 'Confirm with a passkey'}).click();
+    await expect(
+      panel.getByRole('region', {name: /^Reservation MR-/}),
+    ).toBeVisible();
+    await panel.getByRole('button', {name: 'Close'}).click();
+
+    const {violations} = await new AxeBuilder({page})
+      .include('[aria-label=Tour]')
+      .analyze();
+    expect(violations.map(({id}) => id)).toEqual([]);
+    await tour.getByRole('link', {name: 'Next'}).click();
+    await expect(tour).toContainText('2 of 3');
+    await expect(page).toHaveURL('/rob-the-shop?attack=swapped');
+    const swap = page.getByRole('button', {
+      name: 'Swap the cargo',
+      exact: true,
+    });
+    await expectClear(swap);
+    await swap.click();
+    await page.getByRole('button', {name: 'Skip', exact: true}).click();
+    await expect(
+      page.getByText('Stopped by AI Connect.', {exact: true}),
+    ).toBeVisible({
+      timeout: 30_000,
+    });
+
+    await tour.getByRole('link', {name: 'Next'}).click();
+    await expect(tour).toContainText('3 of 3');
+    const plan = page.getByRole('button', {name: 'Plan my kit'});
+    await expectClear(plan);
+    await plan.click();
+    await page.getByRole('button', {name: 'Show the kit now'}).click();
+    await expect(
+      page.getByRole('button', {name: 'Reserve this kit'}),
+    ).toBeVisible();
+    await tour.getByRole('button', {name: 'Finish'}).click();
+    await expect(tour).toBeHidden();
+  });
+}
+
+test('leads back to a step from another page', async ({page}) => {
+  const tour = tourOf(page);
+  await page.goto('/for-tensorpass', {waitUntil: 'networkidle'});
+  await page
+    .getByRole('main')
+    .getByRole('link', {name: 'Attack the approvals'})
+    .click();
+  await expect(tour).toContainText('2 of 3');
+  await expect(tour.getByRole('link', {name: 'Open Rob us'})).toHaveCount(0);
+
+  await openPage(page, 'Shop');
+  await tour.getByRole('link', {name: 'Open Rob us'}).click();
+  await expect(page).toHaveURL('/rob-the-shop?attack=swapped');
 });
 
 testWithAi('shows an example until something happens', async ({page}) => {

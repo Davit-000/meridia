@@ -21,6 +21,17 @@ import {FileChip} from '#/features/assistant/views/file-chip';
 /** A phone's keyboard has no other way to start a new line. */
 const typesOnGlass = () => window.matchMedia('(pointer: coarse)').matches;
 
+/** TensorPass counts each request, and one question can take several. */
+const freeWords = (free: AssistantChat['free']) => {
+  if (!free || free.ended) return null;
+  if (free.left === 1) {
+    return '1 free answer left. A question that looks something up takes more. ';
+  }
+  // TensorPass says how many are left with the first one.
+  const left = free.left === null ? '' : `${free.left} free answers left. `;
+  return `${left}One question can take several free answers. `;
+};
+
 type AssistantComposerProps = Readonly<{
   chat: AssistantChat;
   draft: AssistantDraft;
@@ -34,7 +45,6 @@ export const AssistantComposer: FC<AssistantComposerProps> = ({
 }) => {
   const picker = useRef<HTMLInputElement>(null);
   const empty = !text.trim() && files.items.length === 0;
-  const free = chat.free?.left;
 
   const submit = () => {
     if (empty || chat.busy || files.reading) return;
@@ -143,7 +153,7 @@ export const AssistantComposer: FC<AssistantComposerProps> = ({
         </Text>
       ) : null}
       <Text variant="small">
-        {typeof free === 'number' ? `${free} free answers left. ` : null}
+        {freeWords(chat.free)}
         AI features powered by{' '}
         <ExternalLink href="https://tensorpass.app">TensorPass</ExternalLink>
       </Text>

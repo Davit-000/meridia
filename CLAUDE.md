@@ -7,7 +7,7 @@ Demonstration shop for field measuring instruments. It exists to show AI Connect
 
 ## Stack
 
-One TanStack Start app, shaped like manzelia. Server functions are the API; routes under `src/routes/api` are only for callers that need a real URL.
+One TanStack Start app: a folder for each domain, and shadcn/ui for the interface. Server functions are the API; routes under `src/routes/api` are only for callers that need a real URL.
 
 | Path                          | Role                                                                         |
 | ----------------------------- | ---------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ A feature uses the folders it needs, and no others:
 
 - **Set up:** `pnpm install && pnpm env:init && pnpm exec playwright install chromium`
 - **Run:** `pnpm dev` (http://localhost:5173)
-- **Before done:** `pnpm check` (what CI runs: both builds, format, types, lint, tests, migrations, browser tests)
+- **Before done:** `pnpm check` (both builds, format, types, lint, tests, migrations, browser tests). CI also runs the server tests on Postgres, as below, and checks the commit messages
 - **One test:** `pnpm vitest run <file>`, or `pnpm build && pnpm build:cloudflare && pnpm test:e2e <file>`
 - **Server tests on Postgres:** `TEST_DATABASE_URL=<address> pnpm vitest run tests`. They empty that database
 - **Schema change:** edit `src/db/schema`, then `pnpm db:generate --name <change>`. PGlite applies migrations when the app starts, and `pnpm run deploy` applies them to Neon first. The code that is still online has to work with the new schema.
