@@ -38,6 +38,7 @@ type TripStageProps = Readonly<{
   /** The one thing to remember, after the lead. */
   promise?: string;
   weather?: MapWeather;
+  weatherLate?: boolean;
   show: StageShow;
   /** Another path cannot be chosen now. */
   busy: boolean;
@@ -64,6 +65,7 @@ export const TripStage: FC<TripStageProps> = ({
   lead,
   promise,
   weather,
+  weatherLate,
   show,
   busy,
   onChoose,
@@ -134,6 +136,7 @@ export const TripStage: FC<TripStageProps> = ({
         key={trip.slug}
         trip={trip}
         weather={weather}
+        weatherLate={weatherLate}
         scene={show.scene}
         className="top-1/2 left-1/2 w-[min(112%,25rem)] @3xl/page:w-[min(100%,48rem)] @6xl/page:top-[45%] @6xl/page:left-[calc(50%+14rem)] @6xl/page:w-[min(100cqw-30rem,var(--stage)*4/3)]"
         note={show.note}

@@ -32,7 +32,8 @@ export const SectionCard: FC<SectionCardProps> = ({
   const titleId = useId();
 
   return (
-    <Card role="region" aria-labelledby={titleId}>
+    // Takes the focus of a button in it that goes away: see `passFocusOn`.
+    <Card role="region" aria-labelledby={titleId} tabIndex={-1}>
       <CardHeader>
         <CardTitle>
           <Heading level={2} size="card" id={titleId}>

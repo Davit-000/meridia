@@ -4,6 +4,9 @@ import type {MapScene} from '#/features/trips/drawings/map-scene';
 import type {openReliefStage} from '#/features/trips/drawings/relief-stage';
 
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
+
+import {terrainQuery} from '#/features/trips/queries/terrain-query';
 
 type Stage = NonNullable<ReturnType<typeof openReliefStage>>;
 
@@ -17,6 +20,7 @@ export const useRelief = (
   trip: RealTrip,
   scene: MapScene,
 ) => {
+  const queryClient = useQueryClient();
   const stage = useRef<Stage | null>(null);
   const latest = useRef(scene);
   // The page draws the printed map again, with its names in their places.
@@ -25,13 +29,10 @@ export const useRelief = (
   useEffect(() => {
     const leaving = new AbortController();
     const open = async () => {
-      const [{openReliefStage}, {buildTerrain}, file] = await Promise.all([
+      const [{openReliefStage}, terrain] = await Promise.all([
         import('#/features/trips/drawings/relief-stage'),
-        import('#/features/trips/drawings/terrain'),
-        fetch(`/trips/${trip.slug}.bin`, {signal: leaving.signal}),
+        queryClient.query(terrainQuery(trip.slug)),
       ]);
-      if (!file.ok) return;
-      const terrain = buildTerrain(await file.arrayBuffer(), trip);
       if (leaving.signal.aborted || !map.current) return;
       const {matches: still} = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
@@ -66,7 +67,7 @@ export const useRelief = (
       stage.current?.close();
       stage.current = null;
     };
-  }, [map, trip]);
+  }, [map, trip, queryClient]);
 
   // Before the browser paints, since React has put the light on the flat map.
   useLayoutEffect(() => {

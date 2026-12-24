@@ -17,7 +17,7 @@ import {usePanelFocus} from '#/hooks/use-panel-focus';
  */
 export const TripPlanner: FC = () => {
   const screen = usePlannerScreen();
-  const {place, days, conditions, shown, working} = screen;
+  const {place, days, conditions, noForecast, shown, working} = screen;
   const map = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const {plan, skip, note, ...show} = useMapShow({
@@ -39,6 +39,7 @@ export const TripPlanner: FC = () => {
         title={`Watch an AI pack for ${place.called}`}
         lead="Your own AI, such as ChatGPT, Claude or Gemini, picks the kit. The shop checks it against the forecast. Meridian pays $0 and holds no AI key."
         weather={conditions}
+        weatherLate={!conditions && !noForecast}
         show={{...show, note: note ? <LightNote {...note} /> : null}}
         busy={working}
         onChoose={screen.choose}
@@ -53,7 +54,8 @@ export const TripPlanner: FC = () => {
           trip={place}
           days={days}
           conditions={conditions}
-          failed={screen.noForecast}
+          failed={noForecast}
+          onRetry={screen.readForecast}
         />
       </div>
     </div>
