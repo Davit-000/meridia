@@ -42,6 +42,33 @@ testWithAi('raises the printed map to the real terrain', async ({page}) => {
   await expect(summit).not.toHaveAttribute('transform', raised ?? '');
 });
 
+test('leaves the printed map as it was on a slow machine', async ({page}) => {
+  let timed = false;
+  await page.exposeFunction('noteTiming', () => (timed = true));
+  await page.addInitScript(() => {
+    // One picture is timed before the relief comes, and this one takes long.
+    WebGL2RenderingContext.prototype.drawElements = () => {};
+    WebGL2RenderingContext.prototype.readPixels = () => {
+      const end = performance.now() + 300;
+      while (performance.now() < end);
+      void (window as unknown as {noteTiming: () => void}).noteTiming();
+    };
+  });
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await expect.poll(() => timed).toBe(true);
+
+  await expect(map(page)).not.toHaveAttribute('data-relief');
+  const {x, y} = TRIPS.aragats.stops[0]!;
+  await expect(map(page).locator('[data-stop="0"]')).toHaveAttribute(
+    'transform',
+    `translate(${x} ${y})`,
+  );
+  // The path itself places the light on paper. Moved twice, it would leave it.
+  await expect(map(page).locator('[data-part="light"]')).not.toHaveAttribute(
+    'transform',
+  );
+});
+
 test('goes back to the printed map when the graphics are taken away', async ({
   page,
 }) => {

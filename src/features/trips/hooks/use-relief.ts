@@ -49,7 +49,8 @@ export const useRelief = (
             setLosses((count) => count + 1);
           },
         );
-        stage.current?.show(latest.current);
+        if (stage.current) stage.current.show(latest.current);
+        else setLosses((count) => count + 1);
       };
       raise();
       map.current
