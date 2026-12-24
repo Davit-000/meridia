@@ -1,15 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router';
-import {sql} from 'drizzle-orm';
 
-import {db} from '#/db/client.server';
-
+/**
+ * Whether the app answers. It leaves the database alone, which would never go
+ * to sleep under a watchdog. `/api/health/database` asks that one.
+ */
 export const Route = createFileRoute('/api/health')({
-  server: {
-    handlers: {
-      GET: async () => {
-        await db.execute(sql`select 1`);
-        return Response.json({status: 'ok'});
-      },
-    },
-  },
+  server: {handlers: {GET: () => Response.json({status: 'ok'})}},
 });

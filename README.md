@@ -105,6 +105,8 @@ Above $500, the passkey only sends a request. Someone else opens it on their pho
 - Each request counts as one free answer, as TensorPass describes its gateway in [its pull request 902](https://github.com/tensorpass/aiconnect/pull/902). One question to the assistant can take all three.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
 - The limit of $500 is for one kit, so two smaller ones need only a passkey each.
+- A passkey shows that a fooled AI did not make the order alone. It does not prove a person: the shop does not check who made the passkey, and whoever has the cookie can make a new one.
+- The stock is counted for each visitor, so two of them can reserve the same last unit. A real shop would share it.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
 - **Rob us** shows six fixed attacks on the approvals. It does not prove that there is no other way in.
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else, and so is a question that waits for an AI. Of attached files only the names are kept.

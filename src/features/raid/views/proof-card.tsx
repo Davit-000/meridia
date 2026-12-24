@@ -58,7 +58,7 @@ type ProofCardProps = Readonly<{result: RaidResult}>;
 /** The shop before and after the attack, both read from the server. */
 export const ProofCard: FC<ProofCardProps> = ({result}) => {
   const {loot, before, after, legs} = result;
-  const {own, stolen, unexplained, othersMoved} = proofOf(before, after, legs);
+  const {own, stolen, unexplained, alsoMoved} = proofOf(before, after, legs);
   const rows = [
     [
       `${instrumentBySlug(loot.slug)!.name}, in stock`,
@@ -76,7 +76,7 @@ export const ProofCard: FC<ProofCardProps> = ({result}) => {
           ? `Taken without your passkey: ${stolen.map(kitWords).join(', ')}`
           : 'Taken without your passkey: nothing'
       }
-      description="Read from the server right before the attack and right after it."
+      description="Read from the server right before the attack and right after it. The stock is counted for you alone."
       footer={
         own.length > 0 ? (
           <div className="flex flex-col gap-3">
@@ -112,10 +112,10 @@ export const ProofCard: FC<ProofCardProps> = ({result}) => {
           whether you know it.
         </Text>
       ) : null}
-      {othersMoved ? (
+      {alsoMoved ? (
         <Text variant="small" className="pt-3">
-          The stock also moved because someone else on the site reserved or
-          cancelled in this moment.
+          The stock also moved because a reservation of yours was cancelled or
+          ran out in this moment, in another tab for example.
         </Text>
       ) : null}
     </SectionCard>

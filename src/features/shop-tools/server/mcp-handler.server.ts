@@ -20,9 +20,9 @@ export const SERVER_CARD = {
 const createServer = () => {
   const {name, title, version} = SERVER_CARD;
   const server = new McpServer({name, title, version});
-  addCatalogTools(server);
-  addGuideTools(server);
   const visitorId = visitorIdOf();
+  addCatalogTools(server, visitorId);
+  addGuideTools(server);
   if (visitorId) addReservationTools(server, visitorId);
   return server;
 };

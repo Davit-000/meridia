@@ -15,6 +15,7 @@ import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
 import {searchCatalog} from '#/features/catalog/utils/search-catalog';
 import {ActiveFilters} from '#/features/catalog/views/active-filters';
 import {CatalogList} from '#/features/catalog/views/catalog-list';
+import {StockNotice} from '#/features/catalog/views/stock-notice';
 import {pageMeta} from '#/utils/page-meta';
 
 export const Route = createFileRoute('/_site/catalog')({
@@ -34,13 +35,17 @@ export const Route = createFileRoute('/_site/catalog')({
 function CatalogPage() {
   const filters = withoutEmpty(Route.useSearch());
   const {data: stock} = useStockSuspenseQuery();
-  const found = searchCatalog(filters, stock);
+  // Without the stock, everything is shown and nothing claimed about it.
+  const found = searchCatalog(
+    stock ? filters : {...filters, inStock: undefined},
+    stock ?? {},
+  );
 
   return (
     <>
       <PageHeader
         title="Shop"
-        description="Instruments for ridges, rivers and coasts. Nothing is charged: a reservation holds them for 48 hours."
+        description="Instruments for ridges, rivers and coasts. Nothing is charged: a reservation holds them for 48 hours. This is a demonstration, so each visitor has the whole stock to themselves."
         action={
           <TextLink to="/guides" className="self-start has-[>svg]:px-0">
             <BookOpenIcon data-icon="inline-start" />
@@ -58,6 +63,7 @@ function CatalogPage() {
       >
         <FinderForm key={filters.query} query={filters.query} />
         <ActiveFilters filters={filters} />
+        {stock ? null : <StockNotice />}
         <CatalogList instruments={found} stock={stock} />
       </PageSection>
     </>

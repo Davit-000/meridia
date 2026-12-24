@@ -47,7 +47,11 @@ const knownInstrument = (slug: string) => {
   );
 };
 
-export const addCatalogTools = (server: McpServer) => {
+/** `visitorId` is null for a caller without the cookie, such as a connector. */
+export const addCatalogTools = (
+  server: McpServer,
+  visitorId: string | null,
+) => {
   server.registerTool(
     TOOL.searchInstruments,
     {
@@ -60,7 +64,7 @@ export const addCatalogTools = (server: McpServer) => {
     },
     ({limit = 5, ...filters}) =>
       answer(async () => {
-        const stock = await readStock();
+        const stock = await readStock(visitorId);
         const found = searchCatalog(filters, stock);
         return {
           instruments: found
@@ -83,7 +87,10 @@ export const addCatalogTools = (server: McpServer) => {
     },
     ({slug}) =>
       answer(async () => ({
-        instrument: instrumentFacts(knownInstrument(slug), await readStock()),
+        instrument: instrumentFacts(
+          knownInstrument(slug),
+          await readStock(visitorId),
+        ),
         guides: guidesFor(slug).map(guideFacts),
       })),
   );
@@ -101,7 +108,7 @@ export const addCatalogTools = (server: McpServer) => {
     ({slugs}) =>
       answer(async () => {
         const items = [...new Set(slugs)].map(knownInstrument);
-        const stock = await readStock();
+        const stock = await readStock(visitorId);
         const least = (key: 'priceUsd' | 'weightGrams') =>
           items.reduce((a, b) => (b[key] < a[key] ? b : a)).slug;
         return {

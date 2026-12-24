@@ -1,6 +1,7 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 
+import {PasskeyResponseSchema} from '#/features/reservations/schemas/passkey-response-schema';
 import * as approvals from '#/features/reservations/server/approvals.server';
 import {visitorOnly} from '#/features/visitor/server/visitor-only';
 import {ToolInputs, TOOL} from '#/features/shop-tools/schemas/tool-schemas';
@@ -23,7 +24,7 @@ export const finishApproval = createServerFn({method: 'POST'})
   .validator(
     z.strictObject({
       approvalId: z.uuid(),
-      response: z.looseObject({id: z.string()}),
+      response: PasskeyResponseSchema,
     }),
   )
   .handler(({data, context}) =>

@@ -12,3 +12,5 @@ const source = env.DATABASE_URL
   : await import('#/db/pglite.server');
 
 export const db: PgDatabase<PgQueryResultHKT, typeof schema> = source.db;
+
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
