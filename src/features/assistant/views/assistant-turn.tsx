@@ -73,7 +73,8 @@ export const AssistantTurn: FC<AssistantTurnProps> = ({
             </Marker>
           ) : null}
           {turn.answer ? (
-            <Suspense>
+            // The words come first where the code is late.
+            <Suspense fallback={<PlainAnswer text={turn.answer} />}>
               <AnswerText
                 text={turn.answer}
                 streaming={live}

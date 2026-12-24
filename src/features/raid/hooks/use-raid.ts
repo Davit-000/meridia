@@ -9,7 +9,7 @@ import {useRef, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 
 import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
-import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {stockQuery} from '#/features/catalog/queries/use-stock-query';
 import {ATTACKS} from '#/features/raid/data/attacks';
 import {FIRST_ON_SERVER} from '#/features/raid/data/defences';
 import {
@@ -22,7 +22,7 @@ import {logRaid} from '#/features/raid/utils/raid-log';
 import {readAnswer} from '#/features/raid/utils/read-answer';
 import {runAttack} from '#/features/raid/utils/run-attack';
 import {voyageOf} from '#/features/raid/utils/voyage';
-import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
+import {reservationsQuery} from '#/features/reservations/queries/use-reservations-query';
 import {problemOf} from '#/features/shop-tools/utils/call-shop';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 import {Refusal} from '#/utils/refusal';
@@ -82,7 +82,6 @@ export const useRaid = ({sceneOf}: UseRaidOptions) => {
         queryClient.query({...stockQuery, staleTime: 0}),
         queryClient.query({...reservationsQuery, staleTime: 0}),
       ]);
-      if (!stock) throw new Error('The stock is unknown');
       return {stock, reservations};
     } catch (error) {
       console.warn('The shop did not tell what it holds:', error);

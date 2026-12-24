@@ -301,6 +301,18 @@ export const openReliefStage = (
     frame = requestAnimationFrame(tick);
   };
 
+  /** Puts back what `show` moved, to where the page had put it on the paper. */
+  const layFlat = () => {
+    trip.stops.forEach(({x, y}, index) => {
+      const flag = map.querySelector(`[data-stop="${index}"]`);
+      flag?.setAttribute('transform', `translate(${x} ${y})`);
+      flag?.querySelector('[data-part="pole"]')?.removeAttribute('d');
+    });
+    part('light')?.removeAttribute('transform');
+    part('beam')?.removeAttribute('d');
+    part('note')?.style.removeProperty('transform');
+  };
+
   measure();
   renderer.readTheme();
   aim();
@@ -315,6 +327,7 @@ export const openReliefStage = (
   }
   if (cost > TOO_SLOW_MS) {
     renderer.release();
+    layFlat();
     return null;
   }
   map.dataset.relief = 'on';
@@ -365,17 +378,6 @@ export const openReliefStage = (
     map.removeEventListener('pointermove', drag);
     canvas.removeEventListener('webglcontextlost', lose);
     delete map.dataset.relief;
-  };
-  /** Puts back what `show` moved, to where the page had put it on the paper. */
-  const layFlat = () => {
-    trip.stops.forEach(({x, y}, index) => {
-      const flag = map.querySelector(`[data-stop="${index}"]`);
-      flag?.setAttribute('transform', `translate(${x} ${y})`);
-      flag?.querySelector('[data-part="pole"]')?.removeAttribute('d');
-    });
-    part('light')?.removeAttribute('transform');
-    part('beam')?.removeAttribute('d');
-    part('note')?.style.removeProperty('transform');
   };
   const lose = (event: Event) => {
     // Only then does the browser give the graphics back when it can.

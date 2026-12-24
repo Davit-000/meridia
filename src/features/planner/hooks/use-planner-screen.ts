@@ -11,6 +11,7 @@ import {
   useStayAt,
 } from '#/features/trips/hooks/use-chosen-place';
 import {useConditionsQuery} from '#/features/trips/queries/use-conditions-query';
+import {hasFailed} from '#/integrations/query-client';
 
 /** The trip that is asked for, its forecast, and the plan on the map. */
 export const usePlannerScreen = () => {
@@ -35,7 +36,7 @@ export const usePlannerScreen = () => {
   const shown = run && (working || run.plan) ? run : undefined;
   const asked = shown?.trip ?? trip;
   const days = Number.isInteger(asked.days) && asked.days > 0 ? asked.days : 1;
-  const {data: conditions, isError} = useConditionsQuery(place.slug, days);
+  const forecast = useConditionsQuery(place.slug, days);
 
   return {
     form,
@@ -50,8 +51,9 @@ export const usePlannerScreen = () => {
     },
     place,
     days,
-    conditions,
-    noForecast: isError,
+    conditions: forecast.data,
+    noForecast: hasFailed(forecast),
+    readForecast: forecast.refetch,
     working,
     run,
     shown,

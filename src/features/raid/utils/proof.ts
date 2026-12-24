@@ -1,6 +1,6 @@
 import type {Stock} from '#/features/catalog/utils/search-catalog';
 import type {Leg} from '#/features/raid/utils/run-attack';
-import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
+import type {Reservation} from '#/features/reservations/queries/use-reservations-query';
 
 /** What the server said the shop and the visitor have, at one moment. */
 export type Holdings = Readonly<{

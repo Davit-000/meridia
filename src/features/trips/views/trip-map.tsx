@@ -27,6 +27,8 @@ export type MapFailure = Readonly<{
 type TripMapProps = Readonly<{
   trip: RealTrip;
   weather?: MapWeather;
+  /** The weather is on its way, so the names keep room for it. */
+  weatherLate?: boolean;
   scene: MapScene;
   /** Where the drawing lies in its place. The ground goes on around it. */
   className: string;
@@ -74,6 +76,7 @@ const Lamp: FC<{
 export const TripMap: FC<TripMapProps> = ({
   trip,
   weather: conditions,
+  weatherLate = false,
   scene,
   className,
   note,
@@ -175,6 +178,9 @@ export const TripMap: FC<TripMapProps> = ({
                   className="tabular-nums"
                 >
                   {stop.height} m{weather ? `, ${weather.coldestC} °C` : null}
+                  {weatherLate ? (
+                    <tspan className="invisible">, -10 °C</tspan>
+                  ) : null}
                 </text>
                 {out > 0 ? (
                   <text

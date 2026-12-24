@@ -1,9 +1,10 @@
 import {createFileRoute, useNavigate} from '@tanstack/react-router';
 import {z} from 'zod';
 
-import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {stockQuery} from '#/features/catalog/queries/use-stock-query';
 import {ATTACK_IDS} from '#/features/raid/data/attacks';
 import {RaidRoom} from '#/features/raid/views/raid-room';
+import {startReading} from '#/integrations/server-reading';
 import {pageMeta} from '#/utils/page-meta';
 
 const SearchSchema = z.object({
@@ -12,8 +13,7 @@ const SearchSchema = z.object({
 
 export const Route = createFileRoute('/_site/rob-the-shop')({
   validateSearch: SearchSchema,
-  loader: ({context}) =>
-    context.queryClient.query({...stockQuery, staleTime: 'static'}),
+  loader: ({context}) => startReading(context.queryClient, stockQuery),
   head: () => ({
     meta: pageMeta({
       title: 'Rob the shop',

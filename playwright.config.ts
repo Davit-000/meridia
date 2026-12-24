@@ -38,7 +38,7 @@ export default defineConfig({
     {
       name: 'cloudflare',
       use: {...chrome, baseURL: CLOUDFLARE},
-      testIgnore: 'node.spec.ts',
+      testIgnore: ['node.spec.ts', 'sleepy-shop.spec.ts'],
     },
   ],
   webServer: [

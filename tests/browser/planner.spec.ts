@@ -127,7 +127,7 @@ test('says so when there is no forecast', async ({page}) => {
   );
   await page.goto('/');
 
-  await expect(page.getByText('The forecast could not be read.')).toBeVisible();
+  await expect(page.getByText(/^Open-Meteo gave no forecast/)).toBeVisible();
   await expect(page.getByRole('row', {name: /South summit/})).toContainText(
     '3879 m',
   );

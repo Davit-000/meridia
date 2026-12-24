@@ -1,43 +1,43 @@
 import type {TripSlug} from '#/features/trips/data/trips';
 
 import {useEffect} from 'react';
-import {useHydrated} from '@tanstack/react-router';
+import {createIsomorphicFn} from '@tanstack/react-start';
+import {getCookie} from '@tanstack/react-start/server';
 import {createAtom, useSelector} from '@tanstack/react-store';
 
 import {TRIP_SLUGS} from '#/features/trips/data/trips';
 
-const KEY = 'meridian:place';
-const [FIRST] = TRIP_SLUGS;
+/**
+ * A cookie, so that the server knows it too. It would send the first path
+ * otherwise, and the page would show another map a moment later.
+ */
+const COOKIE = 'meridian_place';
+
+const placeNamed = (name: string | undefined) =>
+  TRIP_SLUGS.find((slug) => slug === name) ?? TRIP_SLUGS[0];
 
 const kept = () => {
-  try {
-    const place = sessionStorage.getItem(KEY);
-    return TRIP_SLUGS.find((slug) => slug === place) ?? FIRST;
-  } catch {
-    return FIRST;
-  }
+  const [, name] =
+    new RegExp(`(?:^|; )${COOKIE}=([^;]*)`).exec(document.cookie) ?? [];
+  return placeNamed(name);
 };
 
+/** The browser's own. The server has many visitors, and reads their cookies. */
 const placeAtom = createAtom<TripSlug>(
-  typeof window === 'undefined' ? FIRST : kept(),
+  typeof window === 'undefined' ? TRIP_SLUGS[0] : kept(),
 );
 
+const placeOf = createIsomorphicFn()
+  .server((_place: TripSlug) => placeNamed(getCookie(COOKIE)))
+  .client((place: TripSlug) => place);
+
 export const choosePlace = (place: TripSlug) => {
-  try {
-    sessionStorage.setItem(KEY, place);
-  } catch {
-    // Without storage, the choice lasts as long as the page.
-  }
+  document.cookie = `${COOKIE}=${place}; path=/; samesite=lax`;
   placeAtom.set(place);
 };
 
 /** The path that the visitor chose, for the game and for the planner. */
-export const useChosenPlace = () => {
-  const place = useSelector(placeAtom);
-  // The server knows of no choice, so the first render has none either.
-  const hydrated = useHydrated();
-  return hydrated ? place : FIRST;
-};
+export const useChosenPlace = () => placeOf(useSelector(placeAtom));
 
 /**
  * Chooses the path that an AI is at work on, for as long as its page is open. A

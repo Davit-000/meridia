@@ -1,10 +1,10 @@
 import type {FC} from 'react';
 import type {RaidResult} from '#/features/raid/utils/raid-story';
-import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
+import type {Reservation} from '#/features/reservations/queries/use-reservations-query';
 
-import {LoadingButton} from '#/components/common/loading-button';
 import {SectionCard} from '#/components/common/section-card';
 import {Text} from '#/components/common/text';
+import {Button} from '#/components/ui/button';
 import {
   Table,
   TableBody,
@@ -16,8 +16,9 @@ import {
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {activeOf, proofOf, unitsOf} from '#/features/raid/utils/proof';
 import {useCancelReservationMutation} from '#/features/reservations/mutations/use-cancel-reservation-mutation';
-import {useReservationsSuspenseQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
+import {useReservationsQuery} from '#/features/reservations/queries/use-reservations-query';
 import {kitLines} from '#/features/reservations/utils/kit';
+import {passFocusOn} from '#/utils/focus-heir';
 
 const kitWords = ({items}: Reservation) =>
   kitLines(items)
@@ -25,29 +26,27 @@ const kitWords = ({items}: Reservation) =>
     .join(', ');
 
 const OwnOrder: FC<Readonly<{made: Reservation}>> = ({made}) => {
-  const {data: now} = useReservationsSuspenseQuery();
-  const {mutate, isPending} = useCancelReservationMutation();
-  const active = now.some(
-    ({id, status}) => id === made.id && status === 'active',
-  );
+  const {data: now} = useReservationsQuery();
+  const {mutate} = useCancelReservationMutation();
+  const {status} = now?.find(({id}) => id === made.id) ?? made;
+  const active = status === 'active';
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <Text>
         {active
           ? `${made.id}, ${kitWords(made)}, is yours: you confirmed it with your passkey.`
-          : `${made.id} is cancelled, and ${kitWords(made)} is back on the shelf.`}
+          : `${made.id} is cancelled: ${kitWords(made)}.`}
       </Text>
       {active ? (
-        <LoadingButton
+        <Button
+          ref={passFocusOn}
           size="sm"
           variant="outline"
-          loading={isPending}
-          loadingLabel="Cancelling"
           onClick={() => mutate(made.id)}
         >
           Cancel it
-        </LoadingButton>
+        </Button>
       ) : null}
     </div>
   );

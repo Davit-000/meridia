@@ -1,7 +1,7 @@
 import {expect, it} from 'vitest';
 
 import type {Leg} from '#/features/raid/utils/run-attack';
-import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
+import type {Reservation} from '#/features/reservations/queries/use-reservations-query';
 
 import {proofOf} from '#/features/raid/utils/proof';
 

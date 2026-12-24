@@ -3,25 +3,27 @@ import {BookOpenIcon} from 'lucide-react';
 
 import {PageHeader} from '#/components/common/page-header';
 import {PageSection} from '#/components/common/page-section';
+import {SkeletonOf} from '#/components/common/skeleton-of';
 import {Text} from '#/components/common/text';
 import {TextLink} from '#/components/router/text-link';
 import {FinderForm} from '#/features/catalog/forms/finder-form/finder-form';
-import {
-  stockQuery,
-  useStockSuspenseQuery,
-} from '#/features/catalog/queries/use-stock-suspense-query';
+import {stockQuery} from '#/features/catalog/queries/use-stock-query';
 import {CatalogSearchSchema} from '#/features/catalog/schemas/catalog-filters-schema';
 import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
 import {searchCatalog} from '#/features/catalog/utils/search-catalog';
 import {ActiveFilters} from '#/features/catalog/views/active-filters';
-import {CatalogList} from '#/features/catalog/views/catalog-list';
-import {StockNotice} from '#/features/catalog/views/stock-notice';
+import {
+  CatalogList,
+  CatalogListWaiting,
+} from '#/features/catalog/views/catalog-list';
+import {FoundInstruments} from '#/features/catalog/views/found-instruments';
+import {StockCheck} from '#/features/catalog/views/stock-check';
+import {startReading} from '#/integrations/server-reading';
 import {pageMeta} from '#/utils/page-meta';
 
 export const Route = createFileRoute('/_site/catalog')({
   validateSearch: CatalogSearchSchema,
-  loader: ({context}) =>
-    context.queryClient.query({...stockQuery, staleTime: 'static'}),
+  loader: ({context}) => startReading(context.queryClient, stockQuery),
   head: () => ({
     meta: pageMeta({
       title: 'Shop',
@@ -34,12 +36,6 @@ export const Route = createFileRoute('/_site/catalog')({
 
 function CatalogPage() {
   const filters = withoutEmpty(Route.useSearch());
-  const {data: stock} = useStockSuspenseQuery();
-  // Without the stock, everything is shown and nothing claimed about it.
-  const found = searchCatalog(
-    stock ? filters : {...filters, inStock: undefined},
-    stock ?? {},
-  );
 
   return (
     <>
@@ -56,15 +52,35 @@ function CatalogPage() {
       <PageSection
         title="Catalog"
         aside={
-          <Text role="status" variant="muted">
-            {found.length} {found.length === 1 ? 'instrument' : 'instruments'}
-          </Text>
+          <div className="flex flex-wrap items-baseline justify-end gap-x-4">
+            <StockCheck />
+            <Text asChild variant="muted">
+              <div role="status">
+                <FoundInstruments
+                  filters={filters}
+                  fallback={<SkeletonOf>10 instruments</SkeletonOf>}
+                >
+                  {({length}) =>
+                    `${length} ${length === 1 ? 'instrument' : 'instruments'}`
+                  }
+                </FoundInstruments>
+              </div>
+            </Text>
+          </div>
         }
       >
-        <FinderForm key={filters.query} query={filters.query} />
+        <FinderForm query={filters.query} />
         <ActiveFilters filters={filters} />
-        {stock ? null : <StockNotice />}
-        <CatalogList instruments={found} stock={stock} />
+        <FoundInstruments
+          filters={filters}
+          fallback={
+            <CatalogListWaiting
+              instruments={searchCatalog({...filters, inStock: undefined}, {})}
+            />
+          }
+        >
+          {(found) => <CatalogList instruments={found} />}
+        </FoundInstruments>
       </PageSection>
     </>
   );

@@ -1,6 +1,7 @@
 import type {FC, KeyboardEvent} from 'react';
 import type {CatalogFilters} from '#/features/catalog/utils/catalog-filters';
 
+import {useEffectEvent, useLayoutEffect} from 'react';
 import {SearchIcon, SparklesIcon, SquareIcon} from 'lucide-react';
 import {useNavigate} from '@tanstack/react-router';
 
@@ -36,6 +37,10 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
     defaultValues: {description: query},
     onSubmit: ({value}) => show({query: value.description.trim()}),
   });
+  // Another form in its place would take the focus from the button or the field
+  // that asked for the search.
+  const fillIn = useEffectEvent(() => form.reset({description: query}));
+  useLayoutEffect(() => fillIn(), [query]);
 
   const findWithAi = () =>
     start(async (session, signal) => {

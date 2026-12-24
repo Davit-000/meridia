@@ -11,12 +11,12 @@ import {
   ItemTitle,
 } from '#/components/ui/item';
 import {MeasureScale} from '#/features/catalog/views/measure-scale';
-import {StockBadge} from '#/features/catalog/views/stock-badge';
+import {LiveStockBadge} from '#/features/catalog/views/stock-badge';
 import {formatBattery, formatPrice, formatWeight} from '#/utils/format';
 
-type CatalogItemProps = Readonly<{instrument: Instrument; left?: number}>;
+type CatalogItemProps = Readonly<{instrument: Instrument}>;
 
-export const CatalogItem: FC<CatalogItemProps> = ({instrument, left}) => {
+export const CatalogItem: FC<CatalogItemProps> = ({instrument}) => {
   const {slug, name, summary, measure} = instrument;
 
   return (
@@ -41,7 +41,7 @@ export const CatalogItem: FC<CatalogItemProps> = ({instrument, left}) => {
           {formatWeight(instrument.weightGrams)},{' '}
           {formatBattery(instrument.batteryHours).toLowerCase()}
         </Text>
-        <StockBadge slug={slug} left={left} />
+        <LiveStockBadge slug={slug} />
       </ItemContent>
     </Item>
   );

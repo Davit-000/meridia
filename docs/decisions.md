@@ -29,7 +29,8 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D25: Answers are read with patience, and failures say why](#d25--answers-are-read-with-patience-and-failures-say-why)
 - [D26: One visitor cannot spoil the shop for the others](#d26--one-visitor-cannot-spoil-the-shop-for-the-others)
 - [D27: Three steps, and the assistant comes first](#d27--three-steps-and-the-assistant-comes-first)
-- [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts)
+- [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts) (what fails to be read: D29)
+- [D29: One way to read each kind of data](#d29--one-way-to-read-each-kind-of-data)
 
 ---
 
@@ -368,6 +369,8 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 **Decided:** 2026-12-24
 
+**Status:** in force. The reservations are in the order in which they were made, and one that is cancelled keeps its place: see D29.
+
 **Decision.** The home page had become three things: the game, the planner and the whole catalog. Each step there was fine alone, but two entries of the menu led to the same page, the planner had no address, and links that said "Catalog" or "Plan a kit" opened the game. Now each entry has a page of its own, and each link leads where it says.
 
 | Entry          | Address           | What is there                                                           |
@@ -498,6 +501,8 @@ An attack that nothing judged gets no credit. The assistant's card for a passkey
 
 **Decided:** 2026-12-24
 
+**Status:** in force. The page with the reservations opens without the database too, and no page waits for it any more: see D29.
+
 **Decision.** Visitors are anonymous and **Rob us** invites them to break in, so what they share has to stand it. The stock is no longer shared, and everything that one visitor can ask, send or store has a limit.
 
 **The stock is counted for each visitor.** Everyone has the whole stock, less what they hold themselves. This holds on the pages, for the tools, for a reservation and for the kit of the visitor who asked a second person. Someone without the cookie sees all of it, and the database is not asked. The price is that visitors no longer compete for the last unit: two of them can reserve the same one, which only a demonstration can afford. Where a visitor holds the last units, the shop says that, and not "out of stock". Reservations wait for each other for each visitor now, and not for the whole shop.
@@ -571,6 +576,8 @@ Everything else stands under "If you have longer", in one line each. This replac
 
 **Decided:** 2026-12-24
 
+**Status:** in force. The error page is now for lost files and faults of the page only. What could not be read says so in its own place: see D29.
+
 **Decision.** An audit measured the site on a slowed phone, with files and graphics taken away, and by keyboard. What it found is fixed without a change to the rules of the game or of the approvals.
 
 **Measured** in Chromium with a graphics chip, before and after, as the median of five runs. The phone is 375x812, its processor slowed six times, on a line of 2 Mbit/s with 150 ms.
@@ -603,3 +610,71 @@ Everything else stands under "If you have longer", in one line each. This replac
 **Consequences:** most of the code at the start belongs to AI Connect, React and the router, so the home page became only a little lighter. A button that matters on the first screen needs the mark, and a new part that loads later goes through `later`.
 
 **Revisit if:** a real slow phone behaves differently. All of this was measured on a laptop.
+
+---
+
+## D29 — One way to read each kind of data
+
+**Decided:** 2026-12-24
+
+**Decision.** Each kind of data has one way to be read, and each says in its own place that it is late or that it failed. No page waits for the database. Before, a database that woke up held back three pages, a stock that could not be read counted as an answer, and a failed list of reservations replaced its whole page.
+
+| Data                               | How it is read                                                                                  | While it is late                          | When it fails                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| Of our server, for a page          | `startReading` in the loader, `useServerReading` in the part that shows it, inside `<Suspense>` | A skeleton of the same size, in that part | Words and **Try again** in that part                     |
+| Of our server, beside a page       | `useQuery` in the browser: the number in the header                                             | Nothing                                   | Nothing                                                  |
+| Of others: the forecast, the tools | `useQuery` in the browser, with room for it in the page that is sent                            | A skeleton of the same size               | Words and **Try again**, and the page goes on without it |
+| Files of the site: the ground      | `queryClient.query` with `staleTime: 'static'`, by what draws it                                | The printed map                           | The printed map                                          |
+| That changes while someone waits   | `useQuery` with `refetchInterval` and without retries: the next look is the second try          | Words                                     | Words, and it goes on asking                             |
+| Writes                             | `useMutation`                                                                                   | See below                                 | A message, and the page is as it was                     |
+
+**Our server: 150 ms, and then without it.** A loader waits that long. A database that is awake answers in less, and the page arrives in one piece. Otherwise the page is sent, and the answer follows in the same response. The server holds such an answer back until its skeleton was seen for about 300 ms, and React does the same after a link, so none only flashes up. A search engine still gets the whole page.
+
+**A failure is a result, and not an exception.** `useSuspenseQuery` throws it. The server cannot catch that, so the browser would draw the part again, report an error, and have nobody left to ask again. `useServerReading` waits for the first answer in the same way, and returns the query whatever came of it.
+
+**It stays failed until it is known.** TanStack Query calls a reading that failed `pending` again with the next try, which would turn an error into a skeleton and back. `hasFailed` looks at whether there is something to show.
+
+**Tries.** One more after a second, and then the page says so. It asks again by itself after 15 seconds, then later and later, only while it is looked at. Only a press on **Try again** shows that it is trying. A reading does not wait for a connection either: without one it fails at once.
+
+**A later reading that fails says nothing.** What was known stays, and is read again with the next reason. The server checks each write against its own stock, so nobody can act on an old number.
+
+**Writes.**
+
+| Write                         | Shown before the shop has answered? | Why                                                                                   |
+| ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------- |
+| Cancel a reservation          | Yes, and taken back when refused    | It only gives something up, and hardly ever fails. The stock still waits for the shop |
+| Reserve, ask a second person  | No                                  | A passkey and the server decide                                                       |
+| Approve or refuse for someone | No                                  | The answer counts once, and someone else relies on it                                 |
+| Withdraw a request            | No                                  | It can have been approved in the same moment                                          |
+
+After a reservation, the list and the stock change in one step from the server's answer. Then both are read again. When two are cancelled at once, only the last one reads, or the first would come back for a moment.
+
+**Pointing at something reads it**, for the pages of the site and for the paths on the map. For the database this is one small query, and the number in the header has woken it by then.
+
+**Nothing moves.** A skeleton holds the same parts as what replaces it, with sample words that nobody sees, so it has the same size at every width. The names on the map keep room for the temperature. The site's font is asked for at once, and Arial stands in for it with its width: before that, its arrival moved the page of the reservations by a tenth of the window. The reservations are in the order in which they were made, so that one does not jump away when it is cancelled.
+
+**The path that was chosen** is in a cookie and no longer in the tab. The server sent the first path after each new load, and a slow phone showed it for three seconds.
+
+**The focus.** A button that goes away with what it did gives the focus to the part around it: see `passFocusOn`.
+
+**Measured** on the build for Node, with a database that takes 1.5 s to wake.
+
+| What                                                               | Before         | After          |
+| ------------------------------------------------------------------ | -------------- | -------------- |
+| Shop, instrument, **Rob us**, reservations: first content          | 1.54 to 1.60 s | 0.2 s          |
+| The same with a database that is awake                             | 0.05 to 0.25 s | 0.06 to 0.17 s |
+| Layout shift, from another page to the shop, on a phone            | 0.49           | 0              |
+| Layout shift, the page of the reservations, on a laptop            | 0.11           | 0              |
+| Layout shift, the other pages                                      | up to 0.013    | 0              |
+| Requests of the instrument's page once it is there                 | 1              | 0              |
+| Requests in the first 1.5 s without a database                     | 2              | 4              |
+| Commits of React on the home page, for another path, while packing | 13, 4, 4       | 13, 4, 4       |
+| Code of the home page, compressed                                  | 374 KB         | 379 KB         |
+
+One run each, in Chromium on a laptop, so differences of some hundredths of a second mean nothing.
+
+![Late data on a phone, and what could not be read](screenshots/late-data.jpg)
+
+**Consequences:** a part that shows data of our server needs `<Suspense>` around it, and a skeleton. The error page has only one cause left, which is code that did not arrive or that broke, so its button still loads the whole page. The chosen path holds for all tabs now, until the browser is closed.
+
+**Revisit if:** TanStack Query can suspend without throwing a failure. `useServerReading` could then go.

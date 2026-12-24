@@ -15,6 +15,9 @@ import {
 /** Open-Meteo looks this many days ahead. */
 const LONGEST_FORECAST = 14;
 
+/** Longer than a slow line needs. After that the page goes on without it. */
+const PATIENCE_MS = 8000;
+
 const known = (values: ReadonlyArray<number | null>) =>
   values.filter((value) => value !== null);
 const lowest = (values: ReadonlyArray<number | null>) =>
@@ -24,7 +27,9 @@ const highest = (values: ReadonlyArray<number | null>) =>
 const tenths = (value: number) => Math.round(value * 10) / 10;
 
 const ask = async (address: string, search: Record<string, string>) => {
-  const response = await fetch(`${address}?${new URLSearchParams(search)}`);
+  const response = await fetch(`${address}?${new URLSearchParams(search)}`, {
+    signal: AbortSignal.timeout(PATIENCE_MS),
+  });
   if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
   return (await response.json()) as unknown;
 };

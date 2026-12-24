@@ -5,6 +5,9 @@ import {QueryObserver, queryOptions, useQuery} from '@tanstack/react-query';
 import {readOwnRequest} from '#/features/second-approval/server/approval-requests.functions';
 import {watchInterval} from '#/features/second-approval/utils/watch-interval';
 
+/** Until the shop has said how it stands. */
+const LOOK_MS = 5000;
+
 /**
  * How a request to a second person stands. It is read again until it is over,
  * and rests while the tab is hidden. Whoever comes back to it reads it at once.
@@ -15,8 +18,12 @@ export const ownRequestQuery = (id: string) =>
     queryFn: () => readOwnRequest({data: {id}}),
     staleTime: ({state: {data}}) =>
       data && data.state !== 'waiting' ? Infinity : 0,
-    refetchInterval: ({state: {data}}) =>
-      data?.state === 'waiting' ? watchInterval(data) : false,
+    // The next look is the second try.
+    retry: false,
+    refetchInterval: ({state: {data}}) => {
+      if (data === undefined) return LOOK_MS;
+      return data?.state === 'waiting' ? watchInterval(data) : false;
+    },
   });
 
 export type OwnRequest = NonNullable<

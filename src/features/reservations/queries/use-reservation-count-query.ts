@@ -1,8 +1,8 @@
-import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
+import type {Reservation} from '#/features/reservations/queries/use-reservations-query';
 
 import {useQuery} from '@tanstack/react-query';
 
-import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
+import {reservationsQuery} from '#/features/reservations/queries/use-reservations-query';
 
 const countActive = (reservations: ReadonlyArray<Reservation>) =>
   reservations.filter(({status}) => status === 'active').length;

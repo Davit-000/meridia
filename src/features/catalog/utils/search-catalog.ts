@@ -11,6 +11,20 @@ export const FULL_STOCK: Stock = Object.fromEntries(
   INSTRUMENTS.map(({slug, units}) => [slug, units]),
 );
 
+/** What is left once the server has said that these are reserved. */
+export const stockWithout = (
+  stock: Stock,
+  items: ReadonlyArray<Readonly<{slug: string; quantity: number}>>,
+): Stock => ({
+  ...stock,
+  ...Object.fromEntries(
+    items.map(({slug, quantity}) => [
+      slug,
+      Math.max(0, (stock[slug] ?? 0) - quantity),
+    ]),
+  ),
+});
+
 export const searchCatalog = (filters: CatalogFilters, stock: Stock) => {
   const {query, category, environment, batteryFree, inStock} = filters;
   const {maxPriceUsd = Infinity, maxWeightGrams = Infinity} = filters;

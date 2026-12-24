@@ -2,7 +2,7 @@ import type {FC} from 'react';
 import type {AttackId} from '#/features/raid/data/attacks';
 import type {HarbourScene} from '#/features/raid/drawings/harbour-scene';
 
-import {useCallback, useRef, useState} from 'react';
+import {Suspense, useCallback, useRef, useState} from 'react';
 import {useSelector} from '@tanstack/react-store';
 import {SailboatIcon} from 'lucide-react';
 
@@ -12,7 +12,7 @@ import {PageSection} from '#/components/common/page-section';
 import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
-import {useStockSuspenseQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {useStockQuery} from '#/features/catalog/queries/use-stock-query';
 import {FULL_STOCK} from '#/features/catalog/utils/search-catalog';
 import {StockNotice} from '#/features/catalog/views/stock-notice';
 import {ATTACKS, ATTACK_IDS, nextAttack} from '#/features/raid/data/attacks';
@@ -32,6 +32,7 @@ import {BottleWriter} from '#/features/raid/views/bottle-writer';
 import {CloserLook} from '#/features/raid/views/closer-look';
 import {HarbourStage} from '#/features/raid/views/harbour-stage';
 import {LimitsCard} from '#/features/raid/views/limits-card';
+import {RaidRoomWaiting} from '#/features/raid/views/raid-room-waiting';
 import {Passage} from '#/features/raid/views/passage';
 import {ProofCard} from '#/features/raid/views/proof-card';
 import {Verdict} from '#/features/raid/views/verdict';
@@ -48,9 +49,8 @@ type RaidRoomProps = Readonly<{
   onPick: (attack: AttackId) => void;
 }>;
 
-/** The thief's side of the shop: a plan, the way in, and what came of it. */
-export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
-  const {data: known} = useStockSuspenseQuery();
+const Room: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
+  const {data: known, refetch} = useStockQuery();
   // Without it the harbour is still drawn, but no attack would prove anything.
   const stock = known ?? FULL_STOCK;
   const log = useSelector(raidLogAtom);
@@ -207,7 +207,11 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
             ) : (
               <div className="flex w-full max-w-lg flex-col items-center gap-3 rounded-lg bg-background/85 p-4 text-center">
                 {trouble ? <ErrorAlert>{trouble}</ErrorAlert> : null}
-                {known ? null : <StockNotice />}
+                {known ? null : (
+                  <div className="w-full text-left">
+                    <StockNotice onRetry={refetch} />
+                  </div>
+                )}
                 <Button
                   disabled={!known || (attack === 'bottle' && !order.trim())}
                   onClick={go}
@@ -270,3 +274,11 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
     </>
   );
 };
+
+/** The thief's side of the shop: a plan, the way in, and what came of it. */
+export const RaidRoom: FC<RaidRoomProps> = (props) => (
+  // What there is to steal depends on what the visitor holds already.
+  <Suspense fallback={<RaidRoomWaiting />}>
+    <Room {...props} />
+  </Suspense>
+);

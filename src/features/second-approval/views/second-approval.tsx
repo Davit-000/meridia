@@ -3,12 +3,11 @@ import type {OwnRequest} from '#/features/second-approval/queries/use-own-reques
 
 import {useEffect, useRef} from 'react';
 import {useSelector} from '@tanstack/react-store';
-import {useQueryClient} from '@tanstack/react-query';
 import {useRouter} from '@tanstack/react-router';
 import {toast} from 'sonner';
 
 import {Dialog, DialogContent} from '#/components/ui/dialog';
-import {refreshShop} from '#/features/reservations/hooks/use-shop-refresh';
+import {useReadShopAgain} from '#/features/reservations/hooks/use-read-shop-again';
 import {useOwnRequestQuery} from '#/features/second-approval/queries/use-own-request-query';
 import {
   endRehearsal,
@@ -76,7 +75,7 @@ const useNotice = (request: OwnRequest | null | undefined, shown: boolean) => {
  * belongs to the site and not to a page, so a visitor can look around meanwhile.
  */
 export const SecondApproval: FC = () => {
-  const queryClient = useQueryClient();
+  const readShopAgain = useReadShopAgain();
   const {shown, id, rehearsal} = useSelector(harbourAtom);
   const {data: request} = useOwnRequestQuery(id);
   const reserved = request?.state === 'approved';
@@ -89,8 +88,8 @@ export const SecondApproval: FC = () => {
   }, [id]);
   // The shop wrote it on the other device's word, so no tool told this page.
   useEffect(() => {
-    if (reserved) refreshShop(queryClient);
-  }, [reserved, queryClient]);
+    if (reserved) readShopAgain();
+  }, [reserved, readShopAgain]);
   useEffect(() => {
     // Longer ago than the shop remembers.
     if (request === null) forgetRequest();

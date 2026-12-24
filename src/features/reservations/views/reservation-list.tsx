@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import type {Reservation} from '#/features/reservations/queries/use-reservations-suspense-query';
+import type {Reservation} from '#/features/reservations/queries/use-reservations-query';
 
 import {TicketIcon} from 'lucide-react';
 
@@ -18,10 +18,14 @@ type ReservationListProps = Readonly<{
   reservations: ReadonlyArray<Reservation>;
 }>;
 
+/** The shop sends what is held first, so one would jump away when cancelled. */
+const newestFirst = (reservations: ReadonlyArray<Reservation>) =>
+  reservations.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+
 export const ReservationList: FC<ReservationListProps> = ({reservations}) =>
   reservations.length > 0 ? (
     <div className="flex max-w-2xl flex-col gap-6">
-      {reservations.map((reservation) => (
+      {newestFirst(reservations).map((reservation) => (
         <ReservationCard key={reservation.id} reservation={reservation} />
       ))}
     </div>

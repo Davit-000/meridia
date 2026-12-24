@@ -21,7 +21,7 @@ One TanStack Start app: a folder for each domain, and shadcn/ui for the interfac
 | `src/components/router`       | `TextLink`, `ButtonLink`, `PlainLink` for `asChild`, `NavLink`               |
 | `src/components/*.tsx`        | What the router shows for an error, a missing page and a slow one            |
 | `src/integrations/ai-connect` | What any site could use with AI Connect. It knows nothing of the shop        |
-| `src/integrations/*.ts`       | The setup of TanStack Form and TanStack Query                                |
+| `src/integrations/*.ts`       | The setup of TanStack Form and TanStack Query, and how a page reads (D29)    |
 | `src/hooks`, `src/utils`      | Hooks, and functions without React, that belong to no domain                 |
 | `src/db`                      | Drizzle schema and client; migrations in `drizzle/`                          |
 | `src/generated`               | Generated and not committed: route tree                                      |
@@ -46,6 +46,7 @@ A feature uses the folders it needs, and no others:
 - **Components first.** Features and routes use `components/ui`, `common` and `router`. Lint rejects plain HTML that a component covers (`p`, `h2`, `ul`, `button`, `table`, …). `div` and `section` are for layout.
 - **New building blocks** go to `common`, made from shadcn parts, `cva` variants and `Slot`. Edit `components/ui` only for a deliberate design change.
 - **`className` is for layout.** Looks come from variants and from the theme in `src/styles.css`.
+- **Data** is read as D29 says for its kind. What is late gets a `SkeletonOf` the same size, and what failed a `FailedReading`, in its own place.
 - **Widths** follow the page and not the window, since the open assistant takes some of it: use `@3xl/page:` and not `md:`.
 - **Layers** import downwards only: routes, features, components, then db, hooks, integrations and utils. Lint checks this, for lazy imports too.
 

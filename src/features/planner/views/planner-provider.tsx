@@ -92,7 +92,7 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
         const [{planKit}, conditions] = await Promise.all([
           import('#/features/planner/utils/plan-kit'),
           inTime(
-            queryClient.fetchQuery(conditionsQuery(trip.place, trip.days)),
+            queryClient.query(conditionsQuery(trip.place, trip.days)),
             FORECAST_MS,
           ),
         ]);

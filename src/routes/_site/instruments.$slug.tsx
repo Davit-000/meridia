@@ -14,17 +14,15 @@ import {
 } from '#/components/ui/card';
 import {AskButton} from '#/features/assistant/views/ask-button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
-import {
-  stockQuery,
-  useStockSuspenseQuery,
-} from '#/features/catalog/queries/use-stock-suspense-query';
+import {stockQuery} from '#/features/catalog/queries/use-stock-query';
 import {InstrumentFacts} from '#/features/catalog/views/instrument-facts';
 import {MeasureScale} from '#/features/catalog/views/measure-scale';
-import {StockBadge} from '#/features/catalog/views/stock-badge';
-import {StockNotice} from '#/features/catalog/views/stock-notice';
+import {LiveStockBadge} from '#/features/catalog/views/stock-badge';
 import {guidesFor} from '#/features/guides/data/guides';
 import {GuideList} from '#/features/guides/views/guide-list';
-import {ReserveKitButton} from '#/features/reservations/views/reserve-kit-button';
+import {reservationsQuery} from '#/features/reservations/queries/use-reservations-query';
+import {InstrumentOffer} from '#/features/reservations/views/instrument-offer';
+import {startReading} from '#/integrations/server-reading';
 import {formatPrice} from '#/utils/format';
 import {pageMeta} from '#/utils/page-meta';
 
@@ -32,7 +30,7 @@ export const Route = createFileRoute('/_site/instruments/$slug')({
   loader: async ({context, params}) => {
     const instrument = instrumentBySlug(params.slug);
     if (!instrument) throw notFound();
-    await context.queryClient.query({...stockQuery, staleTime: 'static'});
+    await startReading(context.queryClient, stockQuery, reservationsQuery);
     return instrument;
   },
   head: ({loaderData}) => ({
@@ -45,9 +43,7 @@ export const Route = createFileRoute('/_site/instruments/$slug')({
 
 function InstrumentPage() {
   const instrument = Route.useLoaderData();
-  const {data: stock} = useStockSuspenseQuery();
   const {slug, name} = instrument;
-  const left = stock?.[slug];
   const guides = guidesFor(slug);
 
   return (
@@ -68,18 +64,11 @@ function InstrumentPage() {
               <Text variant="price">{formatPrice(instrument.priceUsd)}</Text>
             </CardTitle>
             <CardAction>
-              <StockBadge slug={slug} left={left} />
+              <LiveStockBadge slug={slug} />
             </CardAction>
           </CardHeader>
-          <CardContent className="empty:hidden">
-            {/* Another instrument's page starts afresh. */}
-            <ReserveKitButton
-              key={slug}
-              items={[{slug, quantity: 1}]}
-              label="Reserve one"
-              outOfStock={!left}
-            />
-            {stock ? null : <StockNotice />}
+          <CardContent>
+            <InstrumentOffer slug={slug} />
           </CardContent>
           <CardFooter>
             <AskButton

@@ -1,6 +1,7 @@
 import type {QueryClient} from '@tanstack/react-query';
 
-import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {useMutation} from '@tanstack/react-query';
+import {toast} from 'sonner';
 
 import {ownRequestQuery} from '#/features/second-approval/queries/use-own-request-query';
 import {withdrawRequest} from '#/features/second-approval/server/approval-requests.functions';
@@ -12,9 +13,11 @@ export const withdraw = async (queryClient: QueryClient, id: string) => {
   queryClient.setQueryData(queryKey, await withdrawRequest({data: {id}}));
 };
 
-export const useWithdrawRequestMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => withdraw(queryClient, id),
+export const useWithdrawRequestMutation = () =>
+  useMutation({
+    mutationFn: (id: string, {client}) => withdraw(client, id),
+    onError: () =>
+      toast.error(
+        'The shop did not answer, so the request may still wait. Try again.',
+      ),
   });
-};

@@ -1,5 +1,6 @@
 import type {FC} from 'react';
 
+import {useRef} from 'react';
 import {createAtom, useSelector} from '@tanstack/react-store';
 
 import {
@@ -12,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '#/components/ui/alert-dialog';
+import {focusHeirOf} from '#/utils/focus-heir';
 
 type Question = Readonly<{
   title: string;
@@ -45,10 +47,25 @@ export const confirm = (question: Question) => {
 
 export const ConfirmDialog: FC = () => {
   const {question, open} = useSelector(askedAtom);
+  /** Asks for the focus back, and what takes it if this is gone by then. */
+  const asker = useRef<{element: Element | null; heir: HTMLElement | null}>(
+    null,
+  );
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && settle(false)}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onOpenAutoFocus={() => {
+          const {activeElement: element} = document;
+          asker.current = {element, heir: focusHeirOf(element)};
+        }}
+        onCloseAutoFocus={(event) => {
+          // What was confirmed can have taken away the button that asked.
+          if (asker.current?.element?.isConnected) return;
+          event.preventDefault();
+          asker.current?.heir?.focus({preventScroll: true});
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{question?.title}</AlertDialogTitle>
           <AlertDialogDescription>

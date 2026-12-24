@@ -37,6 +37,7 @@ import {LightNote} from '#/features/trips/views/light-note';
 import {StopsTable} from '#/features/trips/views/stops-table';
 import {TripStage} from '#/features/trips/views/trip-stage';
 import {FreeHint} from '#/features/visitor-ai/views/free-hint';
+import {hasFailed} from '#/integrations/query-client';
 import {usePanelFocus} from '#/hooks/use-panel-focus';
 import {formatDay} from '#/utils/format';
 
@@ -74,7 +75,9 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const trip = TRIPS[asked];
   const place = trip.slug;
   const {days} = trip.brief;
-  const {data: conditions, isError} = useConditionsQuery(place, days);
+  const forecast = useConditionsQuery(place, days);
+  const {data: conditions} = forecast;
+  const noForecast = hasFailed(forecast);
 
   // While they pack, so that the night does not wait for its code.
   const packs = screen === 'pack' || challenge !== undefined;
@@ -137,6 +140,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
         trip={trip}
         {...words}
         weather={night ? night.weather : conditions}
+        weatherLate={!night && !conditions && !noForecast}
         show={
           night
             ? {
@@ -224,7 +228,8 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
             trip={trip}
             days={days}
             conditions={conditions}
-            failed={isError}
+            failed={noForecast}
+            onRetry={forecast.refetch}
           />
         )}
       </div>
