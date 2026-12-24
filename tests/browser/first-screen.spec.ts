@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 
 import {
   ask,
@@ -24,6 +24,17 @@ const expectFirstScreen = async (page: Page) => {
   for (const part of [title(page), paths(page), map(page), play(page)]) {
     await expect(part).toBeInViewport({ratio: 1});
   }
+};
+
+/** The notice of the script lies over the lower edge of the window. */
+const expectAboveNotice = async (page: Page, button: Locator) => {
+  await expect(button).toBeInViewport({ratio: 1});
+  const notice = page.getByRole('complementary', {name: 'Scripted demo'});
+  const [above, over] = [
+    (await button.boundingBox())!,
+    (await notice.boundingBox())!,
+  ];
+  expect(above.y + above.height).toBeLessThanOrEqual(over.y);
 };
 
 /** Where the map is on the page, which must not change during a plan. */
@@ -90,20 +101,30 @@ testWithAi.describe('in Safari on a phone', () => {
 
   testWithAi('keeps the button clear of the notice', async ({page}) => {
     await page.goto('/', {waitUntil: 'networkidle'});
-    await expect(play(page)).toBeInViewport({ratio: 1});
+    await expectAboveNotice(page, play(page));
     await openPlanner(page);
     await expect(plan(page)).toBeInViewport({ratio: 1});
     await plan(page).click();
     await page.getByRole('button', {name: 'Show the kit now'}).click();
 
     const reserve = page.getByRole('button', {name: 'Reserve this kit'});
-    await expect(reserve).toBeInViewport({ratio: 1});
-    const notice = page.getByRole('complementary', {name: 'Scripted demo'});
-    const [button, over] = [
-      await reserve.boundingBox(),
-      await notice.boundingBox(),
-    ];
-    expect(button!.y + button!.height).toBeLessThanOrEqual(over!.y);
+    await expectAboveNotice(page, reserve);
+  });
+});
+
+testWithAi.describe('on a phone with the tour', () => {
+  testWithAi.use({viewport: {width: 375, height: 812}});
+
+  testWithAi('still has room for the button of the game', async ({page}) => {
+    await page.goto('/', {waitUntil: 'networkidle'});
+    await page.getByRole('button', {name: /Take the tour/}).click();
+    const tour = page.getByRole('complementary', {name: 'Tour'});
+    await expect(tour).toContainText('1 of 3');
+
+    await expect(page.getByText('No AI can reserve')).toBeInViewport({
+      ratio: 1,
+    });
+    await expectAboveNotice(page, play(page));
   });
 });
 

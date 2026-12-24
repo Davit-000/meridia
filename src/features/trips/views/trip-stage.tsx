@@ -126,7 +126,8 @@ export const TripStage: FC<TripStageProps> = ({
         'relative -mx-4.5 -mt-3 md:-mx-10 @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)',
         night
           ? 'h-[clamp(14rem,100svh-35.5rem,34rem)] @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)]'
-          : 'h-[clamp(14rem,100svh-37rem,34rem)] @3xl/page:h-[clamp(15rem,100svh-33.5rem,40rem)]',
+          : // In a low window too, so that the button below stays on the screen.
+            'h-[clamp(12.75rem,100svh-37rem,34rem)] @3xl/page:h-[clamp(13.5rem,100svh-33.5rem,40rem)]',
       )}
     >
       <TripMap
