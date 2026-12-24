@@ -442,3 +442,38 @@ An attack that nothing judged gets no credit. The assistant's card for a passkey
 **Consequences:** `AbortSignal.any` is added to a browser that lacks it, since AI Connect calls it in every guarded chat.
 
 **Revisit if:** real models have been tried, or AI Connect fits a schema to its provider.
+
+---
+
+## D26 — One visitor cannot spoil the shop for the others
+
+**Decided:** 2026-12-24
+
+**Decision.** Visitors are anonymous and **Rob us** invites them to break in, so what they share has to stand it. The stock is no longer shared, and everything that one visitor can ask, send or store has a limit.
+
+**The stock is counted for each visitor.** Everyone has the whole stock, less what they hold themselves. This holds on the pages, for the tools, for a reservation and for the kit of the visitor who asked a second person. Someone without the cookie sees all of it, and the database is not asked. The price is that visitors no longer compete for the last unit: two of them can reserve the same one, which only a demonstration can afford. Where a visitor holds the last units, the shop says that, and not "out of stock". Reservations wait for each other for each visitor now, and not for the whole shop.
+
+**An approval is spent with the reservation.** Both happen in one transaction, so a kit that is refused for its price, its stock or the number of reservations gives the approval back. The approval is still judged first, so an attack on **Rob us** gets the same answer as before. The page asks the passkey again for each new try, as it did.
+
+**What is stored has an end.**
+
+- A reservation that is over stays in the list for a week and is then deleted, the next time anyone reserves. Of one visitor, no more is kept than the 20 that the list shows. An active one is never deleted.
+- Of a passkey's answer only known fields of a limited length are read, and only known transports are kept.
+- A visitor has five passkeys at most. The sixth takes the place of all five, since a visitor is one browser and has lost the others. The newest always works, so nobody is locked out.
+
+**What is asked has a limit.**
+
+- 120 requests a minute for a visitor and 600 for their address, counted apart for writes and tools, for reading, and for watching a request. The first 64 bits of an IPv6 address count as one, since a caller chooses the rest. A cookie can be made up, so the address counts whatever cookies come from it. A visitor who is stopped uses up nothing of what others in the room have.
+- When too many callers are remembered, the oldest is forgotten, and not everyone.
+- A body above 64 KB is refused before it is read to its end. So is a list of several calls to the MCP server: the versions of the protocol that we publish have none.
+- A refusal of a server function is a 429 with `Retry-After`.
+
+**The database may sleep, fill up or be away.** The catalog, the instruments and **Rob us** open without it. They say that the stock is unknown and offer no reservation and no attack. `/api/health` does not ask the database. `/api/health/database` does, once an hour while all is well. The errors of the database go to the log, and a browser gets one fixed sentence.
+
+**What a passkey proves.** This corrects D3 and D16, which say that it shows that someone is there. It shows that a passkey of this visitor signed exactly this call. Software can play the device, since we do not ask who made it, and whoever has the cookie can make a new passkey. No text that an AI reads can do either, and a fooled AI is what the approval is there against.
+
+**No old passkey for a new one.** Asking a visitor for the passkey they have before they add another would stop someone who has only the cookie. It would also lock out everyone who lost theirs, and the shop cannot tell the two apart without an account.
+
+**Consequences:** the limits are still counted by each instance, and a Worker can only refuse a request that has already been counted against the plan. So someone who tries hard enough can still use up a free plan for a day. Any visitor who reads their reservations still wakes the database.
+
+**Revisit if:** the free plans run out. Cloudflare's rate limiting binding counts for a whole location instead of an instance, and would take the place of `CallerLimiter`.

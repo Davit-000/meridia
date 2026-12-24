@@ -20,7 +20,7 @@ test('closes the database when it is told to stop', async () => {
   });
   try {
     await expect(async () => {
-      const health = await fetch('http://localhost:5192/api/health');
+      const health = await fetch('http://localhost:5192/api/health/database');
       expect(health.ok).toBe(true);
     }).toPass();
     // Postgres removes this file last, once everything is on the disk.

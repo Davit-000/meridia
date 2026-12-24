@@ -42,7 +42,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node server.prod.mjs',
-      url: `${NODE}/api/health`,
+      url: `${NODE}/api/health/database`,
       env: {
         ...env,
         PORT: '5190',
@@ -53,7 +53,7 @@ export default defineConfig({
     },
     {
       command: 'node tests/support/cloudflare-host.ts',
-      url: `${CLOUDFLARE}/api/health`,
+      url: `${CLOUDFLARE}/api/health/database`,
       env,
     },
   ],

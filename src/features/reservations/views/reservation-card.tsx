@@ -19,7 +19,7 @@ export const ReservationCard: FC<ReservationCardProps> = ({reservation}) => {
   const cancel = async () => {
     const confirmed = await confirm({
       title: `Cancel reservation ${id}?`,
-      description: 'Its units go back on the shelf for others to reserve.',
+      description: 'Its units go back on the shelf.',
       confirmLabel: 'Cancel reservation',
       cancelLabel: 'Keep it',
     });

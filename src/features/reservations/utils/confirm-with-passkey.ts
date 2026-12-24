@@ -58,6 +58,11 @@ const confirm = async (items: ReadonlyArray<KitItem>) => {
     return await askAndCheck(items);
   } catch (error) {
     if (error instanceof Refusal) throw error;
+    if (error instanceof Response && error.status === 429) {
+      throw new Refusal(
+        `That was too often in a minute. Nothing was reserved. Try again in ${error.headers.get('Retry-After') ?? 60} seconds.`,
+      );
+    }
     console.warn('Approval failed:', error);
     throw new Refusal('The shop did not answer. Nothing was reserved.');
   }

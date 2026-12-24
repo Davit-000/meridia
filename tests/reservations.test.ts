@@ -1,7 +1,8 @@
-import {sql} from 'drizzle-orm';
+import {eq, sql} from 'drizzle-orm';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {db} from '#/db/client.server';
+import {reservation} from '#/db/schema/reservations';
 import {readStock} from '#/features/catalog/server/stock.server';
 import {
   cancelReservation,
@@ -12,10 +13,21 @@ import {
 import {emptyDb} from './support/db';
 
 const HOLD_MS = 48 * 60 * 60 * 1000;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** There are five, and two of them cost less than what one visitor may spend. */
 const tideGauges = (quantity: number) => [{slug: 'tide-gauge-mini', quantity}];
-const tideGaugesLeft = async () => (await readStock())['tide-gauge-mini'];
+const tideGaugesLeft = async (visitorId: string | null = 'ana') =>
+  (await readStock(visitorId))['tide-gauge-mini'];
+
+/**
+ * On a server, two calls at once both need an open connection. The first would
+ * else be done before the second has one.
+ */
+const bothConnected = () => {
+  const sleep = sql`select pg_sleep(0.05)`;
+  return Promise.all([db.execute(sleep), db.execute(sleep)]);
+};
 
 beforeEach(emptyDb);
 afterEach(() => void vi.useRealTimers());
@@ -31,20 +43,38 @@ describe('reserving', () => {
       status: 'active',
       totals: {priceUsd: 180, weightGrams: 264},
     });
-    expect((await readStock())['night-compass']).toBe(22);
+    expect((await readStock('ana'))['night-compass']).toBe(22);
     expect(await listReservations('ana')).toEqual([made]);
   });
 
-  it('gives the last units to one of two visitors who ask at once', async () => {
-    // On a server, both need an open connection. The first would else be done
-    // before the second has one.
-    const sleep = sql`select pg_sleep(0.05)`;
-    await Promise.all([db.execute(sleep), db.execute(sleep)]);
+  it('takes nothing from the stock of another visitor', async () => {
+    for (const quantity of [2, 2, 1])
+      await reserve('ana', tideGauges(quantity));
 
-    await reserve('cem', tideGauges(2));
+    expect(await tideGaugesLeft('ana')).toBe(0);
+    expect(await tideGaugesLeft('ben')).toBe(5);
+    expect(await tideGaugesLeft(null)).toBe(5);
+    expect((await reserve('ben', tideGauges(2))).status).toBe('active');
+  });
+
+  it('says who holds the last units, and that it is not the shop', async () => {
+    for (const quantity of [2, 2]) await reserve('ana', tideGauges(quantity));
+    await expect(reserve('ana', tideGauges(2))).rejects.toThrow(
+      'Only 1 of the Tide Gauge Mini can be reserved.',
+    );
+    await reserve('ana', tideGauges(1));
+
+    await expect(reserve('ana', tideGauges(1))).rejects.toThrow(
+      'This visitor already holds all 5 of the Tide Gauge Mini.',
+    );
+  });
+
+  it('gives a visitor who asks twice at once the last units once', async () => {
+    await bothConnected();
+    await reserve('ana', tideGauges(2));
     const results = await Promise.allSettled([
       reserve('ana', tideGauges(2)),
-      reserve('ben', tideGauges(2)),
+      reserve('ana', tideGauges(2)),
     ]);
 
     expect(results.map(({status}) => status).sort()).toEqual([
@@ -94,6 +124,56 @@ describe('reserving', () => {
 
     expect(await tideGaugesLeft()).toBe(5);
     expect((await listReservations('ana'))[0]?.status).toBe('expired');
+  });
+});
+
+describe('what is over', () => {
+  const compass = [{slug: 'night-compass', quantity: 1}];
+  const later = (ms: number) =>
+    vi.useFakeTimers({now: Date.now() + ms, toFake: ['Date']});
+  const rowsOf = (visitorId: string) =>
+    db.$count(reservation, eq(reservation.visitorId, visitorId));
+
+  it('stays in the list for a week, and then goes for good', async () => {
+    const cancelled = await reserve('ana', compass);
+    await cancelReservation('ana', cancelled.id);
+    const expired = await reserve('ana', compass);
+
+    later(HOLD_MS + WEEK_MS - 1000);
+    await reserve('ben', compass);
+    expect((await listReservations('ana')).map(({id}) => id)).toEqual([
+      expired.id,
+    ]);
+
+    later(2000);
+    await reserve('ben', compass);
+    expect(await listReservations('ana')).toEqual([]);
+    expect(await rowsOf('ana')).toBe(0);
+  });
+
+  it('is kept for one visitor only as far as their list shows it', async () => {
+    const active = await reserve('ana', compass);
+    for (let count = 0; count < 25; count += 1) {
+      const {id} = await reserve('ana', compass);
+      await cancelReservation('ana', id);
+    }
+    await reserve('ana', compass);
+
+    expect(await rowsOf('ana')).toBeLessThanOrEqual(22);
+    expect((await listReservations('ana')).map(({id}) => id)).toContain(
+      active.id,
+    );
+  });
+
+  it('never takes an active one along', async () => {
+    const {id} = await reserve('ana', compass);
+    later(HOLD_MS - 1000);
+    await reserve('ben', compass);
+
+    expect((await listReservations('ana'))[0]).toMatchObject({
+      id,
+      status: 'active',
+    });
   });
 });
 

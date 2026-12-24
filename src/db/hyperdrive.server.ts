@@ -8,7 +8,13 @@ const open = () => {
   const {connectionString} = env.HYPERDRIVE;
   // A connection belongs to the request that opened it, so none is used again
   // and none is waited for. Hyperdrive keeps the real ones open.
-  const pool = new Pool({connectionString, maxUses: 1, max: Infinity});
+  const pool = new Pool({
+    connectionString,
+    maxUses: 1,
+    max: Infinity,
+    // A page that waits for a database that is away shows itself without it.
+    connectionTimeoutMillis: 10_000,
+  });
   return drizzle(pool, {schema});
 };
 

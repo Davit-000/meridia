@@ -19,7 +19,8 @@ import {CatalogItem} from '#/features/catalog/views/catalog-item';
 
 type CatalogListProps = Readonly<{
   instruments: ReadonlyArray<Instrument>;
-  stock: Stock;
+  /** Null while the shop cannot tell. */
+  stock: Stock | null;
 }>;
 
 export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) =>
@@ -30,7 +31,7 @@ export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) =>
           <ItemSeparator />
           <CatalogItem
             instrument={instrument}
-            left={stock[instrument.slug] ?? 0}
+            left={stock?.[instrument.slug]}
           />
         </Fragment>
       ))}

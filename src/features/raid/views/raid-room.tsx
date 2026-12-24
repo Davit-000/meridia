@@ -13,6 +13,8 @@ import {Text} from '#/components/common/text';
 import {Button} from '#/components/ui/button';
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
 import {useStockSuspenseQuery} from '#/features/catalog/queries/use-stock-suspense-query';
+import {FULL_STOCK} from '#/features/catalog/utils/search-catalog';
+import {StockNotice} from '#/features/catalog/views/stock-notice';
 import {ATTACKS, ATTACK_IDS, nextAttack} from '#/features/raid/data/attacks';
 import {creditOf, creditTitle} from '#/features/raid/data/credits';
 import {
@@ -48,7 +50,9 @@ type RaidRoomProps = Readonly<{
 
 /** The thief's side of the shop: a plan, the way in, and what came of it. */
 export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
-  const {data: stock} = useStockSuspenseQuery();
+  const {data: known} = useStockSuspenseQuery();
+  // Without it the harbour is still drawn, but no attack would prove anything.
+  const stock = known ?? FULL_STOCK;
   const log = useSelector(raidLogAtom);
   const scene = useRef<HarbourScene | null>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -203,8 +207,9 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
             ) : (
               <div className="flex w-full max-w-lg flex-col items-center gap-3 rounded-lg bg-background/85 p-4 text-center">
                 {trouble ? <ErrorAlert>{trouble}</ErrorAlert> : null}
+                {known ? null : <StockNotice />}
                 <Button
-                  disabled={attack === 'bottle' && !order.trim()}
+                  disabled={!known || (attack === 'bottle' && !order.trim())}
                   onClick={go}
                 >
                   <SailboatIcon data-icon="inline-start" />

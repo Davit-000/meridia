@@ -4,6 +4,7 @@ import type {PlanStep} from '#/features/planner/utils/plan-run';
 import type {FitCheck} from '#/features/trips/utils/instrument-checks';
 
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
+import {stockWords} from '#/features/catalog/utils/stock-words';
 import {kitTotals} from '#/features/reservations/utils/kit';
 import {formatPrice, formatWeight} from '#/utils/format';
 
@@ -35,7 +36,7 @@ const shopReason = (
 ) => {
   const fit = checkFit(slug);
   if (fit && !fit.fits) return fit.text;
-  if (available < 1) return 'Out of stock.';
+  if (available < 1) return `${stockWords(slug, available)}.`;
   const {priceUsd, weightGrams} = kitTotals([...items, {slug, quantity: 1}]);
   if (priceUsd > budgetUsd) {
     return `With it the kit would cost ${formatPrice(priceUsd)}, over your ${formatPrice(budgetUsd)}.`;

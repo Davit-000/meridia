@@ -8,7 +8,8 @@ import {env} from '#/env.server';
 import {requireApproval} from '#/features/reservations/server/approvals.server';
 import {
   checkKit,
-  lockStock,
+  forgetEnded,
+  lockVisitor,
   reserveApproved,
 } from '#/features/reservations/server/reservations.server';
 import {
@@ -91,9 +92,7 @@ export const askSecondPerson = async (
       `A kit of up to ${formatPrice(SECOND_PERSON_ABOVE_USD)} needs no second person.`,
     );
   }
-  // Before the token is spent, so a sold-out kit does not cost a passkey check.
-  await checkKit(visitorId, items);
-  await requireApproval(visitorId, token, {
+  const spendApproval = await requireApproval(visitorId, token, {
     toolName: TOOL.reserveKit,
     arguments: {items},
   });
@@ -102,24 +101,31 @@ export const askSecondPerson = async (
   await db
     .delete(approvalRequest)
     .where(lte(approvalRequest.expiresAt, new Date(now - KEEP_MS)));
-  await db
-    .update(approvalRequest)
-    .set({outcome: 'withdrawn'})
-    .where(
-      and(
-        eq(approvalRequest.visitorId, visitorId),
-        isNull(approvalRequest.outcome),
-        gt(approvalRequest.expiresAt, new Date(now)),
-      ),
-    );
+  await forgetEnded(visitorId);
   const id = randomUUID();
-  await db.insert(approvalRequest).values({
-    id,
-    visitorId,
-    secretHash: hashOf(secretOf(id)),
-    items: [...items],
-    priceUsd: kitTotals(items).priceUsd,
-    expiresAt: new Date(now + REQUEST_LIFE_MS),
+  await db.transaction(async (tx) => {
+    await lockVisitor(tx, visitorId);
+    // A kit that is refused below gives the approval back.
+    await spendApproval(tx);
+    await checkKit(visitorId, items, tx);
+    await tx
+      .update(approvalRequest)
+      .set({outcome: 'withdrawn'})
+      .where(
+        and(
+          eq(approvalRequest.visitorId, visitorId),
+          isNull(approvalRequest.outcome),
+          gt(approvalRequest.expiresAt, new Date(now)),
+        ),
+      );
+    await tx.insert(approvalRequest).values({
+      id,
+      visitorId,
+      secretHash: hashOf(secretOf(id)),
+      items: [...items],
+      priceUsd: kitTotals(items).priceUsd,
+      expiresAt: new Date(now + REQUEST_LIFE_MS),
+    });
   });
   return {id};
 };
@@ -175,9 +181,9 @@ export const openRequest = async (
 };
 
 /**
- * Takes the one decision a request allows, and reserves the kit with it. The
- * lock and the transaction are those of every reservation, so two decisions at
- * once make one reservation.
+ * Takes the one decision a request allows, and reserves the kit with it, for the
+ * visitor who asked. Two decisions at once wait for each other and make one
+ * reservation.
  */
 export const decideRequest = (
   readerId: string,
@@ -185,12 +191,20 @@ export const decideRequest = (
   decision: Decision,
 ): Promise<SharedRequest> =>
   db.transaction(async (tx) => {
-    await lockStock(tx);
-    // Also against a withdrawal, which does not take the lock.
+    const linked = eq(approvalRequest.secretHash, hashOf(secret));
+    const [asked] = await tx
+      .select({by: approvalRequest.visitorId})
+      .from(approvalRequest)
+      .where(linked);
+    if (!asked) return {state: 'unknown'};
+
+    // The visitor first and the row second, as in `askSecondPerson`, or the two
+    // could wait for each other. The row also stops a withdrawal.
+    await lockVisitor(tx, asked.by);
     const [row] = await tx
       .select()
       .from(approvalRequest)
-      .where(eq(approvalRequest.secretHash, hashOf(secret)))
+      .where(linked)
       .for('update');
     if (!row) return {state: 'unknown'};
 
