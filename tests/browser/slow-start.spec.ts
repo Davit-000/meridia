@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test';
 
-import {assistant, expect, header, test} from './site';
+import {ask, assistant, expect, header, test} from './site';
 
 test.use({viewport: {width: 375, height: 812}, hasTouch: true});
 
@@ -39,12 +39,47 @@ test('does what was tapped before the page was ready', async ({page}) => {
 
 test('opens once for a visitor who taps again and again', async ({page}) => {
   const {letItRun} = await openWithoutCode(page);
-  const ask = header(page).getByRole('button', {name: 'Ask Meridian'});
+  const button = header(page).getByRole('button', {name: 'Ask Meridian'});
   // An even number would close it again.
-  await ask.tap();
-  await ask.tap();
+  await button.tap();
+  await button.tap();
   await letItRun();
 
+  await expect(assistant(page)).toBeVisible();
+});
+
+test('keeps open what a waiting question has opened', async ({page}) => {
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await ask(page, 'Compare instruments for a river');
+  // Enter is a new line on a touch screen.
+  await assistant(page).getByRole('button', {name: 'Send'}).tap();
+  await page.getByRole('dialog', {name: 'Connect your AI'}).waitFor();
+
+  // The page opens the assistant again, and the early tap must not close it.
+  const {letItRun} = await openWithoutCode(page);
+  await header(page).getByRole('button', {name: 'Ask Meridian'}).tap();
+  await letItRun();
+  await expect(assistant(page)).toContainText(
+    'Compare instruments for a river',
+  );
+  await page.waitForTimeout(500);
+  await expect(assistant(page)).toBeVisible();
+});
+
+test('opens a question from a link, also after an early tap', async ({
+  page,
+}) => {
+  const {letItRun} = await openWithoutCode(
+    page,
+    '/instruments/night-compass#ask=Reserve%20the%20Night%20Compass',
+  );
+  await header(page).getByRole('button', {name: 'Ask Meridian'}).tap();
+  await letItRun();
+
+  await expect(assistant(page).getByRole('textbox')).toHaveValue(
+    'Reserve the Night Compass',
+  );
+  await page.waitForTimeout(500);
   await expect(assistant(page)).toBeVisible();
 });
 
@@ -70,8 +105,8 @@ test.describe('on a laptop', () => {
   }) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     const {letItRun} = await openWithoutCode(page);
-    const ask = header(page).getByRole('button', {name: 'Ask Meridian'});
-    await ask.click();
+    const button = header(page).getByRole('button', {name: 'Ask Meridian'});
+    await button.click();
     // Presses again at the moment that the first press has its effect. The
     // button makes room for the assistant, so it is somewhere else by then.
     const ready = letItRun();
@@ -80,14 +115,14 @@ test.describe('on a laptop', () => {
       undefined,
       {polling: 'raf'},
     );
-    const {x, y, width, height} = (await ask.boundingBox())!;
+    const {x, y, width, height} = (await button.boundingBox())!;
     await page.mouse.click(x + width / 2, y + height / 2);
     await ready;
-    await expect(ask).toHaveAttribute('aria-expanded', 'true');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
 
     // Later on, a press closes it as ever.
     await page.waitForTimeout(1500);
-    await ask.click();
-    await expect(ask).toHaveAttribute('aria-expanded', 'false');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 });

@@ -1,6 +1,11 @@
 import {useEffect} from 'react';
 
-type Tap = Readonly<{part: HTMLElement; words: string}>;
+type Tap = Readonly<{
+  part: HTMLElement;
+  words: string;
+  /** Whether what it opens was open, or null for a part that opens nothing. */
+  expanded: string | null;
+}>;
 
 declare global {
   interface Window {
@@ -29,7 +34,7 @@ event.stopPropagation();
 var kind=part.dataset.earlyTap,last=taps.get(kind);
 if(last)last.part.removeAttribute('data-tapped');
 taps.delete(kind);
-taps.set(kind,{part:part,words:part.innerText});
+taps.set(kind,{part:part,words:part.innerText,expanded:part.getAttribute('aria-expanded')});
 part.setAttribute('data-tapped','');
 }
 window.addEventListener('click',hold,true);
@@ -43,14 +48,23 @@ return held;
 }};
 })();`;
 
-/** Does what was tapped before the page was ready, unless it is gone by now. */
+/**
+ * Does what was tapped before the page was ready, unless it is gone by now. What
+ * the page has opened by itself in the meantime, a tap to open it does not close.
+ */
 export const useEarlyTaps = () => {
   useEffect(() => {
     // Later than the effects that bring back what the tab kept.
     const timer = setTimeout(() => {
-      for (const {part, words} of window.earlyTaps?.take() ?? []) {
+      for (const {part, words, expanded} of window.earlyTaps?.take() ?? []) {
         part.removeAttribute('data-tapped');
-        if (part.isConnected && part.innerText === words) part.click();
+        if (
+          part.isConnected &&
+          part.innerText === words &&
+          part.getAttribute('aria-expanded') === expanded
+        ) {
+          part.click();
+        }
       }
     });
     return () => clearTimeout(timer);
