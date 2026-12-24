@@ -166,6 +166,34 @@ test.describe('without the database', () => {
   });
 });
 
+test('shows a skeleton for long enough to be seen, or not at all', async ({
+  page,
+  shop,
+}) => {
+  await comeBack(page, shop);
+  await page.addInitScript(() => {
+    const seen: Array<string> = [];
+    window.seen = seen;
+    let since = 0;
+    const look = (now: number) => {
+      const waits = document.querySelector('main [data-slot=skeleton]');
+      if (waits && !since) since = now;
+      if (!waits && since) seen.push(String(now - since));
+      if (!waits) since = 0;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  // Just later than the page is willing to wait.
+  shop.setMood({wakesAfterMs: 200});
+  await page.goto('/catalog');
+  await expect(page.getByText('18 in stock')).toBeVisible();
+
+  await expect.poll(async () => (await wordsOf(page)).length).toBe(1);
+  // A picture or two can be missing at either end.
+  expect(Number((await wordsOf(page))[0])).toBeGreaterThan(200);
+});
+
 test('goes to the kit for two that a link names, also when it comes late', async ({
   page,
   shop,

@@ -16,12 +16,34 @@ import {inTime} from '#/utils/in-time';
  */
 const PATIENCE_MS = 150;
 
+/** Whoever sees a skeleton sees it for this long. Less would be a flash. */
+const SKELETON_MS = 300;
+
 type Reading<TData, TSelected, TKey extends QueryKey> = UseQueryOptions<
   TData,
   Error,
   TSelected,
   TKey
 >;
+
+/**
+ * Has the server answer in time for the page, or once its skeletons were seen
+ * for long enough, and never just in between. After a link, the browser reads,
+ * and React does the same there.
+ */
+const inTimeOrLater =
+  (read: (context: any) => unknown) => async (context: unknown) => {
+    const start = Date.now();
+    try {
+      return await read(context);
+    } finally {
+      const took = Date.now() - start;
+      if (took > PATIENCE_MS) {
+        const left = PATIENCE_MS + SKELETON_MS - took;
+        await new Promise((resolve) => setTimeout(resolve, left));
+      }
+    }
+  };
 
 /**
  * For the loader of a page: reads what the server knows, all at once, and does
@@ -36,7 +58,14 @@ export const startReading = async (
   await inTime(
     Promise.allSettled(
       readings.map((reading) =>
-        queryClient.query({...reading, staleTime: 'static'}),
+        queryClient.query({
+          ...reading,
+          ...(typeof window === 'undefined' &&
+            typeof reading.queryFn === 'function' && {
+              queryFn: inTimeOrLater(reading.queryFn),
+            }),
+          staleTime: 'static',
+        }),
       ),
     ),
     PATIENCE_MS,

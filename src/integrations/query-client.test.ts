@@ -72,6 +72,6 @@ it.each([
   ['later each time', {errorUpdateCount: 3}, 60_000],
   ['every five minutes in the end', {errorUpdateCount: 9}, 300_000],
 ])('asks again %s', (_when, state, ms) => {
-  const query = {state: state as QueryState};
-  expect(againAfterFailure(query as never)).toBe(ms);
+  const query = {state} as {state: QueryState};
+  expect(againAfterFailure(query)).toBe(ms);
 });
