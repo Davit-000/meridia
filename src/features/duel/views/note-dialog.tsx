@@ -35,7 +35,7 @@ type NoteDialogProps = Readonly<{place: TripSlug}>;
 export const NoteDialog: FC<NoteDialogProps> = ({place}) => {
   const {note, slip} = useDuel();
   const [open, setOpen] = useState(false);
-  useEffect(NoteChoices.preload, []);
+  useEffect(() => void NoteChoices.preload(), []);
 
   return (
     <div className="flex items-center gap-1">

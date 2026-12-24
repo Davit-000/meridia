@@ -126,3 +126,35 @@ test.describe('on a laptop', () => {
     await expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 });
+
+test('starts the night only once its code is there', async ({page}) => {
+  let release = () => {};
+  const ready = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/assets/night-*.js', async (route) => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await page.getByRole('radio', {name: 'Hornisgrinde'}).tap();
+  await pack(page).tap();
+  await page.getByRole('button', {name: 'Night Compass'}).tap();
+  const now = Date.now();
+  await page.clock.install({time: now});
+  await page.clock.pauseAt(now + 60_000);
+  await page.getByRole('button', {name: 'Play against fixed rules'}).tap();
+  await expect(title(page)).toContainText('The night of');
+  // Longer than the whole night takes.
+  for (let second = 0; second < 40; second += 1) {
+    await page.clock.runFor(1000);
+  }
+
+  release();
+  // The first thing that happens, at the first stop.
+  await expect(async () => {
+    await page.clock.runFor(400);
+    await expect(page.locator('[data-part="note"]')).toContainText(
+      'Dusk Lux Meter',
+      {timeout: 100},
+    );
+  }).toPass({intervals: [0], timeout: 15_000});
+});

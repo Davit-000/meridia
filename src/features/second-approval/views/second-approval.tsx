@@ -84,7 +84,7 @@ export const SecondApproval: FC = () => {
   useEffect(recallRequest, []);
   useEffect(() => {
     // Whoever has a request opens its window sooner or later.
-    if (id) RequestView.preload();
+    if (id) void RequestView.preload();
   }, [id]);
   // The shop wrote it on the other device's word, so no tool told this page.
   useEffect(() => {

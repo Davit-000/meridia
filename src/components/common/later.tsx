@@ -20,8 +20,11 @@ type LaterOptions = Readonly<{
 
 /** A part of the page whose code is not in the first load. */
 export type Later<TProps> = FC<TProps> & {
-  /** Asks for the code before it is needed, so that nobody waits for it. */
-  preload: () => void;
+  /**
+   * Asks for the code before it is needed, so that nobody waits for it. Ends when
+   * the code is there or did not load, and never fails.
+   */
+  preload: () => Promise<void>;
 };
 
 /**
@@ -89,8 +92,9 @@ export const later = <TProps extends object>(
   };
 
   return Object.assign(PartLater, {
-    preload: () => {
-      if (!Part) void ask();
+    preload: async () => {
+      // `ask` has logged a failure, and the part itself shows it.
+      if (!Part) await ask().catch(() => undefined);
     },
   });
 };
