@@ -83,6 +83,9 @@ for (const [device, viewport] of [
               }),
             );
         const before = await placesOf();
+        // Only what the forecast moves is looked at, and not the font.
+        await shiftsOf(page);
+        await page.evaluate(() => window.shifts?.splice(0));
 
         forecast.release();
         await expect(main.getByText('The tide goes from -3.4 m')).toBeVisible();
