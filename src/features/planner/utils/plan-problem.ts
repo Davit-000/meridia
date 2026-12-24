@@ -61,7 +61,7 @@ const problemsOf = ([
     return left < quantity
       ? {
           toModel: `${slug} has ${left} in stock, and the plan asks for ${quantity}.`,
-          toVisitor: `The shop has ${left} of the ${called} in stock, and the plan asks for ${quantity}.`,
+          toVisitor: `You can still reserve ${left} of the ${called}, and the plan asks for ${quantity}.`,
         }
       : [];
   });

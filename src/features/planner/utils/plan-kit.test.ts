@@ -256,7 +256,7 @@ describe('advice', () => {
 
 describe('a plan that the shop refuses twice', () => {
   it.each([
-    ['clarity-tube', 1, 'The shop has 0 of the Clarity Tube in stock'],
+    ['clarity-tube', 1, 'You can still reserve 0 of the Clarity Tube, and'],
     ['night-compass', 1, 'took the Night Compass without looking it up'],
     ['moon-ruler', 1, 'an instrument that the shop does not have'],
     ['tide-gauge-mini', 4, 'One kit holds 3 of an instrument at most'],
