@@ -61,3 +61,33 @@ test('opens the menu that was tapped too early', async ({page}) => {
     'Out-pack your AI on Mount Aragats',
   );
 });
+
+test.describe('on a laptop', () => {
+  test.use({viewport: {width: 1440, height: 900}, hasTouch: false});
+
+  test('stays open for a visitor who presses just as it opens', async ({
+    page,
+  }) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    const {letItRun} = await openWithoutCode(page);
+    const ask = header(page).getByRole('button', {name: 'Ask Meridian'});
+    await ask.click();
+    // Presses again at the moment that the first press has its effect. The
+    // button makes room for the assistant, so it is somewhere else by then.
+    const ready = letItRun();
+    await page.waitForFunction(
+      () => document.querySelector('header [aria-expanded="true"]') !== null,
+      undefined,
+      {polling: 'raf'},
+    );
+    const {x, y, width, height} = (await ask.boundingBox())!;
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await ready;
+    await expect(ask).toHaveAttribute('aria-expanded', 'true');
+
+    // Later on, a press closes it as ever.
+    await page.waitForTimeout(1500);
+    await ask.click();
+    await expect(ask).toHaveAttribute('aria-expanded', 'false');
+  });
+});

@@ -14,8 +14,34 @@ declare global {
  * some seconds before it works, and a tap in between would be lost. This keeps
  * the last tap on parts with `data-early-tap`, one for each of its values, and
  * nothing else gets to hear of it, so that it cannot count twice.
+ *
+ * Whoever got no answer taps again. When that comes just after the page has done
+ * the first one, it would undo it, such as close what has opened. So a part that
+ * was done takes no other tap for a moment.
  */
-export const earlyTapsScript = `(function(){var taps=new Map();function hold(event){var part=event.target.closest('[data-early-tap]');if(!part)return;event.stopPropagation();var kind=part.dataset.earlyTap,last=taps.get(kind);if(last)last.part.removeAttribute('data-tapped');taps.delete(kind);taps.set(kind,{part:part,words:part.innerText});part.setAttribute('data-tapped','')}window.addEventListener('click',hold,true);window.earlyTaps={take:function(){window.removeEventListener('click',hold,true);delete window.earlyTaps;return Array.from(taps.values())}}})();`;
+export const earlyTapsScript = `(function(){
+var taps=new Map(),done=null,until=0;
+function hold(event){
+var part=event.isTrusted&&event.target.closest('[data-early-tap]');
+if(!part)return;
+if(done){if(done.has(part)&&event.timeStamp<until)event.stopPropagation();return}
+event.stopPropagation();
+var kind=part.dataset.earlyTap,last=taps.get(kind);
+if(last)last.part.removeAttribute('data-tapped');
+taps.delete(kind);
+taps.set(kind,{part:part,words:part.innerText});
+part.setAttribute('data-tapped','');
+}
+window.addEventListener('click',hold,true);
+window.earlyTaps={take:function(){
+var held=Array.from(taps.values());
+done=new Set(held.map(function(tap){return tap.part}));
+until=performance.now()+1000;
+setTimeout(function(){window.removeEventListener('click',hold,true)},3000);
+delete window.earlyTaps;
+return held;
+}};
+})();`;
 
 /** Does what was tapped before the page was ready, unless it is gone by now. */
 export const useEarlyTaps = () => {
