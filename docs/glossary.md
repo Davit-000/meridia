@@ -182,3 +182,11 @@ _Avoid_: Replay, queued click
 **Later part**:
 A part of the page whose code comes only when it is needed. When its file is lost, only its own place says so.
 _Avoid_: Lazy component, chunk
+
+**Skeleton**:
+The grey shape that stands where data is late. It is as large as what takes its place.
+_Avoid_: Spinner, placeholder, loader
+
+**Failed reading**:
+Data that could not be read and that nothing older stands in for. Its place says so and offers to try again, and the page around it stays.
+_Avoid_: Error state, crash
