@@ -143,6 +143,13 @@ export const useVisitorAi = ({
     end();
   };
 
+  /** For when the visitor has moved on: stops, and says no more of the task. */
+  const drop = () => {
+    stop();
+    setFailure(undefined);
+    setLeft(undefined);
+  };
+
   const pickerWasOpen = useRef(false);
   useEffect(() => {
     const task = waiting.current;
@@ -169,6 +176,7 @@ export const useVisitorAi = ({
   return {
     start,
     stop,
+    drop,
     status,
     problem: outdated ? undefined : failure?.text,
     /** Why the account refused: see `PlanOffer`. */
@@ -183,5 +191,5 @@ export const useVisitorAi = ({
 /** What a page shows of a task, whoever starts and stops it. */
 export type VisitorAiTask = Omit<
   ReturnType<typeof useVisitorAi>,
-  'start' | 'stop'
+  'start' | 'stop' | 'drop'
 >;

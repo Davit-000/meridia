@@ -3,13 +3,14 @@ import type {Reservation} from '#/features/reservations/queries/use-reservations
 import {useMutation} from '@tanstack/react-query';
 import {toast} from 'sonner';
 
-import {reservationsQuery} from '#/features/reservations/queries/use-reservations-query';
+import {
+  CANCEL_RESERVATION,
+  reservationsQuery,
+} from '#/features/reservations/queries/use-reservations-query';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 import {callShop, problemOf} from '#/features/shop-tools/utils/call-shop';
 
 const {queryKey} = reservationsQuery;
-
-export const CANCEL_RESERVATION = ['cancel-reservation'];
 
 /** Changes only this one, since another can be cancelled at the same time. */
 const withStatus =
