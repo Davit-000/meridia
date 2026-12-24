@@ -155,6 +155,14 @@ _Avoid_: Status bar, ticker, toast
 The shop's look at a **Kit** or a **Plan** that a model wrote, before anything is done with it. It is accepted, or refused with the reason.
 _Avoid_: Validation
 
+**Shape**:
+The form in which a model has to write an answer that the page reads: a **Kit**, a **Plan** or the filters. A model that misses it is asked once more.
+_Avoid_: Format, structure
+
+**Waiting task**:
+A game, a **Plan** or a search that the **Visitor** asked for before an AI was connected. It goes on once one is, and only after a press if the page was loaded again in between.
+_Avoid_: Pending request, queue
+
 **Scripted wallet**:
 The stand-in for a **Visitor** without an AI account. It answers from fixed rules.
 _Avoid_: Mock, fake AI

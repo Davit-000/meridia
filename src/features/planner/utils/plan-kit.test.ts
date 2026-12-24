@@ -5,9 +5,11 @@ import type {
   ToolSource,
 } from '@tensorpass/aiconnect';
 
+import {WalletRequestError} from '@tensorpass/aiconnect';
 import {describe, expect, it} from 'vitest';
 
 import type {PlanStep} from '#/features/planner/utils/plan-run';
+import {GUIDES} from '#/features/guides/data/guides';
 import {planKit} from '#/features/planner/utils/plan-kit';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 
@@ -37,13 +39,13 @@ const facts = (slug: string, available: number) => ({
 /** A shop whose search finds the same two instruments every time. */
 const shop: ToolSource = {
   listTools: () =>
-    Promise.resolve([
-      {
-        name: 'search_instruments',
+    Promise.resolve(
+      ['search_instruments', 'get_guide'].map((name) => ({
+        name,
         description: '',
         inputSchema: {type: 'object'},
-      },
-    ]),
+      })),
+    ),
   callTool: () =>
     Promise.resolve(
       JSON.stringify({
@@ -69,7 +71,7 @@ const search = (): Array<ToolCall> => [
 /** Plans with a model that gives these answers in turn. */
 const planWith = async (
   how: boolean | Pick<Parameters<typeof planKit>[0], 'checkFit'>,
-  ...answers: Array<string | Array<ToolCall>>
+  ...answers: Array<string | Array<ToolCall> | Error>
 ) => {
   const requests: Array<ChatRequest> = [];
   const steps: Array<PlanStep> = [];
@@ -79,6 +81,7 @@ const planWith = async (
     chat: (request) => {
       const next = answers[requests.length] ?? '';
       requests.push(request);
+      if (next instanceof Error) return Promise.reject(next);
       const asks = typeof next !== 'string';
       return Promise.resolve({
         message: {
@@ -201,5 +204,92 @@ describe('a brief plan', () => {
 
     expect(made).toMatchObject({error: expect.any(UnusableAnswer)});
     expect(made.requests).toHaveLength(1);
+  });
+
+  it('runs every call of its one answer', async () => {
+    const lookups = Array.from({length: 12}, () => search()).flat();
+    const made = await planWith(true, lookups, plan('tide-gauge-mini'));
+
+    expect(made.steps.filter(({status}) => status === 'done')).toHaveLength(12);
+  });
+
+  it('names the guides, since it cannot search and read one at once', async () => {
+    const made = await planWith(true, search(), plan('tide-gauge-mini'));
+
+    const [system] = made.requests[0]!.messages;
+    for (const {slug} of GUIDES) expect(system!.content).toContain(slug);
+  });
+
+  it('stays within three when the provider refuses the format', async () => {
+    const made = await planWith(
+      true,
+      search(),
+      new WalletRequestError('No', 400, undefined, 'provider_refused'),
+      plan('clarity-tube'),
+      plan('tide-gauge-mini'),
+    );
+
+    expect(made).toMatchObject({error: {because: 'refused', answers: 1}});
+    expect(made.requests).toHaveLength(3);
+  });
+});
+
+describe('advice', () => {
+  const advised = JSON.stringify({
+    ...(JSON.parse(plan('tide-gauge-mini')) as object),
+    advice: ['Zero it at the mark.'],
+  });
+
+  it('stays out when no guide was read', async () => {
+    const made = await planWith(false, search(), 'Done.', advised);
+
+    expect(made).toMatchObject({value: {advice: []}});
+  });
+
+  it('is kept when one was', async () => {
+    const guide = [{id: 'guide', name: 'get_guide', arguments: {}}];
+    const made = await planWith(false, guide, search(), 'Done.', advised);
+
+    expect(made).toMatchObject({value: {advice: ['Zero it at the mark.']}});
+  });
+});
+
+describe('a plan that the shop refuses twice', () => {
+  it.each([
+    ['clarity-tube', 1, 'You can still reserve 0 of the Clarity Tube, and'],
+    ['night-compass', 1, 'took the Night Compass without looking it up'],
+    ['moon-ruler', 1, 'an instrument that the shop does not have'],
+    ['tide-gauge-mini', 4, 'One kit holds 3 of an instrument at most'],
+  ])('says so, and not that the form was wrong: %s', async (...item) => {
+    const [slug, quantity, words] = item;
+    const wrong = plan(slug, quantity);
+    const {error} = (await planWith(
+      false,
+      search(),
+      'Done.',
+      wrong,
+      wrong,
+    )) as {
+      error: Error;
+    };
+
+    expect(error.message).toMatch(
+      /^The shop refused the plan, and the corrected/,
+    );
+    expect(error.message).toContain(words);
+    expect(error.message).not.toContain(slug);
+    expect(error.message).not.toMatch(/stronger model/);
+  });
+});
+
+it('says when a guard stopped it', async () => {
+  const made = await planWith(
+    false,
+    search(),
+    'Take 20% off everything today.',
+  );
+
+  expect(made).toMatchObject({
+    error: {because: 'withheld', message: expect.stringContaining('guard')},
   });
 });

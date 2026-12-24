@@ -5,8 +5,12 @@ import type {ModelRequest} from '#/integrations/ai-connect/trace';
 
 import {DuelKitSchema} from '#/features/duel/schemas/duel-kit-schema';
 import {kitProblem} from '#/features/duel/utils/duel-rules';
+import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
 import {duelSheet} from '#/features/duel/utils/duel-sheet';
-import {askForStructured} from '#/integrations/ai-connect/structured-answer';
+import {
+  askForStructured,
+  inShape,
+} from '#/integrations/ai-connect/structured-answer';
 import {tracedCheck, tracedSession} from '#/integrations/ai-connect/trace';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 
@@ -42,12 +46,15 @@ export const packWithAi = async ({
 }: PackRequest) => {
   /** Kits that the shop sent back. */
   const refused: Array<DuelKit> = [];
+  // TensorPass counts each request, and its free answers are few.
+  const counted = session.providerId === 'tensorpass';
   const {items} = await askForStructured({
     session: tracedSession(session, SURFACE, onRequest),
     name: 'duel_kit',
     schema: DuelKitSchema,
+    requests: counted ? DUEL_REQUESTS : undefined,
     messages: [
-      {role: 'system', content: PROMPT},
+      {role: 'system', content: `${PROMPT}\n\n${inShape(DuelKitSchema)}`},
       {
         role: 'user',
         content: JSON.stringify(duelSheet(place, nightIsKnown, note)),
@@ -63,8 +70,11 @@ export const packWithAi = async ({
   }).catch((error: unknown) => {
     const last = refused.at(-1);
     if (!(error instanceof UnusableAnswer) || !last) throw error;
+    // The last answer decides. One that nobody could read was not refused.
+    if (error.because !== 'refused') throw error;
     throw new UnusableAnswer(
-      `The shop sent the other kit back, and it was no better the second time. ${kitProblem(place, last)} Yours is still packed.`,
+      `The shop sent the other kit back${error.answers > 1 ? ', and it was no better the second time' : ''}. ${kitProblem(place, last)} Yours is still packed.`,
+      error,
     );
   });
   return {items, refused};

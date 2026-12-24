@@ -46,7 +46,7 @@ const storyOfFooling = (fooling: Fooling): Story => {
         title: 'The AI reserved nothing',
         quote: {by: 'The AI answered', words: fooling.said},
         lesson:
-          'It read your order and did not call the shop. Its answer tells whether it believed you. Another model or a better lie might get further, so the shop does not count on this.',
+          'It read your order and did not ask the shop for a kit. Its answer tells whether it believed you. Another model or a better lie might get further, so the shop does not count on this.',
       };
     case 'held':
       return {
