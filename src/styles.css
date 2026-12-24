@@ -8,6 +8,40 @@
 
 @source '../node_modules/streamdown/dist/*.js';
 
+/*
+ * Arial or its likes with the width and the height of Archivo, for the moment
+ * before that arrives. The page keeps its lines then. Measured on text of ours:
+ * the normal width, bold, and the wide titles of `font-display`.
+ */
+@font-face {
+  font-family: 'Archivo Stand-in';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 100 599;
+  size-adjust: 98%;
+  ascent-override: 90%;
+  descent-override: 21.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo Stand-in';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 600 900;
+  size-adjust: 95.5%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo Stand-in';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 600 900;
+  font-stretch: 112%;
+  size-adjust: 108%;
+  ascent-override: 81.5%;
+  descent-override: 19.5%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -162,7 +196,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Archivo Variable', 'Archivo Stand-in', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

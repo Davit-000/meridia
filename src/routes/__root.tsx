@@ -13,6 +13,8 @@ import {TanStackDevtools} from '@tanstack/react-devtools';
 import {ReactQueryDevtoolsPanel} from '@tanstack/react-query-devtools';
 import {TanStackRouterDevtoolsPanel} from '@tanstack/react-router-devtools';
 
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+
 import {themeScript} from '#/components/theme/theme-toggle';
 import {siteOrigin} from '#/features/visitor/server/visitor.server';
 import appCss from '#/styles.css?url';
@@ -63,6 +65,13 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
     links: [
       {rel: 'stylesheet', href: appCss},
+      {
+        rel: 'preload',
+        href: archivo,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
       {rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml'},
       {
         rel: 'mcp',
