@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test';
 
-import {faultsOf} from './map-names';
+import {faultsOf, namesOn} from './map-names';
 import {expect} from './site';
 
 /** Kits that lose several instruments, at more than one stop. */
@@ -46,6 +46,37 @@ const overClock = (page: Page) =>
     };
   });
 
+/** The map finds new places for the box and the names in every 8th picture. */
+const PLACED_AGAIN_MS = 8 * 16;
+
+/**
+ * Whether the map has come to rest, but for its slow sway. The stops move in each
+ * picture and the box does not, so while the map still travels, the box can lie
+ * on a name for a moment, until both are placed again. At rest, nothing gets
+ * further in that time than what counts as touching.
+ */
+const isAtRest = async (page: Page) => {
+  const placesOf = async () => {
+    const {names, note} = await namesOn(page);
+    return note ? [note, ...names] : [];
+  };
+  const before = await placesOf();
+  await page.clock.runFor(PLACED_AGAIN_MS);
+  const after = await placesOf();
+  return (
+    before.length > 0 &&
+    before.length === after.length &&
+    after.every((place, index) => {
+      const {name, left, top} = before[index]!;
+      return (
+        place.name === name &&
+        Math.abs(place.left - left) < TOUCHING &&
+        Math.abs(place.top - top) < TOUCHING
+      );
+    })
+  );
+};
+
 /**
  * Plays a night step by step, by a clock of the test, and looks at the box of
  * each failure. The timers of the page do not have to be waited for.
@@ -59,10 +90,14 @@ export const expectClearBoxes = async (
   for (const name of FRAGILE_KITS[path]) {
     await page.getByRole('button', {name}).click();
   }
-  await page.clock.install();
+  // It stands still unless the test moves it, also on a busy machine.
+  const now = Date.now();
+  await page.clock.install({time: now});
+  await page.clock.pauseAt(now + 60_000);
   await page.getByRole('button', {name: 'Play against fixed rules'}).click();
   const end = page.getByRole('button', {name: 'Play again', exact: true});
   const seen = new Set<string>();
+  const seenAtRest = new Set<string>();
   const faults = new Set<string>();
   await expect(async () => {
     await page.clock.runFor(400);
@@ -76,13 +111,19 @@ export const expectClearBoxes = async (
           `${box.title} lies ${Math.round(box.over)} px over the clock`,
         );
       }
-      const names = await faultsOf(page, TOUCHING);
-      names.forEach((fault) => faults.add(fault));
+      if (await isAtRest(page)) {
+        const still = await overClock(page);
+        if (still) seenAtRest.add(still.title);
+        const names = await faultsOf(page, TOUCHING);
+        names.forEach((fault) => faults.add(fault));
+      }
     }
     expect(await end.isVisible()).toBe(true);
   }).toPass({intervals: [0], timeout: 60_000});
 
   expect([...faults]).toEqual([]);
+  // Or a box would pass that nobody has looked at.
+  expect([...seenAtRest]).toEqual([...seen]);
   // Their own, and those of the other kit.
   expect(seen.size).toBeGreaterThanOrEqual(3);
 };
