@@ -22,7 +22,8 @@ export const NoKit: FC<Pick<KitPlan, 'gaps'>> = ({gaps}) => (
       <EmptyTitle>No kit suits this trip</EmptyTitle>
       <EmptyDescription>
         Give it more room in the budget or the weight, or ask for other
-        readings.
+        readings. An instrument also stays out when your own reservations hold
+        its last units.
       </EmptyDescription>
     </EmptyHeader>
     {gaps.length > 0 ? <BulletList items={gaps} /> : null}

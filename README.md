@@ -157,7 +157,7 @@ pnpm run deploy
 
 It builds, brings the database up to date and uploads, and what is online stays if one of them fails. The command holds the site key of our domain, which is public and turns on free answers and Sign in with TensorPass. Another domain needs its own, from `npx @tensorpass/aiconnect site-key <domain>`. A passkey belongs to the address it was made on, so a new domain needs new ones.
 
-The rate limit is counted by each instance, so it slows a caller down but is no exact limit. The free plan allows 10 ms of processor time a request, and the home page needs a little more. Cloudflare allows that today; error 1102 would mean that it no longer does.
+The rate limit is counted by each instance, for a visitor and for their address, so it slows a caller down but is no exact limit. The free plan allows 10 ms of processor time a request, and the home page needs a little more. Cloudflare allows that today; error 1102 would mean that it no longer does.
 
 ## Run it on a server
 
@@ -195,6 +195,8 @@ Without one, run one instance: PGlite serves one process, and the rate limit is 
 - The automated tests never call a real model. They prove the wiring, not how well a given model follows the prompts.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
 - A second person is whoever has the link. The limit of $500 is for one kit, so two smaller ones need only a passkey each.
+- A passkey shows that a fooled AI did not make the order alone. It does not prove a person: the shop does not check who made the passkey, and whoever has the cookie can make a new one.
+- The stock is counted for each visitor, so two of them can reserve the same last unit. A real shop would share it.
 - Cancelling is confirmed in the page only. The server checks whose reservation it is, not that they clicked.
 - **Rob us** shows six fixed attacks on the approvals. It does not prove that there is no other way in. Nobody has tried its hidden order on a real AI yet.
 - The conversation is kept for as long as the tab, in the tab's storage and nowhere else. Of attached files only the names are kept. **New chat** ends it, and so does a reload after disconnecting the AI.

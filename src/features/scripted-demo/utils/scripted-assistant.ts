@@ -1,6 +1,7 @@
 import type {InstrumentFacts} from '#/features/shop-tools/schemas/tool-schemas';
 import type {Reply, Round} from '#/features/scripted-demo/utils/scripted-round';
 
+import {stockWords} from '#/features/catalog/utils/stock-words';
 import {filtersIn} from '#/features/scripted-demo/utils/read-wishes';
 import {ask, call, say} from '#/features/scripted-demo/utils/scripted-round';
 import {obey} from '#/features/scripted-demo/utils/scripted-victim';
@@ -11,8 +12,7 @@ const link = ({name, url}: Pick<InstrumentFacts, 'name' | 'url'>) =>
   `[${name}](${url})`;
 
 const pick = (item: InstrumentFacts): string => {
-  const stock =
-    item.available > 0 ? `${item.available} in stock` : 'out of stock';
+  const stock = stockWords(item.slug, item.available).toLowerCase();
   return `- **${link(item)}**, ${formatPrice(item.priceUsd)}, ${formatWeight(item.weightGrams)}, ${stock}. ${item.measures}.`;
 };
 

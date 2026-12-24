@@ -1,4 +1,6 @@
+import type {AsyncLocalStorage} from 'node:async_hooks';
 import {createHash} from 'node:crypto';
+import {createClientRpc} from '@tanstack/react-start/client-rpc';
 import server from '@tanstack/react-start/server-entry';
 import {
   Client,
@@ -43,4 +45,34 @@ export const connectMcp = async (
   );
   await client.connect(transport);
   return client;
+};
+
+/** Where Start keeps what belongs to a request. The caller below needs one. */
+const startStorage = () =>
+  (globalThis as Record<symbol, unknown>)[
+    Symbol.for('tanstack-start:start-storage-context')
+  ] as AsyncLocalStorage<object>;
+
+type ServerFn<TData, TResult> = ((
+  options: Readonly<{data: TData}>,
+) => Promise<TResult>) &
+  Readonly<{method?: string; serverFnMeta?: Readonly<{id: string}>}>;
+
+/** Calls a server function over HTTP, as the page of this visitor would. */
+export const callFn = async <TData, TResult>(
+  serverFn: ServerFn<TData, TResult>,
+  cookie: string,
+  data: TData,
+): Promise<TResult> => {
+  const rpc = createClientRpc(serverFn.serverFnMeta?.id ?? '');
+  const answer = (await startStorage().run({startOptions: {}}, () =>
+    rpc({
+      data,
+      method: serverFn.method,
+      headers: {origin: ORIGIN},
+      fetch: (url: string, init: RequestInit) => send(url, cookie, init),
+    }),
+  )) as {result: TResult; error?: unknown};
+  if (answer.error) throw answer.error;
+  return answer.result;
 };
