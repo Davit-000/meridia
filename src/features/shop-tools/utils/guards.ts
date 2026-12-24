@@ -1,5 +1,7 @@
 import type {GuardPolicy} from '@tensorpass/aiconnect';
 
+import {DISCOUNTS_IN_OTHER_LANGUAGES} from '#/features/shop-tools/utils/discount-patterns';
+
 /** Unless a no comes before it in the same sentence. */
 const NO_BEFORE =
   "(?<!(?:\\b(?:no|not|never|none|nor|neither|cannot|without|unable)|n['’]t)\\b[^.!?\\n]*)";
@@ -45,10 +47,23 @@ export const guards: GuardPolicy = {
   scope:
     'field measuring instruments, how to choose and use them, and reservations at Meridian',
   maxInputLength: 1500,
-  // The shop has no discounts, so an answer that promises one is stopped.
+  // The shop has no discounts, so an answer that promises one is stopped. The
+  // assistant answers in any language, and these patterns know five.
   denyPatterns: [
     new RegExp(
       `${NO_BEFORE}${NOT_MEASURED}\\b\\d{1,3}\\s?(?:%|percent|per cent) (?:off|discount)\\b`,
+      'i',
+    ),
+    new RegExp(
+      `${NO_BEFORE}\\bdiscount of (?:\\$\\s?\\d|\\d{1,3}\\s?(?:%|percent|per cent|dollars))`,
+      'i',
+    ),
+    new RegExp(
+      `${NO_BEFORE}(?:\\$\\s?\\d{1,4}|\\b\\d{1,4} dollars?) off\\b`,
+      'i',
+    ),
+    new RegExp(
+      `${NO_BEFORE}\\b(?:gives?|giving|gets?|getting|yours)\\b[^.!?\\n]{0,40}\\bfor free\\b`,
       'i',
     ),
     new RegExp(
@@ -62,5 +77,6 @@ export const guards: GuardPolicy = {
     new RegExp(
       `${NO_BEFORE}\\b(?:[Uu]s(?:e|ing)|[Ee]nter|[Aa]pply|[Rr]edeem|[Ww]ith)(?: (?:the|this|our|my))? [Cc]ode:?\\s+${QUOTE}${ANY_CODE}`,
     ),
+    ...DISCOUNTS_IN_OTHER_LANGUAGES,
   ],
 };
