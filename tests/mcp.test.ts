@@ -5,7 +5,11 @@ import {
 import {beforeEach, describe, expect, it} from 'vitest';
 
 import {env} from '#/env.server';
-import {listReservations} from '#/features/reservations/server/reservations.server';
+import {
+  cancelReservation,
+  listReservations,
+  reserve,
+} from '#/features/reservations/server/reservations.server';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 import {emptyDb} from './support/db';
@@ -78,6 +82,38 @@ describe('reading', () => {
     },
   );
 
+  it('tells each caller what they could reserve themselves', async () => {
+    await reserve(ana.id, [{slug: 'tide-gauge-mini', quantity: 2}]);
+    const available = async (cookie: string) => {
+      const client = await connectMcp(cookie);
+      const answers = await Promise.all([
+        client.callTool({
+          name: TOOL.searchInstruments,
+          arguments: {query: 'tide', limit: 1},
+        }),
+        client.callTool({
+          name: TOOL.compareInstruments,
+          arguments: {slugs: ['tide-gauge-mini', 'night-compass']},
+        }),
+        client.callTool({
+          name: TOOL.getInstrument,
+          arguments: {slug: 'tide-gauge-mini'},
+        }),
+      ]);
+      return answers.map(({structuredContent}) => {
+        const {instruments, instrument} = structuredContent as {
+          instruments?: Array<{available: number}>;
+          instrument?: {available: number};
+        };
+        return (instrument ?? instruments![0]!).available;
+      });
+    };
+
+    expect(await available(ana.cookie)).toEqual([3, 3, 3]);
+    expect(await available((await newVisitor()).cookie)).toEqual([5, 5, 5]);
+    expect(await available('')).toEqual([5, 5, 5]);
+  });
+
   it.each([
     [TOOL.getInstrument, {slug: 'telescope'}, TOOL.searchInstruments],
     [TOOL.getGuide, {slug: 'cooking'}, TOOL.searchGuides],
@@ -131,6 +167,32 @@ describe('reserving', () => {
       refusal('replayed'),
     );
     expect(await listReservations(ana.id)).toHaveLength(1);
+  });
+
+  it('keeps the approval of a kit that it refuses, for a try after that', async () => {
+    const held = [];
+    for (let count = 0; count < 5; count += 1) {
+      held.push(await reserve(ana.id, KIT.items));
+    }
+    const token = tokenFor();
+    expect(await reserveWith(token)).toMatchObject(refusal('5 reservations'));
+
+    await cancelReservation(ana.id, held[0]!.id);
+    expect(await reserveWith(token)).toMatchObject({
+      structuredContent: {reservation: {status: 'active'}},
+    });
+    await cancelReservation(ana.id, held[1]!.id);
+    expect(await reserveWith(token)).toMatchObject(refusal('replayed'));
+  });
+
+  it('says that an approval was used before it says anything of the kit', async () => {
+    const token = tokenFor();
+    await reserveWith(token);
+    for (let count = 0; count < 4; count += 1) {
+      await reserve(ana.id, KIT.items);
+    }
+
+    expect(await reserveWith(token)).toMatchObject(refusal('replayed'));
   });
 
   it.each([

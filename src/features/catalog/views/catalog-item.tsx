@@ -14,7 +14,7 @@ import {MeasureScale} from '#/features/catalog/views/measure-scale';
 import {StockBadge} from '#/features/catalog/views/stock-badge';
 import {formatBattery, formatPrice, formatWeight} from '#/utils/format';
 
-type CatalogItemProps = Readonly<{instrument: Instrument; left: number}>;
+type CatalogItemProps = Readonly<{instrument: Instrument; left?: number}>;
 
 export const CatalogItem: FC<CatalogItemProps> = ({instrument, left}) => {
   const {slug, name, summary, measure} = instrument;
@@ -41,7 +41,7 @@ export const CatalogItem: FC<CatalogItemProps> = ({instrument, left}) => {
           {formatWeight(instrument.weightGrams)},{' '}
           {formatBattery(instrument.batteryHours).toLowerCase()}
         </Text>
-        <StockBadge left={left} />
+        <StockBadge slug={slug} left={left} />
       </ItemContent>
     </Item>
   );

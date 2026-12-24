@@ -52,7 +52,10 @@ const InstrumentFactsSchema = z.object({
   measures: z
     .string()
     .describe('What it reads, with range, resolution and accuracy'),
-  available: z.number().int().describe('Units that can be reserved now'),
+  available: z
+    .number()
+    .int()
+    .describe('Units this visitor can still reserve, without those they hold'),
 });
 
 const GuideFactsSchema = z.object({

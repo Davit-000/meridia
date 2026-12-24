@@ -8,7 +8,8 @@ import {
 } from '@tanstack/react-start/server';
 
 import {env} from '#/env.server';
-import {RateLimiter} from '#/features/visitor/utils/rate-limiter';
+import {networkOf} from '#/features/visitor/utils/network-of';
+import {CallerLimiter} from '#/features/visitor/utils/rate-limiter';
 
 const COOKIE = 'meridian_visitor';
 const TOKEN = /^[0-9a-f]{64}$/;
@@ -46,19 +47,34 @@ export const welcomeVisitor = (request: Request) => {
   });
 };
 
-const limiter = new RateLimiter(env.RATE_LIMIT_PER_MINUTE, 60_000);
-
 const callerAddress = () =>
   env.ADDRESS_HEADER ? getRequestHeader(env.ADDRESS_HEADER) : getRequestIP();
 
-/** Seconds to wait before the next request, or 0 when this one may go on. */
-export const secondsToWait = () => limiter.take(callerAddress() ?? 'unknown');
+const limit = (perVisitor: number) => {
+  const limiter = new CallerLimiter(perVisitor);
+  return () =>
+    limiter.take({
+      visitor: visitorIdOf(),
+      address: networkOf(callerAddress() ?? ''),
+    });
+};
 
-const watches = new RateLimiter(300, 60_000);
+/** Seconds to wait before the next request, or 0 when this one may go on. */
+export const secondsToWait = limit(env.RATE_LIMIT_PER_MINUTE);
 
 /**
  * The same for reading how a request for approval stands. A laptop asks each
- * second or two, and shares its address with the phone beside it, so this has a
- * count of its own and takes nothing from the one that writes need.
+ * second or two, so this has a count of its own and takes nothing from the one
+ * that writes need.
  */
-export const secondsToWatch = () => watches.take(callerAddress() ?? 'unknown');
+export const secondsToWatch = limit(120);
+
+/** The same for what pages read of the stock and of a visitor's reservations. */
+export const secondsToRead = limit(120);
+
+/** For a page, a program and the visitor's browser alike. */
+export const tooManyRequests = (seconds: number) =>
+  new Response('Too many requests', {
+    status: 429,
+    headers: {'Retry-After': String(seconds)},
+  });
