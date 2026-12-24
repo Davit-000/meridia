@@ -66,11 +66,17 @@ test('keeps the printed map when the relief is lost', async ({page}) => {
 test('loads a page again that was lost', async ({page}) => {
   await page.goto('/', {waitUntil: 'networkidle'});
   const file = await lose(page, 'under-the-hood');
+  const loaded = () =>
+    page.waitForRequest((request) => request.isNavigationRequest());
+  // The router loads the page once by itself. It is still lost after that.
+  const first = loaded();
   await openPage(page, 'Under the hood');
+  await first;
+  await page.waitForLoadState('networkidle');
   await expect(page.getByText(fails)).toBeVisible();
 
   await file.find();
-  const again = page.waitForRequest((request) => request.isNavigationRequest());
+  const again = loaded();
   await page.getByRole('button', {name: 'Load it again'}).click();
   await again;
   await expect(page.getByRole('heading', {level: 1})).toHaveText(
