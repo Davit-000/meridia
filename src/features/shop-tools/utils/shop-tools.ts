@@ -4,6 +4,7 @@ import type {McpToolSource} from '@tensorpass/aiconnect/mcp';
 import {WalletRequestError} from '@tensorpass/aiconnect';
 
 import {isScripted} from '#/features/scripted-demo/utils/scripted-mode';
+import {argumentsFor} from '#/features/shop-tools/utils/reading-arguments';
 import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 
 let connection: Promise<McpToolSource> | undefined;
@@ -52,7 +53,8 @@ export const shopTools: ToolSource = {
   },
   callTool: async (name, args, options) => {
     const source = await connect();
-    return source.callTool(name, args, options).finally(() => {
+    const sent = argumentsFor(name, args);
+    return source.callTool(name, sent, options).finally(() => {
       // Also after a failure: the answer can be lost once the write is done.
       if (WRITES.includes(name)) {
         writeListeners.forEach((listener) => listener());

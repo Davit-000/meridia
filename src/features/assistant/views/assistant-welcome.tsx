@@ -11,12 +11,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '#/components/ui/empty';
+import {RESERVE_QUESTION} from '#/features/assistant/data/reserve-question';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
 
 const SUGGESTIONS = [
   'What should I carry on a windy ridge walk under $300?',
   'Compare instruments for a river survey',
-  'How do I calibrate the Ridge Altimeter?',
+  RESERVE_QUESTION,
 ];
 
 type AssistantWelcomeProps = Readonly<{onAsk: (question: string) => void}>;

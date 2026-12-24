@@ -1,9 +1,10 @@
 import type {FC, ReactNode} from 'react';
 import type {Trip} from '#/features/planner/forms/trip-form/trip-form.schema';
 import type {PlanRun} from '#/features/planner/utils/plan-run';
+import type {VisitorAiTask} from '#/integrations/ai-connect/use-visitor-ai';
 
-import {createContext, use, useState} from 'react';
-import {useRouter} from '@tanstack/react-router';
+import {createContext, use, useEffect, useState} from 'react';
+import {useLocation, useRouter} from '@tanstack/react-router';
 import {useQueryClient} from '@tanstack/react-query';
 import {toast} from 'sonner';
 
@@ -15,18 +16,17 @@ import {fitCheckOf} from '#/features/trips/utils/instrument-checks';
 import {tripTools} from '#/features/trips/utils/trip-tools';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
+import {inTime} from '#/utils/in-time';
 
 type Planner = Readonly<{
   run?: PlanRun;
-  status: 'idle' | 'waiting' | 'running';
-  problem?: string;
   makePlan: (trip: Trip) => void;
   stop: () => void;
   /** Takes the last plan off the map. */
   clear: () => void;
 }>;
 
-const PlannerContext = createContext<Planner | null>(null);
+const PlannerContext = createContext<(Planner & VisitorAiTask) | null>(null);
 
 export const usePlanner = () => {
   const planner = use(PlannerContext);
@@ -42,6 +42,11 @@ const withItem = <T extends Readonly<{id: unknown}>>(
     ? items.map((old) => (old.id === item.id ? item : old))
     : [...items, item];
 
+/** Without the forecast in this time, the plan goes on without it. */
+const FORECAST_MS = 5000;
+
+const READY = 'plan-ready';
+
 let lastRun = 0;
 
 type PlannerProviderProps = Readonly<{children: ReactNode}>;
@@ -51,11 +56,21 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [run, setRun] = useState<PlanRun>();
-  const {start, stop, status, problem} = useVisitorAi({
+  const {start, stop, ...ai} = useVisitorAi({
+    name: 'plan',
     requests: BRIEF_PLAN_REQUESTS,
   });
 
+  // Who opens the planner sees for themselves what became of the plan.
+  const atPlanner = useLocation({
+    select: ({pathname}) => pathname === '/planner',
+  });
+  useEffect(() => {
+    if (atPlanner) toast.dismiss(READY);
+  }, [atPlanner]);
+
   const makePlan = (trip: Trip) => {
+    toast.dismiss(READY);
     setRun(undefined);
     start(async (session, signal, by) => {
       const id = ++lastRun;
@@ -76,9 +91,10 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
       try {
         const [{planKit}, conditions] = await Promise.all([
           import('#/features/planner/utils/plan-kit'),
-          queryClient
-            .fetchQuery(conditionsQuery(trip.place, trip.days))
-            .catch(() => null),
+          inTime(
+            queryClient.fetchQuery(conditionsQuery(trip.place, trip.days)),
+            FORECAST_MS,
+          ),
         ]);
         signal.throwIfAborted();
         change((current) => ({...current, conditions}));
@@ -105,6 +121,10 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
         change((current) => ({...current, plan}));
         if (router.state.location.pathname !== '/planner') {
           toast.success('Your plan is ready', {
+            id: READY,
+            // A plan takes long enough for the visitor to be elsewhere.
+            duration: Infinity,
+            closeButton: true,
             action: {
               label: 'View',
               onClick: () => {
@@ -131,8 +151,7 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
     <PlannerContext
       value={{
         run,
-        status,
-        problem,
+        ...ai,
         makePlan,
         stop,
         clear: () => setRun(undefined),

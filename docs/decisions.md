@@ -1,6 +1,35 @@
 # Decisions
 
-Append-only. `D<n>` is product or architecture.
+Append-only. `D<n>` is product or architecture. An old decision gets a status line when a later one changes it, and its text stays.
+
+- [D1: One TanStack Start app](#d1--one-tanstack-start-app)
+- [D2: Drizzle on PGlite](#d2--drizzle-on-pglite) (online replaced by D11)
+- [D3: A reservation needs a passkey, checked on the server](#d3--a-reservation-needs-a-passkey-checked-on-the-server)
+- [D4: A scripted wallet for people without an AI account](#d4--a-scripted-wallet-for-people-without-an-ai-account)
+- [D5: AI Connect is pinned to an exact version](#d5--ai-connect-is-pinned-to-an-exact-version)
+- [D6: The assistant is our own, on `useAiChat`](#d6--the-assistant-is-our-own-on-useaichat)
+- [D7: Layers and components are kept by lint](#d7--layers-and-components-are-kept-by-lint)
+- [D8: A conversation lasts as long as the tab](#d8--a-conversation-lasts-as-long-as-the-tab)
+- [D9: No Docker, one Node process](#d9--no-docker-one-node-process)
+- [D10: Agent skills are in the repository](#d10--agent-skills-are-in-the-repository)
+- [D11: Online on Cloudflare and Neon, both free](#d11--online-on-cloudflare-and-neon-both-free)
+- [D12: The kit is planned on the chart of the home page](#d12--the-kit-is-planned-on-the-chart-of-the-home-page) (replaced by D17 and D22)
+- [D13: Free answers get a brief plan](#d13--free-answers-get-a-brief-plan)
+- [D14: The chart rises to an island](#d14--the-chart-rises-to-an-island) (replaced by D17)
+- [D15: Visitors may try to rob the shop](#d15--visitors-may-try-to-rob-the-shop)
+- [D16: A dear kit needs a second person](#d16--a-dear-kit-needs-a-second-person)
+- [D17: The map is a real path, and the shop checks against it](#d17--the-map-is-a-real-path-and-the-shop-checks-against-it)
+- [D18: Drawings have a folder, and the second person a feature](#d18--drawings-have-a-folder-and-the-second-person-a-feature)
+- [D19: The map is the first screen](#d19--the-map-is-the-first-screen)
+- [D20: The visitor plays against their own AI](#d20--the-visitor-plays-against-their-own-ai)
+- [D21: A game can be sent, and an AI can be tempted](#d21--a-game-can-be-sent-and-an-ai-can-be-tempted)
+- [D22: Each menu entry has a page](#d22--each-menu-entry-has-a-page)
+- [D23: A bill after each game and plan](#d23--a-bill-after-each-game-and-plan)
+- [D24: The demo says what AI Connect does](#d24--the-demo-says-what-ai-connect-does) (its path replaced by D27)
+- [D25: Answers are read with patience, and failures say why](#d25--answers-are-read-with-patience-and-failures-say-why)
+- [D26: One visitor cannot spoil the shop for the others](#d26--one-visitor-cannot-spoil-the-shop-for-the-others)
+- [D27: Three steps, and the assistant comes first](#d27--three-steps-and-the-assistant-comes-first)
+- [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts)
 
 ---
 
@@ -8,13 +37,15 @@ Append-only. `D<n>` is product or architecture.
 
 **Decided:** 2026-12-22
 
-**Decision.** The same shape as manzelia: server functions instead of a separate API, features by domain, shadcn/ui. A short-lived Next.js version was replaced before it was merged, so the demo reads like the rest of our projects.
+**Decision.** One app whose server functions are its API, with a folder for each domain and shadcn/ui for the interface. There is no separate API to keep in step with the pages. A short-lived Next.js version was replaced before it was merged.
 
 ---
 
 ## D2 — Drizzle on PGlite
 
 **Decided:** 2026-12-22
+
+**Status:** in force for a developer's machine and for tests. Online it is Postgres on Neon since D11, and any Postgres server works.
 
 **Decision.** Postgres inside the app process, with the data in one folder. Someone trying the demo installs no database, and the schema and migrations are ordinary Postgres.
 
@@ -27,6 +58,8 @@ Append-only. `D<n>` is product or architecture.
 ## D3 — A reservation needs a passkey, checked on the server
 
 **Decided:** 2026-12-22
+
+**Status:** in force. D26 corrects what a passkey proves.
 
 **Decision.** AI Connect's `verify` effect with a passkey, and its one-time approval tokens. The server signs a token only for the arguments the passkey confirmed, so a prompt injection can ask for a reservation but cannot make one. The first reservation creates the passkey, since there are no accounts.
 
@@ -57,6 +90,8 @@ Cancelling needs a click in the page and nothing on the server: it only affects 
 ## D6 — The assistant is our own, on `useAiChat`
 
 **Decided:** 2026-12-22
+
+**Status:** in force. D8 corrects how long a conversation lasts.
 
 **Decision.** AI Connect's ready-made panel is replaced by shadcn's chat components on the `useAiChat` hook, so the chat looks and behaves like the rest of the site. AI Connect's connect window stays: people should recognise it from other sites.
 
@@ -118,6 +153,8 @@ Vercel was built first and dropped. Cloudflare holds our other project too, and 
 
 **Decided:** 2026-12-23
 
+**Status:** replaced. The map is a real path since D17, and the planner has a page of its own since D22.
+
 **Decision.** The home page asks for one thing, a trip, and the chart shows its kit being planned. `/planner` leads there now. The finder moved to the catalog below, beside the list that it filters.
 
 Everything on the chart comes from the run: a mark lights up when a tool result holds its instrument, and the line is drawn when the shop has accepted the plan. A reason for leaving something out is the AI's own or a check by the shop, and the page says which. Where nobody gave one, it says that.
@@ -132,6 +169,8 @@ The plan belongs to the site and not to the page, so it goes on while the visito
 
 **Decided:** 2026-12-23
 
+**Status:** in force. TensorPass has since said how its gateway counts: each request, as we took it. See D27.
+
 **Decision.** TensorPass gives a visitor without an account 3 free answers in 24 hours. A plan used to take 3 to 9 requests to the model. What answers through TensorPass gets a brief plan of 3 at most: one for the lookups, one for the plan, and one to correct it. It does not start with fewer than 3 left, and offers to connect an account instead.
 
 AI Connect 0.1.26 sends every request to the model as an answer of its own, with nothing that ties the steps of one question together, so we take each to count. Its documentation does not say. A TensorPass account without a plan has 5 free answers a week and looks the same as one with a plan, so both get the brief one.
@@ -145,6 +184,8 @@ The offer says that free models may train on what the visitor writes, as TensorP
 ## D14 — The chart rises to an island
 
 **Decided:** 2026-12-23
+
+**Status:** replaced by D17, which draws real ground. The renderer is still our own.
 
 **Decision.** Corrects how D12 looked: marks that light up on a flat drawing did not show an AI at work. The chart is now a relief that the visitor's browser draws with WebGL 2. The AI's light flies to each instrument that a lookup returned, the camera goes along, and fog clears where it was. The route is drawn after that.
 
@@ -175,6 +216,8 @@ The picture is a flat canvas of our own. It needs no 3D graphics and no library,
 ## D16 — A dear kit needs a second person
 
 **Decided:** 2026-12-23
+
+**Status:** in force. D18 corrects the largest budget of the example trips, which is $500 and not $450, and gave the code a folder of its own. D26 corrects what a passkey proves.
 
 **Decision.** A kit above $500 is reserved only after the visitor's passkey and the yes of a second person on another device. The server decides by its own prices, in `reserve` itself, so no way to reserve goes around it. The example trips stay below: the largest budget is $450. AI Connect's `cosign` does it in the chat, and the page's buttons take the same path.
 
@@ -231,6 +274,8 @@ The shop has a new check with it. An instrument whose published limits do not co
 ## D19 — The map is the first screen
 
 **Decided:** 2026-12-23
+
+**Status:** in force, except that the walk never ends. D28 lets it rest after two rounds.
 
 **Decision.** The home page opens on the map, on every size and beside the open assistant. The title, the paths and one button lie on it or directly with it. Before, the title and a form with five controls came first, and in a window below about 1,100 pixels the map started below them.
 
@@ -352,6 +397,8 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 **Decided:** 2026-12-24
 
+**Status:** in force, except for the line under the title of the home page, which D28 replaces.
+
 **Decision.** The demo is built on AI Connect and hardly said so. Visitors now see it while they play, in few words and with no page that sells it: a line under the title, a bill after each game and plan, and an opponent with the name of their account.
 
 ![After a game: Meridian paid $0.00, and the account that did. A stand-in for tests packed here, and no real AI](screenshots/bill.jpg)
@@ -382,6 +429,8 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 **Decided:** 2026-12-24
 
+**Status:** in force, except for the order of the path on `/for-tensorpass`, which D27 replaces, and the credit for an AI that only answered, which D25 corrects.
+
 **Decision.** The demo used AI Connect everywhere and named it almost nowhere. Three things change that: a credit where a protection does its work, a way to the quickstart, and a page for the people who make AI Connect.
 
 **The credit.** Each verdict of **Rob us** ends with who stopped the attack and with what. It follows what happened and not what the attack was made for, as the verdict does. `credits.ts` has the whole mapping, and `tests/raid.test.ts` checks it on the real server.
@@ -405,6 +454,43 @@ An attack that nothing judged gets no credit. The assistant's card for a passkey
 **The example** for a site of one's own is a file that the type checker reads and a test draws. The page shows that same file.
 
 **Consequences:** what is and is not tested stands in `testing.ts` and is written by hand. It has to change when a real account, a real phone or another browser has been tried.
+
+---
+
+## D25 — Answers are read with patience, and failures say why
+
+**Decided:** 2026-12-24
+
+**Decision.** Until now only the script had answered, and it writes what we ask for. Real models write a sentence before the JSON, add a field, think aloud or stop in the middle. The page now takes what is right in such an answer, checks it as strictly as before, and names the true reason when it cannot go on. No real model has been tried: the tests use fakes in the forms that providers document.
+
+**The question.** Claude refuses a schema that limits a number or the length of a list. AI Connect hands ours on as it is for an account that signed in on the page, and we do not know what AI Wallet or OpenRouter make of it. So the schema that goes out holds only what Claude's documentation takes, and the limits are words in it. The same shape stands in the prompt, since not every provider enforces one. A provider that refuses the request itself is asked once more without the format.
+
+**The answer.** `real-answers.test.ts` runs one table of awkward answers through the game, the planner and the finder.
+
+- **Dropped:** thoughts, words and fences around the object, fields nobody asked for, and null.
+- **Cut:** a reason, a title, advice and other lines that only explain something.
+- **Never touched:** an instrument, a quantity, a filter. Two different objects in one answer are no answer, since the page would have to guess.
+- **Advice** stays only if the AI read a guide for it.
+
+**Room.** An answer may take 16,000 tokens. The longest that we ask for is about 1,500, and the rest is for a model that thinks first. More would not be free: OpenRouter wants credit for all of the room before it starts. After a refusal it is 8,000, which older models take as well.
+
+**The reasons.** An answer is unreadable, empty, cut off, held back by its provider or a guard, or refused by the shop, and each has its own words. A plan that the shop refused twice says what was wrong with the kit, without repeating a name that the model made up.
+
+**Requests.** A correction is still one more, and a refused format can take one more again. Where TensorPass counts, a game stays at two and a brief plan at three. A brief plan may make 14 lookups in its one answer, where AI Connect runs 8 by itself and tells only the model of the rest. It gets the names of the guides, since it cannot look for one and read it in the same answer.
+
+**The discount guard** reads an answer while it is written, so what follows "a discount code" cannot excuse it. An offer is now what hands a code over or names one, and a percentage that is not said of a reading. "The reading may be 5% off" passes.
+
+**A credit in Rob us** for an AI that only answered says that it did not reserve, and no more. D24 said that it had not acted on the order, which nobody can know.
+
+**A TensorPass account without a plan** sees the plans that TensorPass sends, or a link to them, and a way to use another AI. Nothing starts by itself after the payment.
+
+**What waited** for an AI goes on. With the script it starts by itself, since that costs nothing. After a sign-in that took the page away, it is offered, and starts with a press.
+
+**The bill names no model.** An account in the wallet reports the model as its provider names it, also on Auto. But AI Connect fills in what was asked for when nobody names a model, which for a TensorPass account is a level and for OpenRouter its own choice. On Auto, each request of a plan can also go to another model.
+
+**Consequences:** `AbortSignal.any` is added to a browser that lacks it, since AI Connect calls it in every guarded chat.
+
+**Revisit if:** real models have been tried, or AI Connect fits a schema to its provider.
 
 ---
 
@@ -440,6 +526,46 @@ An attack that nothing judged gets no credit. The assistant's card for a passkey
 **Consequences:** the limits are still counted by each instance, and a Worker can only refuse a request that has already been counted against the plan. So someone who tries hard enough can still use up a free plan for a day. Any visitor who reads their reservations still wakes the database.
 
 **Revisit if:** the free plans run out. Cloudflare's rate limiting binding counts for a whole location instead of an instance, and would take the place of `CallerLimiter`.
+
+---
+
+## D27 — Three steps, and the assistant comes first
+
+**Decided:** 2026-12-24
+
+**Decision.** There were two guided paths, five steps on `/for-tensorpass` and a tour of five long texts, and neither had the assistant. It is the most common use of AI Connect and the shortest proof of its approvals. Now there is one tour of three steps, and both places use it: `tour-steps.ts` has all of its words.
+
+![The three steps on a phone, with the scripted wallet](screenshots/tour.jpg)
+
+![The first two steps on a laptop in the dark theme](screenshots/tour-desktop.jpg)
+
+1. **Ask the assistant to reserve something.** AI Connect holds the call until the visitor's passkey.
+2. **Attack the approvals.** It opens on _Swap the cargo_ and not on _Just take them_, since AI Connect stops the first and the shop stops the second. A test checks that credit.
+3. **Let your AI plan a kit**, with its bill.
+
+Everything else stands under "If you have longer", in one line each. This replaces the order of D24, which began with the bill.
+
+- **The strip** has one instruction, one sentence why, and **Next**, which leads to the next page. On a phone it takes about 90 pixels, so that the button of a step stays on the first screen. In a window that is too low for the header as well, the page starts at the strip.
+- **No time is promised.** We can measure the script, and not how long a visitor's AI thinks or how long somebody reads.
+- **Free answers** cover the first step or the last and not both, and each step says what it needs.
+
+**A link can open the assistant with a question**, behind `#ask=`. It is filled in and not sent, since anyone can write such a link. AI Connect does the same with a question that comes from another browser. No server gets it, and the address loses it at once.
+
+**The assistant's code** loads when something first needs it: the button, a question from a page, such a link, or a conversation to go on with. The panel itself comes with every page, so it opens at once. When the code does not load, the panel says so and tries again, and the site goes on. Before this, one missing file replaced every page with an error.
+
+**When an answer fails after a tool ran**, the page offers to ask again, or to connect an AI first where none answers any more. It offers neither to repeat when a call may have reserved or cancelled something, and points to the reservations. AI Connect's own chat goes on from the results in place of asking again, but `useAiChat` does not offer that.
+
+**A TensorPass account without a plan** gets the same way on here as in the game and the planner (D25). To use another AI, it signs out, and its conversation goes. The question that failed comes back as a draft and is not sent, since free answers could take it at once.
+
+**Who paid** stands under each answer. The page notes who answers when a question goes out. After a new load of the page it does not know that any more and says nothing, except for the script.
+
+**A question that waits for an AI** is kept in the tab over a new load, so choosing the script answers it. One with files comes back as a draft, since the files are gone.
+
+**Consequences:** the README has the same three steps, and a test compares the titles. The browser asks for the assistant's file with the first press, which takes a moment on a slow line. Pointing at the button already fetches it.
+
+**Revisit if:** `useAiChat` can continue a turn, or the gateway counts a question once. The words about free answers have to change then.
+
+---
 
 ## D28 — The page holds up on slow phones and with lost parts
 

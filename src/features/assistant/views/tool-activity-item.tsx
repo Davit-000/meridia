@@ -6,6 +6,7 @@ import {isToolError} from '@tensorpass/aiconnect';
 import {ToolStep} from '#/components/common/tool-step';
 import {ApprovalCard} from '#/features/assistant/views/approval-card';
 import {SecondApprovalCard} from '#/features/assistant/views/second-approval-card';
+import {toolWords} from '#/features/assistant/utils/tool-words';
 import {TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
 
 const NOTES: Partial<
@@ -41,14 +42,19 @@ export const ToolActivityItem: FC<ToolActivityItemProps> = ({
       ? 'This was left without an answer, so it did not run.'
       : approval && NOTES[approval.status]);
   const failed = Boolean(note) || (result !== null && isToolError(result));
-  const running = !failed && result === null && live;
+  const status = failed
+    ? 'failed'
+    : result !== null
+      ? 'done'
+      : live
+        ? 'running'
+        : 'failed';
+
   return (
     <ToolStep
-      title={title}
-      input={call.arguments}
-      status={
-        running ? 'running' : failed || result === null ? 'failed' : 'done'
-      }
+      title={toolWords(call, status === 'done')}
+      input={{}}
+      status={status}
       note={note}
     />
   );

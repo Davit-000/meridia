@@ -80,6 +80,10 @@ The page where an AI makes a **Plan** while the visitor watches. It is no part o
 One of the three ways from the home page to something else to try, with one sentence on what will happen there.
 _Avoid_: Card, teaser, call to action
 
+**Tour**:
+The three steps through the demo for someone new: the assistant, the attacks, the planner. It is on the home page and on the page for the TensorPass team, and a strip above each page says what to do there.
+_Avoid_: Path, which is a **Trip**'s, walkthrough, guide
+
 **Mission**:
 The ten questions of a path, the points for each, and the limits on price and weight. One **Instrument** answers one question, at every **Stop** where it still works.
 _Avoid_: Quest, level
@@ -120,8 +124,12 @@ The light going along the path from **Stop** to **Stop** with no AI at work, in 
 _Avoid_: Animation, preview, demo
 
 **Free answers**:
-What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models.
+What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models. Each request counts as one, so one question can take several.
 _Avoid_: Trial, credits
+
+**Waiting question**:
+What a **Visitor** asked before any AI could answer. It goes out by itself once they connect one or choose the **Scripted wallet**.
+_Avoid_: Draft, which nobody has sent yet
 
 **Bill**:
 What a **Duel** or a **Plan** took of the visitor's AI account, who paid, and what 100,000 like it would cost a site with a key of its own. The shop adds it up. Without a model there is none, only an example that is called one.
@@ -154,6 +162,14 @@ _Avoid_: Status bar, ticker, toast
 **Shop check**:
 The shop's look at a **Kit** or a **Plan** that a model wrote, before anything is done with it. It is accepted, or refused with the reason.
 _Avoid_: Validation
+
+**Shape**:
+The form in which a model has to write an answer that the page reads: a **Kit**, a **Plan** or the filters. A model that misses it is asked once more.
+_Avoid_: Format, structure
+
+**Waiting task**:
+A game, a **Plan** or a search that the **Visitor** asked for before an AI was connected. It goes on once one is, and only after a press if the page was loaded again in between.
+_Avoid_: Pending request, queue
 
 **Scripted wallet**:
 The stand-in for a **Visitor** without an AI account. It answers from fixed rules.

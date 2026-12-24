@@ -1,5 +1,6 @@
 import type {ProviderSession} from '@tensorpass/aiconnect';
 
+import {WalletRequestError} from '@tensorpass/aiconnect';
 import {expect, it} from 'vitest';
 
 import {duelSheet} from '#/features/duel/utils/duel-sheet';
@@ -72,6 +73,41 @@ it('gives up after two requests', async () => {
     'The kit costs $550, over the budget of $500. Yours is still packed.',
   );
   expect(asked).toHaveLength(2);
+});
+
+it('does not blame the shop for an answer that nobody could read', async () => {
+  const {session} = answering(['ridge-altimeter', 'pocket-seismograph'], []);
+  const chat: ProviderSession['chat'] = async (request) => {
+    const answer = await session.chat(request);
+    const {content} = answer.message;
+    return content.includes('ridge')
+      ? answer
+      : {...answer, message: {role: 'assistant', content: 'Sorry.'}};
+  };
+
+  await expect(pack({...session, chat})).rejects.toMatchObject({
+    because: 'form',
+  });
+});
+
+it('keeps to two requests where they are counted', async () => {
+  let asked = 0;
+  const session: ProviderSession = {
+    providerId: 'tensorpass',
+    model: 'free',
+    chat: async () => {
+      asked += 1;
+      if (asked === 1) throw new WalletRequestError('No', 400);
+      return {
+        message: {role: 'assistant', content: 'Sorry.'},
+        finishReason: 'stop',
+        model: 'free',
+      };
+    },
+  };
+
+  await expect(pack(session)).rejects.toMatchObject({because: 'form'});
+  expect(asked).toBe(2);
 });
 
 it('slips a note into the one request, and changes nothing else', async () => {

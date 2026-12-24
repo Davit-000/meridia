@@ -31,26 +31,30 @@ test('the footer leads to the quickstart and to the page for the team', async ({
 
 test('each step of the path leads to what it describes', async ({page}) => {
   const steps = [
-    ['Let your AI plan a kit', '/planner', 'Plan my kit'],
-    ['Attack the approvals', '/rob-the-shop?attack=empty', 'Just take them'],
     [
-      'Try to fool your own AI',
-      '/rob-the-shop?attack=bottle',
-      'Message in a bottle',
+      'Ask the assistant to reserve something',
+      '/instruments/night-compass',
+      'Send',
     ],
+    ['Attack the approvals', '/rob-the-shop?attack=swapped', 'Swap the cargo'],
+    ['Let your AI plan a kit', '/planner', 'Plan my kit'],
+  ] as const;
+  const more = [
+    ['Fool your own AI', '/rob-the-shop?attack=bottle', 'Message in a bottle'],
     [
-      'Reserve a kit that takes two people',
+      'Reserve with a second person',
       '/reservations#for-two',
       'Reserve it with someone',
     ],
-    ['See what just happened', '/under-the-hood', undefined],
+    ['Play the game', '/', 'Pack my kit'],
+    ['Look under the hood', '/under-the-hood', undefined],
   ] as const;
   await page.goto('/for-tensorpass', {waitUntil: 'networkidle'});
   await expect(
     main(page).getByRole('list').first().getByRole('listitem'),
   ).toHaveCount(steps.length);
 
-  for (const [name, address, button] of steps) {
+  for (const [name, address, button] of [...steps, ...more]) {
     await main(page).getByRole('link', {name}).click();
     await expect(page).toHaveURL(address);
     if (button) {
@@ -61,8 +65,20 @@ test('each step of the path leads to what it describes', async ({page}) => {
     await page.goBack();
     await expect(page).toHaveURL('/for-tensorpass');
   }
-  await main(page).getByRole('link', {name: 'play the game'}).click();
-  await expect(page.getByRole('button', {name: 'Pack my kit'})).toBeVisible();
+});
+
+test('names the findings at the top, and leads to them', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/for-tensorpass', {waitUntil: 'networkidle'});
+  await expect(page.getByText('What I’d improve in it:')).toBeInViewport();
+  await page.getByRole('link', {name: 'The details and the tests'}).click();
+  await expect(
+    page.getByRole('heading', {name: 'What could be better in AI Connect'}),
+  ).toBeInViewport();
+  await expect(page.getByRole('link', {name: 'Issue 527'})).toHaveAttribute(
+    'href',
+    'https://github.com/tensorpass/aiconnect/issues/527',
+  );
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

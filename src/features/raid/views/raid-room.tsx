@@ -16,7 +16,7 @@ import {useStockSuspenseQuery} from '#/features/catalog/queries/use-stock-suspen
 import {FULL_STOCK} from '#/features/catalog/utils/search-catalog';
 import {StockNotice} from '#/features/catalog/views/stock-notice';
 import {ATTACKS, ATTACK_IDS, nextAttack} from '#/features/raid/data/attacks';
-import {creditOf} from '#/features/raid/data/credits';
+import {creditOf, creditTitle} from '#/features/raid/data/credits';
 import {
   DEFENCES,
   FIRST_ON_SERVER,
@@ -233,7 +233,7 @@ export const RaidRoom: FC<RaidRoomProps> = ({attack: chosen, onPick}) => {
             ? [
                 `${storyOf(result).title}.`,
                 storyOf(result).lesson,
-                credit && `Stopped by ${credit.by}. ${credit.why}`,
+                credit && `${creditTitle(credit)} ${credit.why}`,
               ]
                 .filter(Boolean)
                 .join(' ')

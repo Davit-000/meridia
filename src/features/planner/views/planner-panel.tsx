@@ -16,6 +16,8 @@ import {kitTotals} from '#/features/reservations/utils/kit';
 import {TOOL_TITLES} from '#/features/shop-tools/schemas/tool-schemas';
 import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 import {AiOffer} from '#/features/visitor-ai/views/ai-offer';
+import {LeftTask} from '#/features/visitor-ai/views/left-task';
+import {PlanOffer} from '#/features/visitor-ai/views/plan-offer';
 import {RunBill} from '#/features/visitor-ai/views/run-bill';
 import {formatPrice, formatWeight} from '#/utils/format';
 
@@ -47,7 +49,7 @@ export const PlannerPanel: FC<PlannerPanelProps> = ({
   plan,
   onSkip,
 }) => {
-  const {status, problem, stop, clear} = usePlanner();
+  const {status, problem, refusal, left, stop, clear} = usePlanner();
   const replaying = shown?.plan !== undefined && !plan;
 
   return (
@@ -84,6 +86,10 @@ export const PlannerPanel: FC<PlannerPanelProps> = ({
           }
           problem={problem}
         />
+        <PlanOffer refusal={refusal} />
+        <LeftTask left={left} onGoOn={() => void form.handleSubmit()}>
+          You wanted a kit planned before you signed in.
+        </LeftTask>
         {run && !shown && !problem && status === 'idle' ? (
           <Text role="status">
             You stopped the plan. Below is what was looked up until then.

@@ -7,8 +7,11 @@ import {useNavigate} from '@tanstack/react-router';
 import {AiTaskStatus} from '#/components/common/ai-task-status';
 import {InputGroupButton} from '#/components/ui/input-group';
 import {withoutEmpty} from '#/features/catalog/utils/catalog-filters';
+import {EXAMPLE_SEARCH} from '#/features/catalog/data/example-search';
 import {useAnswerer} from '#/features/visitor-ai/hooks/use-answerer';
 import {ANSWERER_WORDS} from '#/features/visitor-ai/utils/answerer';
+import {LeftTask} from '#/features/visitor-ai/views/left-task';
+import {PlanOffer} from '#/features/visitor-ai/views/plan-offer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
 import {useAppForm} from '#/integrations/form';
 
@@ -18,7 +21,9 @@ type FinderFormProps = Readonly<{query?: string}>;
 export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
   const navigate = useNavigate();
   const answerer = useAnswerer();
-  const {start, stop, status, problem} = useVisitorAi();
+  const {start, stop, status, problem, refusal, left} = useVisitorAi({
+    name: 'search',
+  });
 
   const show = (filters: CatalogFilters) =>
     navigate({
@@ -40,7 +45,7 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
       const filters = await findFilters(session, description.trim(), signal);
       signal.throwIfAborted();
       await show(filters);
-    });
+    }, form.state.values.description);
 
   const submitOnEnter = (event: KeyboardEvent) => {
     const writing = event.shiftKey || event.nativeEvent.isComposing;
@@ -84,7 +89,7 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
         {(field) => (
           <field.TextareaField
             label="Name a reading, or describe the job"
-            placeholder="Wind on a ridge, under $150, nothing that needs charging"
+            placeholder={EXAMPLE_SEARCH}
             maxLength={400}
             onKeyDown={submitOnEnter}
             actions={
@@ -104,6 +109,16 @@ export const FinderForm: FC<FinderFormProps> = ({query = ''}) => {
         running={`${ANSWERER_WORDS[answerer ?? 'own'].subject} is choosing filters`}
         problem={problem}
       />
+      <PlanOffer refusal={refusal} />
+      <LeftTask
+        left={left}
+        onGoOn={({detail = ''}) => {
+          form.setFieldValue('description', detail);
+          findWithAi();
+        }}
+      >
+        You wanted a search before you signed in.
+      </LeftTask>
     </form>
   );
 };

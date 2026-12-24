@@ -1,5 +1,7 @@
 import type {FC} from 'react';
 
+import {Fragment} from 'react';
+
 import {BulletList} from '#/components/common/bullet-list';
 import {CodeBlock} from '#/components/common/code-block';
 import {ExternalLink} from '#/components/common/external-link';
@@ -17,30 +19,46 @@ import {
   ItemTitle,
 } from '#/components/ui/item';
 import exampleSite from '#/features/for-tensorpass/data/example-site.tsx?raw';
-import {FINDINGS, FOUND_ON} from '#/features/for-tensorpass/data/findings';
+import {
+  COUNTING_URL,
+  FINDINGS,
+  FINDINGS_IN_SHORT,
+  FOUND_ON,
+} from '#/features/for-tensorpass/data/findings';
 import {MAIN_USES} from '#/features/for-tensorpass/data/main-uses';
-import {QUICK_PATH} from '#/features/for-tensorpass/data/quick-path';
 import {
   COUNTED_ON,
   NOT_TESTED,
   TESTED,
 } from '#/features/for-tensorpass/data/testing';
+import {MORE_TO_SEE, TOUR_STEPS} from '#/features/tour/data/tour-steps';
+import {goToStep} from '#/features/tour/hooks/use-tour';
 import {QUICKSTART_URL} from '#/utils/ai-connect-links';
 import {sourceUrl} from '#/utils/source-code';
 
-const QuickPath: FC = () => (
-  <PageSection title="Two minutes through the demo">
+/** Where the short line at the top leads. */
+const FINDINGS_AT = 'findings';
+
+const Path: FC = () => (
+  <PageSection title="Start here: three steps">
     <ItemGroup className="max-w-3xl gap-3">
-      {QUICK_PATH.map(({title, look, needs, link}, index) => (
+      {TOUR_STEPS.map(({title, how, why, needs, link}, index) => (
         <Item key={title} role="listitem" variant="outline">
           <ItemMedia variant="icon">{index + 1}</ItemMedia>
           <ItemContent>
             <ItemTitle>
-              <TextLink {...link} className="text-base whitespace-normal">
+              {/* A strip above each page then says what to do there. */}
+              <TextLink
+                {...link}
+                className="shrink text-base whitespace-normal"
+                onClick={() => goToStep(index)}
+              >
                 {title}
               </TextLink>
             </ItemTitle>
-            <Text>{look}</Text>
+            <Text>
+              {how} {why}
+            </Text>
             <ItemDescription className="line-clamp-none">
               {needs}
             </ItemDescription>
@@ -48,10 +66,16 @@ const QuickPath: FC = () => (
         </Item>
       ))}
     </ItemGroup>
-    <Text>
-      If you have a few more minutes, <TextLink to="/">play the game</TextLink>.
-      Your AI packs a kit against yours, and a past night tests both.
-    </Text>
+    <Heading level={3} size="card">
+      If you have longer
+    </Heading>
+    <BulletList
+      items={MORE_TO_SEE.map(({title, text, link}) => (
+        <>
+          <TextLink {...link}>{title}</TextLink>. {text}
+        </>
+      ))}
+    />
   </PageSection>
 );
 
@@ -65,30 +89,39 @@ const MainUses: FC = () => (
       ))}
     />
     <Text>
-      The full list is <TextLink to="/under-the-hood">under the hood</TextLink>.
+      The rest is <TextLink to="/under-the-hood">under the hood</TextLink>.
     </Text>
   </PageSection>
 );
 
 const Findings: FC = () => (
-  <PageSection title="What could be better in AI Connect">
+  <PageSection id={FINDINGS_AT} title="What could be better in AI Connect">
     <Text>
-      Each of these was tested on {FOUND_ON.version} and on your main at{' '}
-      {FOUND_ON.commit}, on {FOUND_ON.date}. I found no issue or pull request
-      about them. The models were scripted.
+      Tested on {FOUND_ON.version} and on your main at {FOUND_ON.commit}, on{' '}
+      {FOUND_ON.date}, with scripted models. I found no issue or pull request
+      about exactly these.
     </Text>
-    {FINDINGS.map(({title, happens, reproduce, suggestion, test}) => (
+    {FINDINGS.map(({title, happens, beside, suggestion, test}) => (
       <div key={title} className="flex flex-col gap-2 pt-2">
         <Heading level={3} size="card">
           {title}
         </Heading>
         <Text>{happens}</Text>
+        {beside ? (
+          <Text>
+            {beside.words}{' '}
+            {beside.links.map(({name, url}, index) => (
+              <Fragment key={url}>
+                {index > 0 ? ', ' : null}
+                <ExternalLink href={url}>{name}</ExternalLink>
+              </Fragment>
+            ))}
+            .
+          </Text>
+        ) : null}
         <Text>
-          <span className="font-semibold">To reproduce:</span> {reproduce}{' '}
-          <ExternalLink href={sourceUrl(test)}>My test</ExternalLink>
-        </Text>
-        <Text>
-          <span className="font-semibold">What I’d suggest:</span> {suggestion}
+          <span className="font-semibold">What I’d suggest:</span> {suggestion}{' '}
+          <ExternalLink href={sourceUrl(test)}>My test shows it</ExternalLink>
         </Text>
       </div>
     ))}
@@ -101,15 +134,19 @@ const Testing: FC = () => (
     <BulletList items={TESTED} />
     <Text>Not tested so far:</Text>
     <BulletList items={NOT_TESTED} />
+    <Text>
+      I count each request as one free answer, as{' '}
+      <ExternalLink href={COUNTING_URL}>your pull request 902</ExternalLink>{' '}
+      describes your gateway.
+    </Text>
   </PageSection>
 );
 
 const YourOwnSite: FC = () => (
   <PageSection title="Add it to your own site">
     <Text>
-      A chat that uses your shop’s MCP server, and asks the visitor before it
-      runs a tool that isn’t marked as read-only. This code is type-checked
-      against {FOUND_ON.version}.
+      A chat on your shop’s MCP server that asks before it runs a tool that
+      isn’t marked as read-only. It is type-checked against {FOUND_ON.version}.
     </Text>
     <div className="max-w-3xl">
       <CodeBlock whole label="A chat on your own site">
@@ -128,11 +165,18 @@ export const TeamGuide: FC = () => (
   <>
     <PageHeader
       title="For the TensorPass team"
-      description="I’m David, and I built Meridian to see how far AI Connect can carry a whole shop. Here is what to look at first, and what I’d improve."
+      description="I’m David, and I built Meridian to see how far AI Connect can carry a whole shop."
     />
-    <QuickPath />
-    <MainUses />
+    <Text>
+      <span className="font-semibold">What I’d improve in it:</span>{' '}
+      {FINDINGS_IN_SHORT}{' '}
+      <TextLink to="/for-tensorpass" hash={FINDINGS_AT}>
+        The details and the tests
+      </TextLink>
+    </Text>
+    <Path />
     <Findings />
+    <MainUses />
     <Testing />
     <YourOwnSite />
   </>

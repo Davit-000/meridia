@@ -7,6 +7,7 @@ import type {Screen} from '#/features/duel/utils/kept-duel';
 import type {TripSlug} from '#/features/trips/data/trips';
 import type {Answered} from '#/features/visitor-ai/utils/answerer';
 import type {ModelRequest} from '#/integrations/ai-connect/trace';
+import type {VisitorAiTask} from '#/integrations/ai-connect/use-visitor-ai';
 
 import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
@@ -39,9 +40,6 @@ type DuelContext = Readonly<{
   /** What they wrote for a note of their own. It stays in this tab. */
   ownNote?: string;
   writeNote: (text: string) => void;
-  /** `waiting` for the visitor to connect, `running` while their AI packs. */
-  status: 'idle' | 'waiting' | 'running';
-  problem?: string;
   /** Who packs now. */
   packer?: Answered;
   /** The path that they pack for, or will once the visitor has connected. */
@@ -57,7 +55,7 @@ type DuelContext = Readonly<{
   clear: (run: DuelRun) => void;
 }>;
 
-const Context = createContext<DuelContext | null>(null);
+const Context = createContext<(DuelContext & VisitorAiTask) | null>(null);
 
 export const useDuel = () => {
   const duel = use(Context);
@@ -84,7 +82,8 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const [games, setGames] = useState<ReadonlyArray<DuelRun>>([]);
   const [packer, setPacker] = useState<Answered>();
   const [packsAt, setPacksAt] = useState<TripSlug>();
-  const {start, stop, status, problem} = useVisitorAi({
+  const {start, stop, ...ai} = useVisitorAi({
+    name: 'game',
     requests: DUEL_REQUESTS,
   });
 
@@ -202,10 +201,9 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
             // An empty note is none.
             ...(kept.note === 'own' && !ownNote.trim() && {note: undefined}),
           }),
-        status,
-        problem,
+        ...ai,
         packer,
-        packsAt: status === 'idle' ? undefined : packsAt,
+        packsAt: ai.status === 'idle' ? undefined : packsAt,
         challengeAi,
         challengeRules,
         answerFriend,

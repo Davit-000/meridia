@@ -19,7 +19,7 @@ const PLACES = {
   'under-the-hood': '/under-the-hood',
 } as const;
 
-const PageSchema = z.strictObject({
+export const PageSchema = z.strictObject({
   page: z.enum([
     'instrument',
     'guide',
