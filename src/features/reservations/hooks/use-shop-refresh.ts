@@ -3,8 +3,9 @@ import type {QueryClient} from '@tanstack/react-query';
 import {useEffect} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 
-import {stockQuery} from '#/features/catalog/queries/use-stock-suspense-query';
-import {reservationsQuery} from '#/features/reservations/queries/use-reservations-suspense-query';
+import {stockQuery} from '#/features/catalog/queries/use-stock-query';
+import {CANCEL_RESERVATION} from '#/features/reservations/mutations/use-cancel-reservation-mutation';
+import {reservationsQuery} from '#/features/reservations/queries/use-reservations-query';
 import {onShopWrite} from '#/features/shop-tools/utils/shop-tools';
 
 /** Reads the stock and the reservations again. */
@@ -21,5 +22,16 @@ export const refreshShop = (queryClient: QueryClient) => {
 export const useShopRefresh = () => {
   const queryClient = useQueryClient();
 
-  useEffect(() => onShopWrite(() => refreshShop(queryClient)), [queryClient]);
+  useEffect(
+    () =>
+      onShopWrite(() => {
+        // While another one is being cancelled, the shop still calls it active.
+        // The last of them reads.
+        const cancelling = queryClient.isMutating({
+          mutationKey: CANCEL_RESERVATION,
+        });
+        if (cancelling < 2) refreshShop(queryClient);
+      }),
+    [queryClient],
+  );
 };

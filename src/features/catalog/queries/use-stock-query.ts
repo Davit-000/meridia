@@ -1,23 +1,13 @@
-import type {Stock} from '#/features/catalog/utils/search-catalog';
-
-import {queryOptions, useSuspenseQuery} from '@tanstack/react-query';
+import {queryOptions} from '@tanstack/react-query';
 
 import {getStock} from '#/features/catalog/server/stock.functions';
+import {useServerReading} from '#/integrations/server-reading';
 
-/**
- * What the visitor can still reserve, or null while the shop cannot tell. The
- * catalog itself is part of the site, so its pages open without the database.
- */
+/** What the visitor can still reserve. */
 export const stockQuery = queryOptions({
   queryKey: ['stock'],
-  queryFn: async (): Promise<Stock | null> => {
-    try {
-      return await getStock();
-    } catch (error) {
-      console.warn('The stock is unknown:', error);
-      return null;
-    }
-  },
+  queryFn: () => getStock(),
 });
 
-export const useStockSuspenseQuery = () => useSuspenseQuery(stockQuery);
+/** Has no data while the shop cannot tell. The catalog does not need it. */
+export const useStockQuery = () => useServerReading(stockQuery);

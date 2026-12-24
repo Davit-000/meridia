@@ -8,6 +8,7 @@ import {ButtonLink} from '#/components/router/button-link';
 import {useDecideRequestMutation} from '#/features/second-approval/mutations/use-decide-request-mutation';
 import {useSharedRequestQuery} from '#/features/second-approval/queries/use-shared-request-query';
 import {SharedRequestView} from '#/features/second-approval/views/shared-request-view';
+import {hasFailed} from '#/integrations/query-client';
 
 const TITLE = 'Someone asks for your approval | Meridian';
 const DESCRIPTION =
@@ -38,9 +39,10 @@ function ApprovePage() {
   const hydrated = useHydrated();
   const {hash} = useLocation();
   const secret = hydrated ? hash : '';
-  const {data, isError} = useSharedRequestQuery(secret);
+  const shared = useSharedRequestQuery(secret);
   const {mutate, isPending, isError: unsent} = useDecideRequestMutation(secret);
-  const request = hydrated && !hash ? ({state: 'unknown'} as const) : data;
+  const request =
+    hydrated && !hash ? ({state: 'unknown'} as const) : shared.data;
   const waits = request?.state === 'waiting';
 
   return (
@@ -54,7 +56,7 @@ function ApprovePage() {
         error={
           waits && unsent
             ? 'Your answer did not arrive. Check your connection and try again.'
-            : !request && isError
+            : !request && hasFailed(shared)
               ? 'Check your connection. This page tries again by itself.'
               : undefined
         }

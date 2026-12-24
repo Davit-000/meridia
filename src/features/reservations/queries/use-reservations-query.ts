@@ -1,6 +1,7 @@
-import {queryOptions, useSuspenseQuery} from '@tanstack/react-query';
+import {queryOptions} from '@tanstack/react-query';
 
 import {getReservations} from '#/features/reservations/server/reservations.functions';
+import {useServerReading} from '#/integrations/server-reading';
 
 export const reservationsQuery = queryOptions({
   queryKey: ['reservations'],
@@ -9,5 +10,5 @@ export const reservationsQuery = queryOptions({
 
 export type Reservation = Awaited<ReturnType<typeof getReservations>>[number];
 
-export const useReservationsSuspenseQuery = () =>
-  useSuspenseQuery(reservationsQuery);
+/** Has no data while the shop cannot tell. */
+export const useReservationsQuery = () => useServerReading(reservationsQuery);

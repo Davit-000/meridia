@@ -1,10 +1,10 @@
 import type {FC} from 'react';
 import type {Instrument} from '#/features/catalog/data/instruments';
-import type {Stock} from '#/features/catalog/utils/search-catalog';
 
 import {Fragment} from 'react';
 import {SearchXIcon} from 'lucide-react';
 
+import {SkeletonOf} from '#/components/common/skeleton-of';
 import {ButtonLink} from '#/components/router/button-link';
 import {
   Empty,
@@ -19,20 +19,15 @@ import {CatalogItem} from '#/features/catalog/views/catalog-item';
 
 type CatalogListProps = Readonly<{
   instruments: ReadonlyArray<Instrument>;
-  /** Null while the shop cannot tell. */
-  stock: Stock | null;
 }>;
 
-export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) =>
+export const CatalogList: FC<CatalogListProps> = ({instruments}) =>
   instruments.length > 0 ? (
     <ItemGroup>
       {instruments.map((instrument) => (
         <Fragment key={instrument.slug}>
           <ItemSeparator />
-          <CatalogItem
-            instrument={instrument}
-            left={stock?.[instrument.slug]}
-          />
+          <CatalogItem instrument={instrument} />
         </Fragment>
       ))}
     </ItemGroup>
@@ -54,3 +49,19 @@ export const CatalogList: FC<CatalogListProps> = ({instruments, stock}) =>
       </EmptyContent>
     </Empty>
   );
+
+/** The same list before it is known which of them it will show. */
+export const CatalogListWaiting: FC<CatalogListProps> = ({instruments}) => (
+  <div role="status" aria-label="Reading the stock">
+    {instruments.map((instrument) => (
+      <Fragment key={instrument.slug}>
+        <ItemSeparator />
+        <div className="py-5">
+          <SkeletonOf className="w-full">
+            <CatalogItem instrument={instrument} />
+          </SkeletonOf>
+        </div>
+      </Fragment>
+    ))}
+  </div>
+);
