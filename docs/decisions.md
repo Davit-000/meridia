@@ -31,6 +31,7 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D27: Three steps, and the assistant comes first](#d27--three-steps-and-the-assistant-comes-first)
 - [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts) (what fails to be read: D29)
 - [D29: One way to read each kind of data](#d29--one-way-to-read-each-kind-of-data)
+- [D30: Everyday words, and offers in five languages](#d30--everyday-words-and-offers-in-five-languages)
 
 ---
 
@@ -680,3 +681,23 @@ One run each, in Chromium on a laptop, so differences of some hundredths of a se
 **Consequences:** a part that shows data of our server needs `<Suspense>` around it, and a skeleton. The error page has only one cause left, which is code that did not arrive or that broke, so its button still loads the whole page. The chosen path holds for all tabs now, until the browser is closed.
 
 **Revisit if:** TanStack Query can suspend without throwing a failure. `useServerReading` could then go.
+
+---
+
+## D30 — Everyday words, and offers in five languages
+
+**Decided:** 2026-12-24
+
+**Decision.** The assistant answers in any language, but the guard against discounts and the search knew only the English of the shop. The guard now reads offers in five languages, and the search knows everyday words. This extends the discount guard of D25.
+
+**The guard** knows offers in English, German, French, Spanish and Russian: a percentage or dollars off, and codes. In English also "for free". Under the hood names these languages, and nothing claims more. The rules of D25 hold in each: only a no before the offer excuses it, and neither the code of a reservation nor a protection such as IP67 is a coupon. In French, "une réduction de 20 %" alone passes, since it is said of batteries too.
+
+**The search** has words for each instrument and guide that its own texts lack: "altitude" finds the altimeter, "earthquake" the seismograph, "refund" the guide on returns. They are for the search only, and neither a page nor a tool shows them. The catalog stays in English, so the AI is told to search in English whatever language the visitor writes. A model translates better than a list of ours would.
+
+The scripted stand-in searches with these words too. On Mount Aragats it now packs the altimeter and no longer the barometer, so its kit has the height that the trip asks for first.
+
+**The night of a game** waits for its code. It used to start without it, and on a slow line the first failures passed before the note that tells of them was there. If the code is lost, the night goes on without it, as D28 says.
+
+**Consequences:** a visitor who searches by keywords themselves still needs English. A new instrument or guide needs its `searchWords`.
+
+**Revisit if:** real models have been tried. They show which words they search with, and which offers they make up.

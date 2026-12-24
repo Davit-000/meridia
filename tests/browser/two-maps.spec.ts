@@ -46,7 +46,7 @@ testWithAi(
 
     await expect(page).toHaveURL('/planner');
     await expect(chosen(page)).toHaveText('Mount Aragats');
-    await expect(page.getByTestId('kit-total')).toContainText('$263 of $500');
+    await expect(page.getByTestId('kit-total')).toContainText('$418 of $500');
   },
 );
 

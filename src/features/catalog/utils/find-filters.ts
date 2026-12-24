@@ -11,7 +11,7 @@ import {tracedSession} from '#/integrations/ai-connect/trace';
 const FINDER_PROMPT = `
 Turn what the visitor describes into filters for a catalog of field measuring instruments.
 Set a filter only when the description says it or clearly implies it: a mountain route implies alpine, "no charging" implies batteryFree.
-Put the quantity they want to measure in query, as one to four words. Leave query out when they name no quantity.
+Put the quantity they want to measure in query, as one to four English words. Leave query out when they name no quantity.
 `.trim();
 
 /** The search tool refuses a filter it does not know. A model's extra one is dropped. */

@@ -20,8 +20,8 @@ import {formatPrice} from '#/utils/format';
 /** A kit above the limit to try the second approval with, or to rehearse it. */
 export const KitForTwo: FC = () => {
   useEffect(() => {
-    RequestView.preload();
-    Rehearsal.preload();
+    void RequestView.preload();
+    void Rehearsal.preload();
   }, []);
 
   return (

@@ -15,7 +15,7 @@ export const CatalogFiltersSchema = z.strictObject({
     .max(120)
     .optional()
     .describe(
-      'Words to rank by, such as "wind" or "bearings at night". Leave out to list everything the filters allow.',
+      'English words to rank by, such as "wind" or "bearings at night". Leave out to list everything the filters allow.',
     ),
   category: z
     .enum(CATEGORIES)

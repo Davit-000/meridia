@@ -63,7 +63,7 @@ export const AI_CONNECT_USES: ReadonlyArray<AiConnectUse> = [
   },
   {
     part: 'Guards',
-    does: 'Tool results are sealed as data, and an answer that promises a discount is stopped.',
+    does: 'Tool results are sealed as data, and an answer that promises a discount is stopped, in English, German, French, Spanish and Russian.',
     api: 'GuardPolicy',
     file: 'src/features/shop-tools/utils/guards.ts',
   },

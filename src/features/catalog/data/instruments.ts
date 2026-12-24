@@ -35,6 +35,8 @@ export type Instrument = Readonly<{
   environments: ReadonlyArray<Environment>;
   priceUsd: number;
   summary: string;
+  /** Everyday words for what it reads, where its own texts have others. */
+  searchWords: string;
   measure: Measure;
   weightGrams: number;
   /** Hours at 20 °C, or 0 when the instrument needs no battery. */
@@ -54,6 +56,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 240,
     summary:
       'Barometric altimeter for ridge walks, with a three-hour pressure trend and a storm alarm.',
+    searchWords: 'altitude height high',
     measure: {
       quantity: 'Elevation',
       unit: 'm',
@@ -77,6 +80,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 70,
     summary:
       'Sighting compass with a tritium-free glow bezel, for bearings taken in the dark.',
+    searchWords: 'north direction navigate way',
     measure: {
       quantity: 'Bearing',
       unit: '°',
@@ -100,6 +104,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 48,
     summary:
       'Reads slope angle along a ski pole or a rock face, with the avalanche band marked on the dial.',
+    searchWords: 'steep steepness incline gradient inclination',
     measure: {
       quantity: 'Slope angle',
       unit: '°',
@@ -123,6 +128,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 85,
     summary:
       'Logs pressure every ten minutes and flags the kind of drop that usually comes before rain.',
+    searchWords: 'weather forecast storm rain',
     measure: {
       quantity: 'Air pressure',
       unit: 'hPa',
@@ -146,6 +152,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 95,
     summary:
       'Measures humidity under the canopy, where a trail forecast often misses the real air.',
+    searchWords: 'damp dampness moist air moisture',
     measure: {
       quantity: 'Relative humidity',
       unit: '%',
@@ -169,6 +176,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 130,
     summary:
       'Folding cup anemometer that reads gusts and a ten-minute mean, usable with gloves on.',
+    searchWords: 'windy breeze gale storm',
     measure: {
       quantity: 'Wind speed',
       unit: 'm/s',
@@ -192,6 +200,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 120,
     summary:
       'Reads light from full sun down to dusk, for habitat surveys and camera setup.',
+    searchWords: 'brightness bright sunlight',
     measure: {
       quantity: 'Illuminance',
       unit: 'klx',
@@ -215,6 +224,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 210,
     summary:
       'Laser rangefinder with a slope-corrected distance, for transects and tree heights.',
+    searchWords: 'far away length range',
     measure: {
       quantity: 'Distance',
       unit: 'm',
@@ -238,6 +248,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 75,
     summary:
       'A 20 cm steel probe for volumetric water content, with a slot for sample labels.',
+    searchWords: 'wet damp dry ground garden',
     measure: {
       quantity: 'Water content',
       unit: '%',
@@ -261,6 +272,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 180,
     summary:
       'Pocket tide logger for harbour walls and rock pools, rated for spray and a short soaking.',
+    searchWords: 'deep depth sea height',
     measure: {
       quantity: 'Water level',
       unit: 'm',
@@ -284,6 +296,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 55,
     summary:
       'Fast probe for stream and tide-pool temperature, with a hold button for wet hands.',
+    searchWords: 'warm cold hot heat river lake sea',
     measure: {
       quantity: 'Water temperature',
       unit: '°C',
@@ -307,6 +320,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 40,
     summary:
       'Folding turbidity tube with a printed target, for water clarity without a battery.',
+    searchWords: 'murky cloudy clear muddy visibility',
     measure: {
       quantity: 'Water clarity',
       unit: 'cm',
@@ -330,6 +344,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 310,
     summary:
       'Records short ground motion from a stake, for teaching labs and quarry checks.',
+    searchWords: 'earthquake quake tremor vibration shaking volcano',
     measure: {
       quantity: 'Ground velocity',
       unit: 'mm/s',
@@ -353,6 +368,7 @@ export const INSTRUMENTS: ReadonlyArray<Instrument> = [
     priceUsd: 65,
     summary:
       'Eight double-ended picks covering the Mohs scale in half steps, in a canvas roll.',
+    searchWords: 'mineral stone hard scratch',
     measure: {
       quantity: 'Mohs hardness',
       unit: 'Mohs',

@@ -103,7 +103,7 @@ export const ToolInputs = {
       .trim()
       .min(1)
       .max(120)
-      .describe('Words from the question'),
+      .describe('Words from the question, in English'),
   }),
   getGuide: z.strictObject({slug: slug.describe('slug from search_guides')}),
   listReservations: z.strictObject({}),

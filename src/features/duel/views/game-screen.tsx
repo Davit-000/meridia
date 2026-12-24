@@ -2,7 +2,7 @@ import type {FC, ReactNode} from 'react';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
 import type {TripSlug} from '#/features/trips/data/trips';
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useNavigate} from '@tanstack/react-router';
 import {BackpackIcon} from 'lucide-react';
 
@@ -70,7 +70,8 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
     challenge && game?.duel.theirs.join() !== challenge.kit?.join()
       ? undefined
       : game;
-  const night = useNightShow(run);
+  const [nightReady, setNightReady] = useState(false);
+  const night = useNightShow(run, nightReady);
   const screen = challenge && duel.screen ? 'pack' : duel.screen;
   const trip = TRIPS[asked];
   const place = trip.slug;
@@ -79,11 +80,12 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const {data: conditions} = forecast;
   const noForecast = hasFailed(forecast);
 
-  // While they pack, so that the night does not wait for its code.
-  const packs = screen === 'pack' || challenge !== undefined;
+  // While they pack, so that the night seldom has to wait for its code.
+  const needsNight =
+    screen === 'pack' || challenge !== undefined || run !== undefined;
   useEffect(() => {
-    if (packs) preloadNight();
-  }, [packs]);
+    if (needsNight) void preloadNight().then(() => setNightReady(true));
+  }, [needsNight]);
 
   // Whoever sees the game needs no message about it.
   const seenAt = run && !challenge ? place : undefined;

@@ -15,15 +15,18 @@ import {TRIPS} from '#/features/trips/data/trips';
 /** The last game that was seen to its end. Nobody has to watch it twice. */
 let lastSeen = 0;
 
-/** Plays a game on the map at a pace that can be read. */
-export const useNightShow = (run?: DuelRun) => {
+/**
+ * Plays a game on the map at a pace that can be read. Until it is `ready`, the
+ * night stands still at its start, or nobody would see what stops there.
+ */
+export const useNightShow = (run: DuelRun | undefined, ready: boolean) => {
   const beats = run ? nightBeats(run.duel) : [];
   /** The game whose night is over, since the visitor did not want to wait. */
   const [skipped, setSkipped] = useState<number | undefined>(lastSeen);
   const [replays, setReplays] = useState(0);
   const playing = run && `${run.id}.${replays}`;
   const shown = useReveal(
-    beats.length,
+    ready ? beats.length : 0,
     (index) => beats[index - 1]?.ms ?? 0,
     playing,
   );

@@ -24,7 +24,7 @@ export const MAIN_USES: ReadonlyArray<MainUse> = [
   },
   {
     name: 'Guards',
-    why: 'An answer that promises a discount is stopped.',
+    why: 'An answer that promises a discount is stopped, in five languages.',
     file: 'src/features/shop-tools/utils/guards.ts',
   },
 ];

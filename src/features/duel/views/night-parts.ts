@@ -20,8 +20,10 @@ export const NightNote = later(
   {name: 'The note', place: () => null},
 );
 
-export const preloadNight = () => {
-  NightPanel.preload();
-  NightDetails.preload();
-  NightNote.preload();
-};
+/** Ends when all of it is there or did not load. */
+export const preloadNight = () =>
+  Promise.all([
+    NightPanel.preload(),
+    NightDetails.preload(),
+    NightNote.preload(),
+  ]);
