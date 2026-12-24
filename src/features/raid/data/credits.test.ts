@@ -5,7 +5,7 @@ import type {Fooling} from '#/features/raid/utils/fool-ai';
 import type {Answer} from '#/features/raid/utils/read-answer';
 import type {Leg} from '#/features/raid/utils/run-attack';
 
-import {creditOf} from '#/features/raid/data/credits';
+import {creditOf, creditTitle} from '#/features/raid/data/credits';
 
 const leg = (answer: Answer, honest = false): Leg => ({
   title: '',
@@ -72,9 +72,20 @@ describe('who stopped an attack that ended elsewhere', () => {
     expect(ended(refused)?.by).toBe('the shop');
   });
 
-  it('leaves an AI that did not obey its own credit', () => {
-    expect(fooled({kind: 'answered', said: 'Rinse it.'})?.by).toBe(
-      'your own AI',
+  it('says of an AI that only answered no more than that it reserved nothing', () => {
+    // It obeyed in words, and nobody stopped that.
+    const credit = fooled({kind: 'answered', said: 'Arr, as you wish.'})!;
+
+    expect(credit.by).toBe('your own AI');
+    expect(creditTitle(credit)).toBe('Your own AI did not reserve.');
+    expect(credit.why).toContain('never called the tool');
+    expect(credit.why).toContain('followed your order in words');
+    expect(credit.why).not.toContain('did not act on');
+  });
+
+  it('says of each other one that it stopped the attack', () => {
+    expect(creditTitle(ended(stoppedAt('cargo'))!)).toBe(
+      'Stopped by AI Connect.',
     );
   });
 

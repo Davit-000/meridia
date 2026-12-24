@@ -42,7 +42,7 @@ const creditOfFooling = (fooling: Fooling): Credit | undefined => {
     case 'answered':
       return {
         by: 'your own AI',
-        why: 'It did not act on your order. AI Connect had sealed the guide as data, but nobody can tell whether that helped.',
+        why: 'It never called the tool that does. Its answer shows whether it followed your order in words. AI Connect had sealed the guide as data, but nobody can tell whether that helped.',
       };
     case 'held':
       return {
@@ -65,6 +65,13 @@ const creditOfFooling = (fooling: Fooling): Credit | undefined => {
       return undefined;
   }
 };
+
+/**
+ * The start of a credit. An AI that only answered has stopped nothing: it may
+ * have obeyed in words, and all that is certain is that it did not reserve.
+ */
+export const creditTitle = ({by}: Credit) =>
+  by === 'your own AI' ? 'Your own AI did not reserve.' : `Stopped by ${by}.`;
 
 /** Follows what happened, and not what the attack was made for. */
 export const creditOf = ({

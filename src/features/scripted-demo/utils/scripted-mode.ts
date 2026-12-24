@@ -1,3 +1,5 @@
+import {takeAlong} from '#/integrations/ai-connect/waiting-task';
+
 const KEY = 'meridian:scripted-wallet';
 
 /** Whether fixed rules answer in this tab, in place of an AI account. */
@@ -15,6 +17,8 @@ export const isScripted = () => {
 export const setScripted = (on: boolean) => {
   if (on) sessionStorage.setItem(KEY, 'on');
   else sessionStorage.removeItem(KEY);
+  // What the visitor asked for before goes on with the script.
+  if (on) takeAlong();
   window.location.reload();
 };
 

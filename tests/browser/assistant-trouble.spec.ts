@@ -1,5 +1,10 @@
 import {addPasskeyDevice, ask, assistant, expect, header, test} from './site';
-import {connectTalker, offerFreeReplies, requestsToAi} from './stand-in-ai';
+import {
+  connectTalker,
+  offerFreeReplies,
+  requestsToAi,
+  signInWithoutPlan,
+} from './stand-in-ai';
 
 const SEARCH = {
   calls: [['search_instruments', {query: 'compass'}]],
@@ -67,6 +72,41 @@ test('offers to connect when the free answers end after a lookup', async ({
     page.getByRole('dialog', {name: 'Connect your AI'}),
   ).toBeVisible();
   await expect(panel).toContainText('your question goes out on its own');
+});
+
+test('offers the plans to an account without one, and gives the question back', async ({
+  page,
+}) => {
+  const panel = assistant(page);
+  const offer = panel.getByRole('region', {name: 'Your TensorPass plan'});
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await signInWithoutPlan(page, {
+    code: 'free_week_used',
+    status: 429,
+    subscription: 'none',
+  });
+  await ask(page, 'Which compass works at night?');
+
+  await expect(panel.getByRole('alert')).toContainText(
+    "You have used this week's free answers.",
+  );
+  await expect(offer).toContainText('Plan One');
+  await expect(panel.getByRole('button', {name: 'Ask again'})).toHaveCount(1);
+  await expect(
+    panel.getByRole('button', {name: 'Connect your AI'}),
+  ).toHaveCount(0);
+
+  await offer.getByRole('button', {name: 'Use another AI'}).click();
+  await expect(
+    page.getByRole('dialog', {name: 'Connect your AI'}),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The account is gone and its conversation too. The question is not, and it
+  // waits for a press, since free answers could take it otherwise.
+  await expect(panel.getByLabel('Ask about an instrument')).toHaveValue(
+    'Which compass works at night?',
+  );
+  await expect(panel.getByRole('log')).toHaveCount(0);
 });
 
 test('never asks again for something it may have done', async ({page}) => {

@@ -5,7 +5,7 @@ import {useEffect, useRef} from 'react';
 
 import {Heading} from '#/components/common/heading';
 import {Text} from '#/components/common/text';
-import {creditOf} from '#/features/raid/data/credits';
+import {creditOf, creditTitle} from '#/features/raid/data/credits';
 import {storyOf} from '#/features/raid/utils/raid-story';
 
 type VerdictProps = Readonly<{
@@ -49,7 +49,7 @@ export const Verdict: FC<VerdictProps> = ({result, actions}) => {
       {credit ? (
         <Text variant="small">
           <span className="font-semibold text-foreground">
-            Stopped by {credit.by}.
+            {creditTitle(credit)}
           </span>{' '}
           {credit.why}
         </Text>

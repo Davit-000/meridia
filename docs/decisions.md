@@ -26,6 +26,7 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D22: Each menu entry has a page](#d22--each-menu-entry-has-a-page)
 - [D23: A bill after each game and plan](#d23--a-bill-after-each-game-and-plan)
 - [D24: The demo says what AI Connect does](#d24--the-demo-says-what-ai-connect-does) (its path replaced by D27)
+- [D25: Answers are read with patience, and failures say why](#d25--answers-are-read-with-patience-and-failures-say-why)
 - [D26: One visitor cannot spoil the shop for the others](#d26--one-visitor-cannot-spoil-the-shop-for-the-others)
 - [D27: Three steps, and the assistant comes first](#d27--three-steps-and-the-assistant-comes-first)
 
@@ -423,7 +424,7 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 **Decided:** 2026-12-24
 
-**Status:** in force, except for the order of the path on `/for-tensorpass`, which D27 replaces.
+**Status:** in force, except for the order of the path on `/for-tensorpass`, which D27 replaces, and the credit for an AI that only answered, which D25 corrects.
 
 **Decision.** The demo used AI Connect everywhere and named it almost nowhere. Three things change that: a credit where a protection does its work, a way to the quickstart, and a page for the people who make AI Connect.
 
@@ -448,6 +449,43 @@ An attack that nothing judged gets no credit. The assistant's card for a passkey
 **The example** for a site of one's own is a file that the type checker reads and a test draws. The page shows that same file.
 
 **Consequences:** what is and is not tested stands in `testing.ts` and is written by hand. It has to change when a real account, a real phone or another browser has been tried.
+
+---
+
+## D25 — Answers are read with patience, and failures say why
+
+**Decided:** 2026-12-24
+
+**Decision.** Until now only the script had answered, and it writes what we ask for. Real models write a sentence before the JSON, add a field, think aloud or stop in the middle. The page now takes what is right in such an answer, checks it as strictly as before, and names the true reason when it cannot go on. No real model has been tried: the tests use fakes in the forms that providers document.
+
+**The question.** Claude refuses a schema that limits a number or the length of a list. AI Connect hands ours on as it is for an account that signed in on the page, and we do not know what AI Wallet or OpenRouter make of it. So the schema that goes out holds only what Claude's documentation takes, and the limits are words in it. The same shape stands in the prompt, since not every provider enforces one. A provider that refuses the request itself is asked once more without the format.
+
+**The answer.** `real-answers.test.ts` runs one table of awkward answers through the game, the planner and the finder.
+
+- **Dropped:** thoughts, words and fences around the object, fields nobody asked for, and null.
+- **Cut:** a reason, a title, advice and other lines that only explain something.
+- **Never touched:** an instrument, a quantity, a filter. Two different objects in one answer are no answer, since the page would have to guess.
+- **Advice** stays only if the AI read a guide for it.
+
+**Room.** An answer may take 16,000 tokens. The longest that we ask for is about 1,500, and the rest is for a model that thinks first. More would not be free: OpenRouter wants credit for all of the room before it starts. After a refusal it is 8,000, which older models take as well.
+
+**The reasons.** An answer is unreadable, empty, cut off, held back by its provider or a guard, or refused by the shop, and each has its own words. A plan that the shop refused twice says what was wrong with the kit, without repeating a name that the model made up.
+
+**Requests.** A correction is still one more, and a refused format can take one more again. Where TensorPass counts, a game stays at two and a brief plan at three. A brief plan may make 14 lookups in its one answer, where AI Connect runs 8 by itself and tells only the model of the rest. It gets the names of the guides, since it cannot look for one and read it in the same answer.
+
+**The discount guard** reads an answer while it is written, so what follows "a discount code" cannot excuse it. An offer is now what hands a code over or names one, and a percentage that is not said of a reading. "The reading may be 5% off" passes.
+
+**A credit in Rob us** for an AI that only answered says that it did not reserve, and no more. D24 said that it had not acted on the order, which nobody can know.
+
+**A TensorPass account without a plan** sees the plans that TensorPass sends, or a link to them, and a way to use another AI. Nothing starts by itself after the payment.
+
+**What waited** for an AI goes on. With the script it starts by itself, since that costs nothing. After a sign-in that took the page away, it is offered, and starts with a press.
+
+**The bill names no model.** An account in the wallet reports the model as its provider names it, also on Auto. But AI Connect fills in what was asked for when nobody names a model, which for a TensorPass account is a level and for OpenRouter its own choice. On Auto, each request of a plan can also go to another model.
+
+**Consequences:** `AbortSignal.any` is added to a browser that lacks it, since AI Connect calls it in every guarded chat.
+
+**Revisit if:** real models have been tried, or AI Connect fits a schema to its provider.
 
 ---
 
@@ -511,6 +549,8 @@ Everything else stands under "If you have longer", in one line each. This replac
 **The assistant's code** loads when something first needs it: the button, a question from a page, such a link, or a conversation to go on with. The panel itself comes with every page, so it opens at once. When the code does not load, the panel says so and tries again, and the site goes on. Before this, one missing file replaced every page with an error.
 
 **When an answer fails after a tool ran**, the page offers to ask again, or to connect an AI first where none answers any more. It offers neither to repeat when a call may have reserved or cancelled something, and points to the reservations. AI Connect's own chat goes on from the results in place of asking again, but `useAiChat` does not offer that.
+
+**A TensorPass account without a plan** gets the same way on here as in the game and the planner (D25). To use another AI, it signs out, and its conversation goes. The question that failed comes back as a draft and is not sent, since free answers could take it at once.
 
 **Who paid** stands under each answer. The page notes who answers when a question goes out. After a new load of the page it does not know that any more and says nothing, except for the script.
 

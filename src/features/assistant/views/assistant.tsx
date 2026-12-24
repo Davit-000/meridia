@@ -23,8 +23,10 @@ export const Assistant: FC<AssistantProps> = ({
   open,
   onOpenChange,
 }) => {
-  const chat = useAssistantChat();
   const draft = useAssistantDraft(() => onOpenChange(true));
+  const chat = useAssistantChat((question) =>
+    draft.setText((written) => written || question),
+  );
   const panel = slot?.closest<HTMLElement>('[role=dialog]') ?? null;
   const keptFocus = useKeptFocus(panel);
   useUncoveredPage(open, () => onOpenChange(false));

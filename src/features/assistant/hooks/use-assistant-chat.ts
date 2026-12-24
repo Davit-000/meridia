@@ -1,3 +1,4 @@
+import type {WalletFailureCode} from '@tensorpass/aiconnect';
 import type {PreparedAttachment} from '@tensorpass/aiconnect-react';
 import type {Answerer} from '#/features/visitor-ai/utils/answerer';
 
@@ -29,13 +30,18 @@ type Question = Readonly<{
 }>;
 
 /** Refusals that say the free answers of this site are over for the visitor. */
-const FREE_ENDED = new Set(['free_used', 'free_busy', 'free_refused']);
+const FREE_ENDED: ReadonlySet<string> = new Set<WalletFailureCode>([
+  'free_used',
+  'free_busy',
+  'free_refused',
+]);
 
 /**
  * The conversation with the visitor's AI. A question asked before an AI is
- * connected waits, and goes out once one is.
+ * connected waits, and goes out once one is. `onUnanswered` gets back a question
+ * that failed on an account that is gone now.
  */
-export const useAssistantChat = () => {
+export const useAssistantChat = (onUnanswered: (question: string) => void) => {
   const router = useRouter();
   const {client, state, openPicker} = useAiConnect();
   // The chat needs the same tools for as long as it lives.
@@ -137,16 +143,20 @@ export const useAssistantChat = () => {
   const answererAt = (index: number) =>
     isScripted() ? 'scripted' : answerers.at(index - chat.turns.length);
 
+  const unanswered = recovery?.askAgain ? last?.question : undefined;
+
   // Answers belong to the account that gave them, and go when it signs out.
   const account = state.status === 'connected' ? state.account : undefined;
   const lastAccount = useRef(account);
   useEffect(() => {
     if (lastAccount.current && !account) {
+      // Not sent anywhere else, since free answers would take it at once.
+      if (unanswered) onUnanswered(unanswered);
       setAnswerers([]);
       resetChat();
     }
     lastAccount.current = account;
-  }, [account, resetChat]);
+  }, [account, resetChat, unanswered, onUnanswered]);
 
   return {
     ...chat,

@@ -274,3 +274,62 @@ export const offerFreeAnswers = (
       offerWith(left);
     }, offer),
   );
+
+type Refusing = Readonly<{
+  /** The code of the refusal, as AI Connect gives it. */
+  code: string;
+  status: number;
+  /** What TensorPass sends of its plans. None when it cannot be asked. */
+  subscription?: 'none' | 'active';
+}>;
+
+/**
+ * Gives the open page a TensorPass account that refuses every question. As in
+ * `offerFreeAnswers`, nothing is asked of TensorPass, and its plans are made up.
+ */
+export const signInWithoutPlan = async (page: Page, refusing: Refusing) => {
+  await exposeClient(page);
+  await page.evaluate(({code, status, subscription}) => {
+    type Client = {
+      setState: (state: unknown) => void;
+      planAccess: () => unknown;
+      disconnect: () => Promise<void>;
+    };
+    const client = (window as unknown as {aiClient: Client}).aiClient;
+    const plans = {status: subscription};
+    Object.assign(window, {plansOfTensorPass: plans});
+    client.planAccess = () =>
+      subscription
+        ? {
+            subscription: async () => ({
+              status: plans.status,
+              plan: null,
+              levels: [],
+              plans: [
+                {
+                  id: 'one',
+                  name: 'Plan One',
+                  levels: ['fast'],
+                  price: {amount: 1050, currency: 'USD'},
+                },
+              ],
+            }),
+            billingPage: async (plan: string) =>
+              `https://billing.test/?plan=${plan}`,
+          }
+        : null;
+    client.disconnect = async () => client.setState({status: 'noWallet'});
+    client.setState({
+      status: 'connected',
+      providerName: 'TensorPass',
+      account: 'tensorpass',
+      session: {
+        providerId: 'tensorpass',
+        model: 'fast',
+        chat: async () => {
+          throw Object.assign(new Error('TensorPass: no'), {code, status});
+        },
+      },
+    });
+  }, refusing);
+};
