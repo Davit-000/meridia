@@ -7,7 +7,11 @@ declare global {
   }
 }
 
-/** Notes each part that the page moves by itself. Before the page opens. */
+/**
+ * Notes each part that the page moves by itself. Before the page opens. Less
+ * than a hair does not count: the site's letters are not quite as wide as those
+ * that stand in for them, and can arrive at any time.
+ */
 export const watchShifts = (page: Page) =>
   page.addInitScript(() => {
     type Shift = PerformanceEntry & {
@@ -19,7 +23,7 @@ export const watchShifts = (page: Page) =>
     window.shifts = shifts;
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as Array<Shift>) {
-        if (entry.hadRecentInput) continue;
+        if (entry.hadRecentInput || entry.value < 0.001) continue;
         const moved = entry.sources.map(({node}) =>
           node?.textContent?.slice(0, 40),
         );

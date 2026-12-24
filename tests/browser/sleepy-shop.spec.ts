@@ -162,7 +162,7 @@ test.describe('without the database', () => {
     await page.clock.fastForward('01:00');
     await expect(page.getByRole('main')).toContainText('You have none yet');
 
-    expect(await wordsOf(page)).toHaveLength(2);
+    await expect.poll(async () => (await wordsOf(page)).length).toBe(2);
   });
 });
 
