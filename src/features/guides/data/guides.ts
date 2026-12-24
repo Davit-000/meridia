@@ -2,6 +2,8 @@ export type Guide = Readonly<{
   slug: string;
   title: string;
   summary: string;
+  /** Everyday words for its subject, where its own texts have others. */
+  searchWords: string;
   steps: ReadonlyArray<string>;
   /** Instruments the guide is about. Empty when it covers the whole shop. */
   instruments: ReadonlyArray<string>;
@@ -13,6 +15,7 @@ export const GUIDES: ReadonlyArray<Guide> = [
     title: 'Choosing an instrument',
     summary:
       'Start from the reading you need, then the place you will take it.',
+    searchWords: 'buy pick recommend which',
     steps: [
       'Name the reading first. Navigation instruments say where you are and how high; weather instruments say what the air is doing.',
       'Survey, marine and geology instruments answer a measurement that a map cannot give.',
@@ -25,6 +28,7 @@ export const GUIDES: ReadonlyArray<Guide> = [
     slug: 'calibration',
     title: 'Calibration before a trip',
     summary: 'How to check an instrument against a reference you trust.',
+    searchWords: 'accurate inaccurate wrong precise precision adjust',
     steps: [
       'Set the Ridge Altimeter at a known elevation before you leave the trailhead.',
       'Leave the Trail Barometer on for ten minutes so its log starts. It needs no field calibration.',
@@ -44,6 +48,7 @@ export const GUIDES: ReadonlyArray<Guide> = [
     title: 'Batteries in the cold',
     summary:
       'What cold does to battery life, and which instruments need no battery.',
+    searchWords: 'charge charging power winter freezing snow',
     steps: [
       'Battery hours on each page are measured at 20 °C.',
       'Below freezing, plan on two thirds of the listed hours.',
@@ -63,6 +68,7 @@ export const GUIDES: ReadonlyArray<Guide> = [
     title: 'Reading the Ridge Altimeter',
     summary:
       'The storm alarm, the elevation hold, and when to recalibrate on a ridge.',
+    searchWords: 'altitude height weather',
     steps: [
       'The display shows elevation, a three-hour pressure trend and the storm alarm.',
       'Hold the lower button to lock the elevation while you take a bearing.',
@@ -76,6 +82,7 @@ export const GUIDES: ReadonlyArray<Guide> = [
     title: 'Taking water readings that compare',
     summary:
       'Keep temperature, clarity and level readings consistent between visits.',
+    searchWords: 'river stream lake sea tide sample',
     steps: [
       'Read at the same place and the same hour on every visit.',
       'Take temperature first. The Clarity Tube stirs the bed and changes the reading.',
@@ -89,6 +96,8 @@ export const GUIDES: ReadonlyArray<Guide> = [
     title: 'Reservations and returns',
     summary:
       'How long a reservation lasts, and what happens after you collect.',
+    searchWords:
+      'refund money back warranty guarantee broken repair exchange pay payment',
     steps: [
       'A reservation holds the units for 48 hours. You pay when you collect, so nothing is charged online.',
       'Cancel any time before you collect. The units go straight back on the shelf.',

@@ -41,6 +41,7 @@ export const searchCatalog = (filters: CatalogFilters, stock: Stock) => {
   return rank(allowed, query ?? '', (item) => [
     {text: item.name, weight: 4},
     {text: item.measure.quantity, weight: 3},
+    {text: item.searchWords, weight: 3},
     {text: `${item.category} ${item.environments.join(' ')}`, weight: 2},
     {text: item.summary, weight: 1},
   ]);

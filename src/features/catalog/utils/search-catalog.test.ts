@@ -20,6 +20,21 @@ describe('searching the catalog', () => {
     ['a light compass for bearings at night', 'night-compass'],
     ['how windy is it', 'summit-anemometer'],
     ['tides', 'tide-gauge-mini'],
+    ['altitude', 'ridge-altimeter'],
+    ['how high am I', 'ridge-altimeter'],
+    ['which way is north', 'night-compass'],
+    ['how steep is it', 'slope-clinometer'],
+    ['weather forecast', 'trail-barometer'],
+    ['damp air', 'canopy-hygrometer'],
+    ['brightness', 'dusk-lux-meter'],
+    ['something for the dark', 'night-compass'],
+    ['how far away is that tree', 'pace-rangefinder'],
+    ['wet soil', 'soil-moisture-probe'],
+    ['how deep is the harbour', 'tide-gauge-mini'],
+    ['how warm is the river', 'stream-thermometer'],
+    ['murky water', 'clarity-tube'],
+    ['earthquake', 'pocket-seismograph'],
+    ['which mineral is this', 'outcrop-hardness-kit'],
   ])('puts the best match for "%s" first', (query, slug) => {
     expect(slugs({query})[0]).toBe(slug);
   });
@@ -47,6 +62,10 @@ describe('searching the catalog', () => {
     // As keywords, and as the filters that the description asks for.
     expect(slugs({query: EXAMPLE_SEARCH})[0]).toBe('summit-anemometer');
     expect(slugs(filtersIn(EXAMPLE_SEARCH))).toEqual(['summit-anemometer']);
+  });
+
+  it('finds the seismograph alone for an earthquake', () => {
+    expect(slugs({query: 'earthquake'})).toEqual(['pocket-seismograph']);
   });
 
   it('finds nothing for a word it does not know', () => {

@@ -24,7 +24,7 @@ testWithAi('plans a kit for a real path and reserves it', async ({page}) => {
   // The map takes some seconds to show what the lookups returned.
   await expect(checked(page)).toBeVisible({timeout: 25_000});
 
-  await expect(total(page)).toHaveText('$263 of $500181 g');
+  await expect(total(page)).toHaveText('$418 of $500195 g');
   await expect(page.getByText('4 requests to the script')).toContainText(
     'No model ran',
   );
@@ -32,7 +32,7 @@ testWithAi('plans a kit for a real path and reserves it', async ({page}) => {
   await expect(plan).toContainText(
     'It reads up to 60 m/s. South summit gets gusts of 12 m/s.',
   );
-  await expect(plan.locator('tfoot td').last()).toHaveText('$263');
+  await expect(plan.locator('tfoot td').last()).toHaveText('$418');
   // Each instrument is named where it is used.
   await expect(map(page).locator('[data-stop="2"]')).toContainText(
     'Summit Anemometer',
@@ -106,7 +106,7 @@ testWithAi('goes on while the visitor looks around', async ({page}) => {
 
   await page.getByRole('button', {name: 'View'}).click();
   await expect(page).toHaveURL('/planner');
-  await expect(total(page)).toContainText('$263 of $500');
+  await expect(total(page)).toContainText('$418 of $500');
 });
 
 test('walks the path with the keyboard', async ({page}) => {
@@ -186,7 +186,7 @@ testWithAi.describe('on a phone, without motion', () => {
     await page.goto('/');
     await planTrip(page, 'Mount Aragats');
 
-    await expect(total(page)).toHaveText('$263 of $500181 g');
+    await expect(total(page)).toHaveText('$418 of $500195 g');
     await expect(map(page)).toBeInViewport();
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,

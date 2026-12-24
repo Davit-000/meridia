@@ -8,6 +8,11 @@ it.each([
   ['How do I calibrate the Ridge Altimeter?', 'calibration'],
   ['battery life in the cold', 'battery-and-cold'],
   ['can I return it', 'reservations-and-returns'],
+  ['can I get a refund', 'reservations-and-returns'],
+  ['is there a warranty', 'reservations-and-returns'],
+  ['my readings are inaccurate', 'calibration'],
+  ['charging in winter', 'battery-and-cold'],
+  ['which one should I buy', 'choosing-an-instrument'],
 ])('finds a guide for "%s"', (question, slug) => {
   expect(searchGuides(question).map((guide) => guide.slug)).toContain(slug);
 });
