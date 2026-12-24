@@ -90,7 +90,15 @@ export const TripStage: FC<TripStageProps> = ({
       >
         {title}
       </Heading>
-      <div className="min-h-[4lh] text-sm @lg/page:min-h-[3lh] @3xl/page:text-base @6xl/page:min-h-0">
+      <div
+        className={cn(
+          'text-sm @3xl/page:text-base @6xl/page:min-h-0',
+          // A night has no promise, and its map gets that line.
+          night
+            ? 'min-h-[3lh] @lg/page:min-h-[2lh]'
+            : 'min-h-[4lh] @lg/page:min-h-[3lh]',
+        )}
+      >
         <Text variant="muted" className="max-w-none">
           {lead}
         </Text>
@@ -114,7 +122,12 @@ export const TripStage: FC<TripStageProps> = ({
 
     <div
       ref={map}
-      className="relative -mx-4.5 -mt-3 h-[clamp(14rem,100svh-37rem,34rem)] md:-mx-10 @3xl/page:h-[clamp(15rem,100svh-33.5rem,40rem)] @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)"
+      className={cn(
+        'relative -mx-4.5 -mt-3 md:-mx-10 @6xl/page:absolute @6xl/page:inset-x-0 @6xl/page:top-0 @6xl/page:mx-0 @6xl/page:mt-0 @6xl/page:h-(--stage)',
+        night
+          ? 'h-[clamp(14rem,100svh-35.5rem,34rem)] @3xl/page:h-[clamp(15rem,100svh-32rem,40rem)]'
+          : 'h-[clamp(14rem,100svh-37rem,34rem)] @3xl/page:h-[clamp(15rem,100svh-33.5rem,40rem)]',
+      )}
     >
       <TripMap
         key={trip.slug}
