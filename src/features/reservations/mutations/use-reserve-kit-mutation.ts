@@ -1,7 +1,11 @@
 import type {QueryClient} from '@tanstack/react-query';
 import type {KitItem} from '#/features/reservations/utils/kit';
 
-import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {
+  notifyManager,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import {stockQuery} from '#/features/catalog/queries/use-stock-query';
 import {stockWithout} from '#/features/catalog/utils/search-catalog';
@@ -40,15 +44,17 @@ export const useReserveKitMutation = () => {
       reserveKit(queryClient, items),
     onSuccess: (reservation) => {
       if (!reservation) return;
-      queryClient.setQueryData(reservationsQuery.queryKey, (known) =>
-        known && !known.some(({id}) => id === reservation.id)
-          ? [reservation, ...known]
-          : known,
-      );
-      queryClient.setQueryData(
-        stockQuery.queryKey,
-        (known) => known && stockWithout(known, reservation.items),
-      );
+      notifyManager.batch(() => {
+        queryClient.setQueryData(reservationsQuery.queryKey, (known) =>
+          known && !known.some(({id}) => id === reservation.id)
+            ? [reservation, ...known]
+            : known,
+        );
+        queryClient.setQueryData(
+          stockQuery.queryKey,
+          (known) => known && stockWithout(known, reservation.items),
+        );
+      });
     },
   });
 };
