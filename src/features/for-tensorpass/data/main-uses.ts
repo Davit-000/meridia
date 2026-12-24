@@ -9,22 +9,22 @@ type MainUse = Readonly<{
 export const MAIN_USES: ReadonlyArray<MainUse> = [
   {
     name: 'Approvals with a passkey and a second person',
-    why: 'A model can be talked into a call, so the yes comes from a person and the server checks it.',
+    why: 'A model can be talked into a call, so a person says yes.',
     file: 'src/features/assistant/utils/approval-policy.ts',
   },
   {
     name: 'The visitor’s own account, or free answers',
-    why: 'I wanted AI all over the shop without a model key or a bill for tokens.',
+    why: 'AI all over the shop, without a model key or a bill.',
     file: 'src/integrations/ai-connect/ai-provider.tsx',
   },
   {
     name: 'runConversation with MCP tools',
-    why: 'The planner shows each step on a map, with the same tools as the chat.',
+    why: 'The planner shows each step on a map.',
     file: 'src/features/planner/utils/plan-kit.ts',
   },
   {
     name: 'Guards',
-    why: 'The shop has no discounts, so an answer that promises one is stopped.',
+    why: 'An answer that promises a discount is stopped.',
     file: 'src/features/shop-tools/utils/guards.ts',
   },
 ];

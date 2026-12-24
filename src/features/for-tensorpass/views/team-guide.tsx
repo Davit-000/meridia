@@ -89,7 +89,7 @@ const MainUses: FC = () => (
       ))}
     />
     <Text>
-      The full list is <TextLink to="/under-the-hood">under the hood</TextLink>.
+      The rest is <TextLink to="/under-the-hood">under the hood</TextLink>.
     </Text>
   </PageSection>
 );
@@ -97,11 +97,11 @@ const MainUses: FC = () => (
 const Findings: FC = () => (
   <PageSection id={FINDINGS_AT} title="What could be better in AI Connect">
     <Text>
-      Each of these was tested on {FOUND_ON.version} and on your main at{' '}
-      {FOUND_ON.commit}, on {FOUND_ON.date}. I found no issue or pull request
-      about exactly these. The models were scripted.
+      Tested on {FOUND_ON.version} and on your main at {FOUND_ON.commit}, on{' '}
+      {FOUND_ON.date}, with scripted models. I found no issue or pull request
+      about exactly these.
     </Text>
-    {FINDINGS.map(({title, happens, beside, reproduce, suggestion, test}) => (
+    {FINDINGS.map(({title, happens, beside, suggestion, test}) => (
       <div key={title} className="flex flex-col gap-2 pt-2">
         <Heading level={3} size="card">
           {title}
@@ -120,11 +120,8 @@ const Findings: FC = () => (
           </Text>
         ) : null}
         <Text>
-          <span className="font-semibold">To reproduce:</span> {reproduce}{' '}
-          <ExternalLink href={sourceUrl(test)}>My test</ExternalLink>
-        </Text>
-        <Text>
-          <span className="font-semibold">What I’d suggest:</span> {suggestion}
+          <span className="font-semibold">What I’d suggest:</span> {suggestion}{' '}
+          <ExternalLink href={sourceUrl(test)}>My test shows it</ExternalLink>
         </Text>
       </div>
     ))}

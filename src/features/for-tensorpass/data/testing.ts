@@ -8,7 +8,7 @@ export const TESTED: ReadonlyArray<string> = [
 
 /** Take a line out once it has been tried, and say above what came of it. */
 export const NOT_TESTED: ReadonlyArray<string> = [
-  'A real AI account. Scripts stand in for the model, so the tests don’t show how a real one follows the prompts or resists a hidden order.',
-  'A real phone. The tests use Chromium in the size of a phone and a virtual passkey device.',
+  'A real AI account. Scripts stand in for the model.',
+  'A real phone. The tests use Chromium in its size, and a virtual passkey.',
   'Safari and Firefox.',
 ];

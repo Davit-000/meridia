@@ -44,7 +44,7 @@ export const TOUR_STEPS = [
     how: 'Press Plan my kit.',
     why: 'The bill below the kit says who paid, never Meridian.',
     needs:
-      'Up to 9 requests on your own AI, or up to 3 free answers, so those cover this step or the first. Without an AI, a script can stand in, with an example in place of the bill.',
+      'Up to 9 requests, or up to 3 free answers, so those cover this step or the first. Without an AI, a script and an example bill stand in.',
     open: 'Open the planner',
     link: linkOptions({to: '/planner'}),
   },
