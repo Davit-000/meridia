@@ -19,7 +19,7 @@ export const NightClock: FC<NightClockProps> = ({hour, className}) => (
     aria-hidden="true"
     data-part="clock"
     data-keep-clear
-    className={cn('font-display tabular-nums', className)}
+    className={cn('font-display whitespace-nowrap tabular-nums', className)}
   >
     {clockAt(hour)}
   </div>

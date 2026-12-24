@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Toggle as TogglePrimitive } from "radix-ui"
 
 const toggleVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap cursor-pointer transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive data-[state=on]:bg-accent data-[state=on]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap cursor-pointer transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50 data-tapped:animate-pulse aria-invalid:border-destructive data-[state=on]:bg-accent data-[state=on]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -14,7 +14,7 @@ const toggleVariants = cva(
         // On the map. The chosen one is inked in.
         chart:
           "border border-input bg-background hover:bg-muted data-[state=on]:border-foreground data-[state=on]:bg-foreground data-[state=on]:text-background",
-        card: "flex-col items-start justify-start rounded-lg border bg-card text-left whitespace-normal data-[state=on]:border-primary data-[state=on]:ring-1 data-[state=on]:ring-primary",
+        card: "flex-col items-start justify-start rounded-lg border bg-card text-left whitespace-normal aria-disabled:hover:bg-card data-[state=on]:border-primary data-[state=on]:ring-1 data-[state=on]:ring-primary",
       },
       size: {
         default: "h-9 min-w-9 px-2",

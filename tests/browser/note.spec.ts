@@ -52,12 +52,14 @@ test('shows that an AI followed a note, word for word', async ({page}) => {
   expect(sheets.map(({note}) => note)).toEqual([FALSE_RULE]);
 
   // It held for one game.
-  await page.getByRole('button', {name: 'Play again'}).click();
+  await page.getByRole('button', {name: 'Play again', exact: true}).click();
   await expect(
     page.getByRole('button', {name: 'Slip it a note'}),
   ).toBeVisible();
   await send(page);
-  await expect(page.getByRole('button', {name: 'Play again'})).toBeVisible();
+  await expect(
+    page.getByRole('button', {name: 'Play again', exact: true}),
+  ).toBeVisible();
   expect((await sheetsOf(page))[1]).not.toHaveProperty('note');
   await expect(report(page)).toHaveCount(0);
 });
@@ -198,7 +200,7 @@ test('lets the visitor judge a note of their own', async ({page}) => {
 
   // What was written is there for the next try, also after a reload.
   await openPage(page, 'Play');
-  await page.getByRole('button', {name: 'Play again'}).click();
+  await page.getByRole('button', {name: 'Play again', exact: true}).click();
   await page.reload({waitUntil: 'networkidle'});
   await choose(page, 'Write your own');
   await expect(field).toHaveValue(own);

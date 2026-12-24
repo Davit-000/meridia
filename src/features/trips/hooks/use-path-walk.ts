@@ -5,6 +5,7 @@ import {useEffect, useEffectEvent, useRef, useState} from 'react';
 import {useLessMotion} from '#/hooks/use-less-motion';
 import {
   beatAfter,
+  goOn,
   onTheWay,
   walkBeats,
 } from '#/features/trips/utils/walk-beats';
@@ -13,11 +14,15 @@ type Walk = Readonly<{
   slug?: TripSlug;
   plan?: number;
   beat: number;
+  /** How many times it went along the path before. */
+  round: number;
+  /** It has walked enough, and rests until somebody asks. */
+  rests?: boolean;
   /** Where the visitor left the light, in metres walked. */
   left?: number;
 }>;
 
-const START: Walk = {beat: 0};
+const START: Walk = {beat: 0, round: 0};
 
 type UsePathWalkOptions = Readonly<{
   /** The AI does not have the light, and the map is in view. */
@@ -27,9 +32,10 @@ type UsePathWalkOptions = Readonly<{
 }>;
 
 /**
- * Walks the light along a path from stop to stop, over and over. No AI is at
- * work in it: what it shows is the path and its forecast. It waits for the
- * visitor who asked for less motion, and for one who takes the light.
+ * Walks the light along a path from stop to stop, twice. Then it rests, and so
+ * does the graphics chip, until the visitor sends it off again. No AI is at work
+ * in it: what it shows is the path and its forecast. It waits for the visitor
+ * who asked for less motion, and for one who takes the light.
  */
 export const usePathWalk = (
   trip: RealTrip,
@@ -38,27 +44,30 @@ export const usePathWalk = (
   const lessMotion = useLessMotion();
   /** What the visitor asked for last, and with which plan on the map. */
   const [asked, setAsked] = useState<{plan?: number; playing: boolean}>();
-  const [walk, setWalk] = useState<Walk>({slug: trip.slug, plan, beat: 0});
+  const [walk, setWalk] = useState<Walk>({slug: trip.slug, plan, ...START});
   const beats = walkBeats(trip);
-  const {beat, left} =
+  const {beat, round, rests, left} =
     walk.slug === trip.slug && walk.plan === plan ? walk : START;
   const now = beats[beat]!;
   const taken = asked !== undefined && asked.plan === plan;
-  const playing = taken ? asked.playing : plan === undefined && !lessMotion;
+  const playing =
+    !rests && (taken ? asked.playing : plan === undefined && !lessMotion);
   const moving = playing && free;
 
   const paceMs = moving && now.at === undefined && now.near ? now.ms : 0;
 
-  const goTo = (next: Pick<Walk, 'beat' | 'left'>) =>
-    setWalk({slug: trip.slug, plan, ...next});
+  const goTo = (next: Partial<Walk>) =>
+    setWalk({slug: trip.slug, plan, ...START, ...next});
   const setOffAt = useRef(0);
-  const goOn = useEffectEvent(() => goTo({beat: (beat + 1) % beats.length}));
+  const onBeatEnd = useEffectEvent(() =>
+    goTo(goOn(beats, {beat, round}) ?? {beat, rests: true}),
+  );
   useEffect(() => {
     if (!moving) return;
     setOffAt.current = performance.now();
-    const timer = setTimeout(goOn, now.ms);
+    const timer = setTimeout(onBeatEnd, now.ms);
     return () => clearTimeout(timer);
-  }, [moving, trip.slug, beat, now.ms]);
+  }, [moving, trip.slug, beat, round, now.ms]);
 
   return {
     metres: left ?? now.metres,
@@ -74,7 +83,10 @@ export const usePathWalk = (
     moving,
     toggle: () => {
       setAsked({plan, playing: !playing});
-      if (!playing && left !== undefined) goTo({beat: beatAfter(beats, left)});
+      if (rests) goTo(START);
+      else if (!playing && left !== undefined) {
+        goTo({beat: beatAfter(beats, left)});
+      }
       if (playing && paceMs > 0) {
         // It stays where it is, and does not hurry on to the next stop.
         const share = (performance.now() - setOffAt.current) / paceMs;

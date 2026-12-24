@@ -1,3 +1,6 @@
+import {TRIPS} from '#/features/trips/data/trips';
+
+import {faultsOf} from './map-names';
 import {FRAGILE_KITS, SCREENS, expectClearBoxes} from './night-box';
 import {
   assistant,
@@ -37,6 +40,46 @@ testWithAi('raises the printed map to the real terrain', async ({page}) => {
   });
   await expect(map(page).locator('[data-stop="0"]')).toContainText('Mummelsee');
   await expect(summit).not.toHaveAttribute('transform', raised ?? '');
+});
+
+test('goes back to the printed map when the graphics are taken away', async ({
+  page,
+}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.addInitScript(() => {
+    WebGL2RenderingContext.prototype.readPixels = () => {};
+    // Where things lie is worked out without the picture itself.
+    WebGL2RenderingContext.prototype.drawElements = () => {};
+  });
+  await page.goto('/');
+  const raised = () =>
+    expect(map(page)).toHaveAttribute('data-relief', 'on', {timeout: 20_000});
+  await raised();
+  const stop = map(page).locator('[data-stop="0"]');
+
+  /** As a phone does that needs its graphics chip for something else. */
+  await map(page)
+    .locator('canvas')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const taken = canvas
+        .getContext('webgl2')!
+        .getExtension('WEBGL_lose_context')!;
+      Object.assign(window, {taken});
+      taken.loseContext();
+    });
+  await expect(map(page)).not.toHaveAttribute('data-relief');
+  await expect(map(page).locator('image')).toBeVisible();
+  // Its stops stand where they were printed, and their names keep apart.
+  const {x, y} = TRIPS.aragats.stops[0]!;
+  const printed = `translate(${x} ${y})`;
+  await expect(stop).toHaveAttribute('transform', printed);
+  expect(await faultsOf(page)).toEqual([]);
+
+  await page.evaluate(() =>
+    (window as unknown as {taken: WEBGL_lose_context}).taken.restoreContext(),
+  );
+  await raised();
+  await expect(stop).not.toHaveAttribute('transform', printed);
 });
 
 testWithAi('leaves the header above it free to click', async ({page}) => {

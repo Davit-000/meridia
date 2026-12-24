@@ -72,6 +72,7 @@ export const SiteHeader: FC = () => {
           <Button
             ref={button}
             aria-expanded={open}
+            data-early-tap="action"
             onPointerEnter={prepare}
             onFocus={prepare}
             onClick={toggle}

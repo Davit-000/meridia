@@ -8,6 +8,16 @@ export const kitLines = (items: ReadonlyArray<KitItem>) =>
     return instrument ? [{instrument, quantity}] : [];
   });
 
+/** Whether both hold the same units of the same instruments. */
+export const isSameKit = (
+  a: ReadonlyArray<KitItem>,
+  b: ReadonlyArray<KitItem>,
+) =>
+  a.length === b.length &&
+  a.every(({slug, quantity}) =>
+    b.some((other) => other.slug === slug && other.quantity === quantity),
+  );
+
 /** Always worked out here, never taken from a model's answer. */
 export const kitTotals = (items: ReadonlyArray<KitItem>) =>
   kitLines(items).reduce(

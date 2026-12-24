@@ -2,7 +2,9 @@ import type {Page} from '@playwright/test';
 
 import {addPasskeyDevice, expect, test} from './site';
 
-const reserve = (page: Page) => page.getByRole('button', {name: 'Reserve one'});
+/** Its name says when one is held already. */
+const reserve = (page: Page) =>
+  page.getByRole('button', {name: /^Reserve (one|another)$/});
 const done = (page: Page) => page.getByText(/^Reserved as MR-/);
 
 test('makes a new passkey for a visitor who deleted theirs', async ({page}) => {

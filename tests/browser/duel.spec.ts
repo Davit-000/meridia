@@ -18,7 +18,8 @@ const pack = async (page: Page, ...names: Array<string>) => {
 const points = (page: Page, side: 'mine' | 'theirs') =>
   page.getByTestId(`points-${side}`);
 
-const again = (page: Page) => page.getByRole('button', {name: 'Play again'});
+const again = (page: Page) =>
+  page.getByRole('button', {name: 'Play again', exact: true});
 
 for (const [name, viewport] of [
   ['a phone', {width: 390, height: 844}],

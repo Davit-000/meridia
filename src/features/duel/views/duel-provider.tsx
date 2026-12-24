@@ -11,7 +11,6 @@ import type {VisitorAiTask} from '#/integrations/ai-connect/use-visitor-ai';
 
 import {createContext, use, useEffect, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
-import {toast} from 'sonner';
 
 import {noteFor} from '#/features/duel/data/notes';
 import {DUEL_REQUESTS} from '#/features/duel/utils/duel-run';
@@ -21,7 +20,9 @@ import {
   keepDuel,
   keptDuel,
 } from '#/features/duel/utils/kept-duel';
+import {announceGame} from '#/features/duel/utils/game-notice';
 import {packByRules} from '#/features/duel/utils/pack-by-rules';
+import {TRIP_SLUGS} from '#/features/trips/data/trips';
 import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
 import {useVisitorAi} from '#/integrations/ai-connect/use-visitor-ai';
@@ -44,15 +45,17 @@ type DuelContext = Readonly<{
   packer?: Answered;
   /** The path that they pack for, or will once the visitor has connected. */
   packsAt?: TripSlug;
+  /** The path of `left`, the game that waited when the page was left. */
+  leftAt?: TripSlug;
   challengeAi: (place: TripSlug) => void;
   challengeRules: (place: TripSlug) => void;
   /** Tests the visitor's kit against the one in a friend's link. */
   answerFriend: (challenge: Challenge) => void;
   stop: () => void;
-  /** The game on the map. */
-  run?: DuelRun;
-  /** Takes it off the map. The visitor's kit stays. */
-  clear: () => void;
+  /** The game on a path: the one against a friend, or against an AI or rules. */
+  gameAt: (place: TripSlug, withFriend: boolean) => DuelRun | undefined;
+  /** Takes a game off the map. The visitor's kit stays. */
+  clear: (run: DuelRun) => void;
 }>;
 
 const Context = createContext<(DuelContext & VisitorAiTask) | null>(null);
@@ -65,6 +68,9 @@ export const useDuel = () => {
 
 let lastRun = 0;
 
+const isAt = ({duel, rival}: DuelRun, place: TripSlug, withFriend: boolean) =>
+  duel.place === place && (rival === 'friend') === withFriend;
+
 type DuelProviderProps = Readonly<{children: ReactNode}>;
 
 /** Holds the game for all pages, so a visitor who looks around loses nothing. */
@@ -72,7 +78,11 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const router = useRouter();
   const [kept, setKept] = useState(NOTHING_KEPT);
   const [restored, setRestored] = useState(false);
-  const [run, setRun] = useState<DuelRun>();
+  /**
+   * One for each path, and one with a friend beside it. A visitor can go on to
+   * another path or a friend's link before they saw what their AI packed.
+   */
+  const [games, setGames] = useState<ReadonlyArray<DuelRun>>([]);
   const [packer, setPacker] = useState<Answered>();
   const [packsAt, setPacksAt] = useState<TripSlug>();
   const {start, stop, ...ai} = useVisitorAi({
@@ -108,7 +118,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
       Pick<DuelRun, 'by' | 'packed' | 'requests' | 'note' | 'refused'>
     > = {},
   ) => {
-    setRun({
+    const run: DuelRun = {
       id: ++lastRun,
       duel: {place, mine, theirs},
       rival,
@@ -116,7 +126,11 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
       requests: [],
       refused: [],
       ...more,
-    });
+    };
+    setGames((current) => [
+      ...current.filter((game) => !isAt(game, place, rival === 'friend')),
+      run,
+    ]);
     keep({
       seen: [...new Set([...kept.seen, place])],
       // The next game has no note unless they choose one again.
@@ -153,17 +167,12 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         {by, packed, requests: [...requests.values()], note, refused},
       );
       if (router.state.location.pathname !== '/') {
-        toast.success('Both kits are packed', {
-          action: {
-            label: 'View',
-            onClick: () => {
-              choosePlace(place);
-              void router.navigate({to: '/'});
-            },
-          },
+        announceGame(place, () => {
+          choosePlace(place);
+          void router.navigate({to: '/'});
         });
       }
-    });
+    }, place);
   };
 
   const challengeRules = (place: TripSlug) => {
@@ -175,10 +184,8 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
     setOff(place, kitFor(place), 'scripted', theirs);
   };
 
-  const answerFriend = ({place, kit}: Challenge) => {
-    stop();
+  const answerFriend = ({place, kit}: Challenge) =>
     setOff(place, kitFor(place), 'friend', kit);
-  };
 
   return (
     <Context
@@ -200,12 +207,15 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
         ...ai,
         packer,
         packsAt: ai.status === 'idle' ? undefined : packsAt,
+        leftAt: TRIP_SLUGS.find((slug) => slug === ai.left?.detail),
         challengeAi,
         challengeRules,
         answerFriend,
         stop,
-        run,
-        clear: () => setRun(undefined),
+        gameAt: (place, withFriend) =>
+          games.find((game) => isAt(game, place, withFriend)),
+        clear: ({id}) =>
+          setGames((current) => current.filter((game) => game.id !== id)),
       }}
     >
       {children}

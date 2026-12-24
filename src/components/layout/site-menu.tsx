@@ -70,7 +70,12 @@ export const SiteMenu: FC = () => {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Menu">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Menu"
+          data-early-tap="action"
+        >
           <MenuIcon />
         </Button>
       </SheetTrigger>

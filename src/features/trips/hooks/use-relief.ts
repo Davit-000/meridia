@@ -3,11 +3,15 @@ import type {RealTrip} from '#/features/trips/data/trips';
 import type {MapScene} from '#/features/trips/drawings/map-scene';
 import type {openReliefStage} from '#/features/trips/drawings/relief-stage';
 
-import {useEffect, useLayoutEffect, useRef} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 type Stage = NonNullable<ReturnType<typeof openReliefStage>>;
 
-/** Raises the terrain out of the printed map once its file is there. */
+/**
+ * Raises the terrain out of the printed map once its file is there. A phone can
+ * take the graphics away from a page, and give them back later. The printed map
+ * is there in between.
+ */
 export const useRelief = (
   map: RefObject<HTMLElement | null>,
   trip: RealTrip,
@@ -15,6 +19,8 @@ export const useRelief = (
 ) => {
   const stage = useRef<Stage | null>(null);
   const latest = useRef(scene);
+  // The page draws the printed map again, with its names in their places.
+  const [, setLosses] = useState(0);
 
   useEffect(() => {
     const leaving = new AbortController();
@@ -30,8 +36,26 @@ export const useRelief = (
       const {matches: still} = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       );
-      stage.current = openReliefStage(map.current, trip, terrain, still);
-      stage.current?.show(latest.current);
+      const raise = () => {
+        if (!map.current) return;
+        stage.current = openReliefStage(
+          map.current,
+          trip,
+          terrain,
+          still,
+          () => {
+            stage.current = null;
+            setLosses((count) => count + 1);
+          },
+        );
+        stage.current?.show(latest.current);
+      };
+      raise();
+      map.current
+        .querySelector('canvas')
+        ?.addEventListener('webglcontextrestored', raise, {
+          signal: leaving.signal,
+        });
     };
     open().catch((error: unknown) => {
       // The printed map says the same.
@@ -49,4 +73,6 @@ export const useRelief = (
     latest.current = scene;
     stage.current?.show(scene);
   }, [scene]);
+  // Each time, since what the note and the names say can change without it.
+  useLayoutEffect(() => stage.current?.arrange());
 };

@@ -1,7 +1,7 @@
 import type {Duel, Verdict} from '#/features/duel/utils/duel-rules';
 
 import {instrumentBySlug} from '#/features/catalog/data/instruments';
-import {kitItems} from '#/features/duel/utils/duel-rules';
+import {bestPoints, judge, kitItems} from '#/features/duel/utils/duel-rules';
 import {kitTotals} from '#/features/reservations/utils/kit';
 import {TRIPS} from '#/features/trips/data/trips';
 import {formatPrice, formatWeight} from '#/utils/format';
@@ -51,4 +51,20 @@ export const verdictWords = (
       ? `${loser === 'mine' ? 'Your' : `${rival}’s`} ${nameOf(turned.slug)} stopped at ${inSentence(stop.name)}, which cost ${turned.lost} points.`
       : null;
   return {title, why: [lead, loss].filter(Boolean).join(' ')};
+};
+
+/** The end of a game: who won and why, and what the best kit would have got. */
+export const resultWords = (duel: Duel, rival: string) => {
+  const verdict = judge(duel);
+  const {title, why} = verdictWords(duel, verdict, rival);
+  const best = bestPoints(duel.place);
+  const most = Math.max(verdict.mine.points, verdict.theirs.points);
+  return {
+    title,
+    why: `${why} ${
+      most < best
+        ? `The best possible kit brings ${best}.`
+        : 'No other kit brings more.'
+    }`,
+  };
 };

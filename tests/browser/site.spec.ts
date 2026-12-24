@@ -26,21 +26,23 @@ const PAGES = [
   '/challenge/aragats',
 ];
 
+// One test for each, since all of them together take longer than one may.
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`is accessible in the ${colorScheme} theme`, async ({page}) => {
-    await page.emulateMedia({colorScheme, reducedMotion: 'reduce'});
-    for (const path of PAGES) {
+  for (const path of PAGES) {
+    test(`${path} is accessible in the ${colorScheme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({colorScheme, reducedMotion: 'reduce'});
       await page.goto(path);
       await expect(
         header(page).getByRole('button', {name: 'Connect your AI'}),
       ).toBeVisible();
       const {violations} = await new AxeBuilder({page}).analyze();
-      const found = violations.map(
-        ({id, nodes}) => `${path} ${id}: ${nodes[0]?.html}`,
-      );
-      expect(found).toEqual([]);
-    }
-  });
+      expect(
+        violations.map(({id, nodes}) => `${id}: ${nodes[0]?.html}`),
+      ).toEqual([]);
+    });
+  }
 }
 
 testWithAi('is accessible with a conversation open', async ({page}) => {
@@ -99,7 +101,9 @@ testWithAi(
     expect(await faults()).toEqual([]);
 
     await page.getByRole('button', {name: 'Now the script packs'}).click();
-    await expect(page.getByRole('button', {name: 'Play again'})).toBeVisible();
+    await expect(
+      page.getByRole('button', {name: 'Play again', exact: true}),
+    ).toBeVisible();
     expect(await faults()).toEqual([]);
   },
 );

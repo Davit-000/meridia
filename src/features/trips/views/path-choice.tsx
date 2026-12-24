@@ -30,7 +30,7 @@ export const PathChoice: FC<PathChoiceProps> = ({
     className="flex-wrap"
   >
     {TRIP_SLUGS.map((slug) => (
-      <ToggleGroupItem key={slug} value={slug}>
+      <ToggleGroupItem key={slug} value={slug} data-early-tap="path">
         {TRIPS[slug].name}
       </ToggleGroupItem>
     ))}

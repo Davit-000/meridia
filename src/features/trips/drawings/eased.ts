@@ -8,6 +8,8 @@ export class Eased {
     value: number,
     /** Seconds it takes, about. */
     public seconds: number,
+    /** A difference this small, in its own unit, is not seen on the map. */
+    private readonly unseen = 0.002,
   ) {
     this.value = value;
     this.target = value;
@@ -20,7 +22,9 @@ export class Eased {
 
   /** So close to its target that nobody would see it move. */
   get settled() {
-    return Math.abs(this.value - this.target) + Math.abs(this.speed) < 0.002;
+    return (
+      Math.abs(this.value - this.target) + Math.abs(this.speed) < this.unseen
+    );
   }
 
   step(delta: number) {

@@ -1,9 +1,8 @@
 import type {FC, ReactNode} from 'react';
 import type {DuelKit} from '#/features/duel/utils/duel-rules';
-import type {DuelRun} from '#/features/duel/utils/duel-run';
 import type {TripSlug} from '#/features/trips/data/trips';
 
-import {useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import {useNavigate} from '@tanstack/react-router';
 import {BackpackIcon} from 'lucide-react';
 
@@ -12,16 +11,18 @@ import {Button} from '#/components/ui/button';
 import {TEST_NIGHTS} from '#/features/duel/data/test-nights';
 import {useNightShow} from '#/features/duel/hooks/use-night-show';
 import {DUEL_REQUESTS, rivalName} from '#/features/duel/utils/duel-run';
+import {dismissGame} from '#/features/duel/utils/game-notice';
 import {useShowPart} from '#/features/duel/hooks/use-show-part';
 import {ChallengePanel} from '#/features/duel/views/challenge-panel';
 import {useDuel} from '#/features/duel/views/duel-provider';
-import {FailureList} from '#/features/duel/views/failure-list';
-import {KitReport} from '#/features/duel/views/kit-report';
 import {NightClock} from '#/features/duel/views/night-clock';
-import {NightNote} from '#/features/duel/views/night-note';
-import {NightPanel} from '#/features/duel/views/night-panel';
-import {NightTable} from '#/features/duel/views/night-table';
-import {NoteReport} from '#/features/duel/views/note-report';
+import {
+  NightDetails,
+  NightNote,
+  NightPanel,
+  preloadNight,
+} from '#/features/duel/views/night-parts';
+import {NightNews} from '#/features/duel/views/night-news';
 import {PackingPanel} from '#/features/duel/views/packing-panel';
 import {TRIPS} from '#/features/trips/data/trips';
 import {
@@ -59,27 +60,33 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
   const duel = useDuel();
   const chosen = useChosenPlace();
   const navigate = useNavigate();
-  // A game against an AI is on the home page, and one against a friend on the
-  // page of exactly this challenge.
-  const isHere = (one: DuelRun) =>
-    challenge
-      ? one.rival === 'friend' &&
-        one.duel.place === challenge.place &&
-        one.duel.theirs.join() === challenge.kit?.join()
-      : one.rival !== 'friend';
   const packsAt = challenge ? undefined : duel.packsAt;
-  useStayAt(packsAt);
+  useStayAt(challenge ? undefined : (duel.packsAt ?? duel.leftAt));
   const asked = challenge?.place ?? packsAt ?? chosen;
+  const game = duel.gameAt(asked, challenge !== undefined);
+  // Against a friend, it belongs to exactly this challenge.
   const run =
-    duel.run && isHere(duel.run) && duel.run.duel.place === asked
-      ? duel.run
-      : undefined;
+    challenge && game?.duel.theirs.join() !== challenge.kit?.join()
+      ? undefined
+      : game;
   const night = useNightShow(run);
   const screen = challenge && duel.screen ? 'pack' : duel.screen;
   const trip = TRIPS[asked];
   const place = trip.slug;
   const {days} = trip.brief;
   const {data: conditions, isError} = useConditionsQuery(place, days);
+
+  // While they pack, so that the night does not wait for its code.
+  const packs = screen === 'pack' || challenge !== undefined;
+  useEffect(() => {
+    if (packs) preloadNight();
+  }, [packs]);
+
+  // Whoever sees the game needs no message about it.
+  const seenAt = run && !challenge ? place : undefined;
+  useEffect(() => {
+    if (seenAt) dismissGame(seenAt);
+  }, [seenAt]);
 
   const map = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -89,7 +96,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
     ? night.over
       ? 'result'
       : 'night'
-    : screen === 'pack' && duel.status === 'running'
+    : screen === 'pack' && !challenge && duel.status === 'running'
       ? 'waiting'
       : screen;
   usePanelFocus(panel, part, part === 'start');
@@ -117,11 +124,13 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           }
         : {
             title: `Out-pack your AI on ${called}`,
-            lead: 'You each pack a kit, and one past night tests both. Your AI can be ChatGPT, Claude or Gemini. Meridian pays $0 for it and holds no AI key.',
+            lead: 'You both pack measuring instruments, and your AI is your own ChatGPT, Claude or Gemini through AI Connect: this shop pays $0 and holds no AI key.',
+            promise: 'No AI can reserve without you.',
           };
 
   return (
     <div className="flex flex-col gap-10">
+      <NightNews run={run} night={night} />
       <TripStage
         map={map}
         panel={panel}
@@ -152,7 +161,8 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           challenge
             ? undefined
             : (next) => {
-                duel.clear();
+                // One on another path stays there until it is seen.
+                if (run && next !== place) duel.clear(run);
                 choosePlace(next);
               }
         }
@@ -171,9 +181,9 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
           <NightPanel
             run={run}
             night={night}
-            onAgain={duel.clear}
+            onAgain={() => duel.clear(run)}
             onPlayAi={() => {
-              duel.clear();
+              duel.clear(run);
               duel.show('pack');
               choosePlace(place);
               void navigate({to: '/'});
@@ -186,7 +196,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
         ) : (
           <div className="flex flex-col items-start gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Button onClick={() => duel.show('pack')}>
+              <Button data-early-tap="action" onClick={() => duel.show('pack')}>
                 <BackpackIcon data-icon="inline-start" />
                 Pack my kit
               </Button>
@@ -202,36 +212,12 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
 
       <div className="grid items-start gap-x-10 gap-y-7 @5xl/page:grid-cols-2">
         {night && run ? (
-          <>
-            {night.over ? (
-              <div className="flex flex-col gap-7 wrap-anywhere @5xl/page:col-span-2">
-                {run.note ? <NoteReport {...run} note={run.note} /> : null}
-                <FailureList past={night.past} rival={rival} />
-              </div>
-            ) : null}
-            <div className="flex flex-col gap-7">
-              {night.over ? (
-                <KitReport
-                  run={run}
-                  checkFit={checkFit}
-                  side="mine"
-                  title="Your kit"
-                />
-              ) : null}
-              <NightTable place={place} />
-            </div>
-            {night.over ? (
-              // The other side can have any name, also one long word.
-              <div className="wrap-anywhere">
-                <KitReport
-                  run={run}
-                  checkFit={checkFit}
-                  side="theirs"
-                  title={`${rival}’s kit`}
-                />
-              </div>
-            ) : null}
-          </>
+          <NightDetails
+            run={run}
+            night={night}
+            rival={rival}
+            checkFit={checkFit}
+          />
         ) : null}
         {night ? null : (
           <StopsTable

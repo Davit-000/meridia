@@ -29,6 +29,7 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D25: Answers are read with patience, and failures say why](#d25--answers-are-read-with-patience-and-failures-say-why)
 - [D26: One visitor cannot spoil the shop for the others](#d26--one-visitor-cannot-spoil-the-shop-for-the-others)
 - [D27: Three steps, and the assistant comes first](#d27--three-steps-and-the-assistant-comes-first)
+- [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts)
 
 ---
 
@@ -274,6 +275,8 @@ The shop has a new check with it. An instrument whose published limits do not co
 
 **Decided:** 2026-12-23
 
+**Status:** in force, except that the walk never ends. D28 lets it rest after two rounds.
+
 **Decision.** The home page opens on the map, on every size and beside the open assistant. The title, the paths and one button lie on it or directly with it. Before, the title and a form with five controls came first, and in a window below about 1,100 pixels the map started below them.
 
 ![A phone before, after, and with a finished plan](screenshots/first-screen.jpg)
@@ -393,6 +396,8 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 ## D23 — A bill after each game and plan
 
 **Decided:** 2026-12-24
+
+**Status:** in force, except for the line under the title of the home page, which D28 replaces.
 
 **Decision.** The demo is built on AI Connect and hardly said so. Visitors now see it while they play, in few words and with no page that sells it: a line under the title, a bill after each game and plan, and an opponent with the name of their account.
 
@@ -559,3 +564,42 @@ Everything else stands under "If you have longer", in one line each. This replac
 **Consequences:** the README has the same three steps, and a test compares the titles. The browser asks for the assistant's file with the first press, which takes a moment on a slow line. Pointing at the button already fetches it.
 
 **Revisit if:** `useAiChat` can continue a turn, or the gateway counts a question once. The words about free answers have to change then.
+
+---
+
+## D28 — The page holds up on slow phones and with lost parts
+
+**Decided:** 2026-12-24
+
+**Decision.** An audit measured the site on a slowed phone, with files and graphics taken away, and by keyboard. What it found is fixed without a change to the rules of the game or of the approvals.
+
+**Measured** in Chromium with a graphics chip, before and after, as the median of five runs. The phone is 375x812, its processor slowed six times, on a line of 2 Mbit/s with 150 ms.
+
+| What                                                   | Before    | After     |
+| ------------------------------------------------------ | --------- | --------- |
+| **Pack my kit** is seen                                | 1.0 s     | 1.0 s     |
+| It works                                               | 4.0 s     | 3.7 s     |
+| A tap on it as soon as it is seen                      | lost, 5/5 | kept, 5/5 |
+| Code that the home page loads, compressed              | 500 KB    | 473 KB    |
+| Share of it that runs                                  | 44%       | 46%       |
+| Resolution of the map on a display held to 30 pictures | 34%       | 100%      |
+| The map draws on after **Stop the walk**               | 18.5 s    | 5.8 s     |
+| The map rests by itself, on Mount Aragats (one run)    | never     | 56 s      |
+
+**A finished game stays.** An AI account paid for it, so nothing takes it away before it is seen. There is one game for each path, and one against a friend beside them. The message about it stays until it is pressed or closed. Games are still kept by the page and not by the tab, so a reload ends them.
+
+**Early taps count.** The server sends buttons that do nothing until the code has run. A small script in the page keeps the last tap on the parts marked with `data-early-tap`, one for a path and one for an action, and hides it from everything else, so that it cannot count twice. The page does it once it is ready, unless the button is gone or says something else by then. For a second after that, another tap on the same part does nothing: whoever got no answer taps again, and would close what has just opened. Reserving is not marked: a browser gives a passkey only to a fresh press.
+
+**Parts that load later.** `later` in `components/common` makes a part of the page whose file comes when it is needed. If the file is lost, only this part says so and offers to try again. The second person's window, the night, its result and the notes are such parts. The night's code comes while the visitor packs, so the night starts as quickly as before. The button on the error page loads the whole page: after a deploy a missing file has another name, which only a new page knows.
+
+**The map.** When a phone takes the graphics away, the printed map comes back, and the relief when it can. A display that is held to 30 pictures a second is no slow machine, so one picture is timed before the map gives up any resolution. The walk goes along the path twice and then rests, until its button sends it off again. This corrects D19, where it never ended.
+
+**Reserving.** A kit that is held says so in the place of its button, with its code and the way to the list, for as long as it is held and wherever this kit is shown. It is read from the visitor's reservations and not remembered by the button. A second one takes a press on **Reserve another**. A button that waits keeps the focus: it is `aria-disabled` and ignores presses.
+
+**The first words.** The lead names the measuring instruments, whose AI it is, AI Connect, and that the shop pays $0 and holds no key. That no AI can reserve without the visitor stands apart, in bold and with a shield. This corrects D23. The past night is no longer in the lead, and comes with the packing.
+
+**Keyboard and screen reader.** Each instrument is a stop of the Tab key, also one that no longer fits, which says by how much. One box that is always on the page reads the night out, since many screen readers say nothing of a box that arrives with its text.
+
+**Consequences:** most of the code at the start belongs to AI Connect, React and the router, so the home page became only a little lighter. A button that matters on the first screen needs the mark, and a new part that loads later goes through `later`.
+
+**Revisit if:** a real slow phone behaves differently. All of this was measured on a laptop.

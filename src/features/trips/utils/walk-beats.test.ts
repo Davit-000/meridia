@@ -5,6 +5,7 @@ import {
   beatAfter,
   onTheWay,
   walkBeats,
+  goOn,
 } from '#/features/trips/utils/walk-beats';
 
 describe.each(TRIP_SLUGS)('the walk of %s', (slug) => {
@@ -47,4 +48,19 @@ it('starts over from the end of the path', () => {
   const beats = walkBeats(TRIPS.aragats);
 
   expect(beatAfter(beats, TRIPS.aragats.path.at(-1)![2])).toBe(0);
+});
+
+it('walks the path twice and then rests at its end', () => {
+  const beats = walkBeats(TRIPS.aragats);
+  let place = {beat: 0, round: 0};
+  let ms = beats[0]!.ms;
+  for (let next = goOn(beats, place); next; next = goOn(beats, place)) {
+    place = next;
+    ms += beats[place.beat]!.ms;
+  }
+
+  expect(place).toEqual({beat: beats.length - 1, round: 1});
+  // The whole path is in view then, and all of it walked.
+  expect(beats[place.beat]).toMatchObject({near: false});
+  expect(ms).toBeLessThan(75_000);
 });

@@ -120,7 +120,7 @@ _Avoid_: Drone, cursor
 Both **Kits** on the **Map** in the **Test night**: the **Visitor**'s in yellow, the AI's in magenta.
 
 **Walk**:
-The light going along the path from **Stop** to **Stop** with no AI at work, in the ink of the map. It shows heights and forecast, and the **Visitor** can stop it or take the light themselves.
+The light going along the path from **Stop** to **Stop** with no AI at work, in the ink of the map. It shows heights and forecast, and the **Visitor** can stop it or take the light themselves. After two rounds it rests.
 _Avoid_: Animation, preview, demo
 
 **Free answers**:
@@ -174,3 +174,11 @@ _Avoid_: Pending request, queue
 **Scripted wallet**:
 The stand-in for a **Visitor** without an AI account. It answers from fixed rules.
 _Avoid_: Mock, fake AI
+
+**Early tap**:
+A press on a button that the page already shows but cannot answer yet. The page keeps the last one of each kind and does it as soon as it can.
+_Avoid_: Replay, queued click
+
+**Later part**:
+A part of the page whose code comes only when it is needed. When its file is lost, only its own place says so.
+_Avoid_: Lazy component, chunk
