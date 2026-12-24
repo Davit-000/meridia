@@ -175,6 +175,31 @@ test.describe('cancelling', () => {
     expect(await wordsOf(page)).toHaveLength(2);
   });
 
+  test('does not come back when the list is read meanwhile', async ({page}) => {
+    await page.goto('/reservations', {waitUntil: 'networkidle'});
+    await page.clock.install();
+    const shop = await holdBack(page, '**/api/mcp', isCancelling);
+    await watchWords(page, '#main [role=region]');
+    await cancelFirst(page);
+    await expect.poll(shop.count).toBe(1);
+
+    // Whoever comes back to the tab has the page read it again.
+    await page.clock.fastForward('00:40');
+    const read = page.waitForResponse('**/_serverFn/**');
+    await page.evaluate(() =>
+      document.dispatchEvent(new Event('visibilitychange', {bubbles: true})),
+    );
+    await (await read).finished();
+    await page.clock.runFor(100);
+    await expect(cards(page)).toContainText('Cancelled');
+
+    shop.release();
+    await expect(
+      page.getByText(/^Reservation MR-.* is cancelled$/),
+    ).toBeVisible();
+    expect(await wordsOf(page)).toHaveLength(2);
+  });
+
   test('is taken back when the shop refuses', async ({page}) => {
     await page.goto('/reservations', {waitUntil: 'networkidle'});
     // The shop refuses a reservation that is not this visitor's.
