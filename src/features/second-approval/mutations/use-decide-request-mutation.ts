@@ -9,8 +9,6 @@ export const useDecideRequestMutation = (secret: string) => {
   const {queryKey} = sharedRequestQuery(secret);
 
   return useMutation({
-    // Without a connection it fails at once, and does not wait to be sent later.
-    networkMode: 'always',
     mutationFn: async (decision: 'approve' | 'refuse') => {
       await queryClient.cancelQueries({queryKey});
       return decideRequest({data: {secret, decision}});
