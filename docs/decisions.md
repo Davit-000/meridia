@@ -647,13 +647,15 @@ Everything else stands under "If you have longer", in one line each. This replac
 | Approve or refuse for someone | No                                  | The answer counts once, and someone else relies on it                                 |
 | Withdraw a request            | No                                  | It can have been approved in the same moment                                          |
 
-After a reservation, the list and the stock change in one step from the server's answer. Then both are read again. When two are cancelled at once, only the last one reads, or the first would come back for a moment.
+After a reservation, the list and the stock change in one step from the server's answer. Then both are read again. A list that is read while one is being cancelled still shows that one as cancelled, whatever the reason for reading it.
 
 **Pointing at something reads it**, for the pages of the site and for the paths on the map. For the database this is one small query, and the number in the header has woken it by then.
 
 **Nothing moves.** A skeleton holds the same parts as what replaces it, with sample words that nobody sees, so it has the same size at every width. The names on the map keep room for the temperature. The site's font is asked for at once, and Arial stands in for it with its width: before that, its arrival moved the page of the reservations by a tenth of the window. The reservations are in the order in which they were made, so that one does not jump away when it is cancelled.
 
 **The path that was chosen** is in a cookie and no longer in the tab. The server sent the first path after each new load, and a slow phone showed it for three seconds.
+
+**A newer search wins.** The search form of the shop stays in its place, to keep the focus. A search by keywords, or a step back, therefore stops the AI that is still looking and takes its failure away. Its answer would otherwise replace the newer search.
 
 **The focus.** A button that goes away with what it did gives the focus to the part around it: see `passFocusOn`.
 
