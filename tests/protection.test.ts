@@ -170,7 +170,7 @@ describe('a refusal to wait', () => {
     const own = await send('/reservations', cookie, {
       headers: {accept: 'text/html'},
     });
-    expect(await own.text()).toContain('This page could not load');
+    expect(await own.text()).toContain('cannot read your reservations');
   });
 
   it('never meets a reader without the cookie, who costs nothing', async () => {

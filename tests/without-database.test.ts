@@ -11,9 +11,10 @@ import {TOOL} from '#/features/shop-tools/schemas/tool-schemas';
 import {callFn, connectMcp, newVisitor, send} from './support/site';
 
 // Nothing listens there, as when the database is down.
-vi.mock('#/db/client.server', () => ({
+vi.mock('#/db/client.server', async () => ({
   db: drizzle(
     new Pool({connectionString: 'postgres://shop:secret@127.0.0.1:1/shop'}),
+    {schema: await import('#/db/schema/index')},
   ),
 }));
 
@@ -84,13 +85,17 @@ it('tells the browser in fixed words, and the log what happened', async () => {
     ([words]) => words === 'A server function failed:',
   );
   expect(reasons).toHaveLength(3);
-  expect(String(reasons[0]![1])).toContain('reservation_item');
+  expect(reasons.map(([, reason]) => String(reason)).join()).toContain(
+    'reservation_item',
+  );
 });
 
-it('tells a visitor nothing of the schema on a page that fails', async () => {
+it('opens the reservations, and says that they cannot be read', async () => {
   const {html} = await open('/reservations');
 
-  expect(html).toContain('This page could not load');
+  expect(html).toContain('Your reservations');
+  expect(html).toContain('cannot read your reservations now');
+  expect(html).not.toContain('You have none yet');
   expect(html).not.toMatch(/ECONNREFUSED|reservation_item|visitor_id/);
 });
 

@@ -47,9 +47,9 @@ test('reserves with a passkey, then cancels with a click', async ({page}) => {
   const card = panel.getByRole('region', {name: 'Cancel a reservation'});
   await expect(card.getByRole('button')).toHaveText(['Approve', 'Decline']);
   await card.getByRole('button', {name: 'Approve'}).click();
-  // Active ones come first.
-  await expect(reservations.last()).toContainText('Cancelled');
-  await expect(reservations.last()).toContainText('Clarity Tube');
+  // The newest is first, and stays there.
+  await expect(reservations.first()).toContainText('Cancelled');
+  await expect(reservations.first()).toContainText('Clarity Tube');
 });
 
 test('reserves nothing when the visitor declines', async ({page}) => {

@@ -4,7 +4,10 @@ import type {CatalogFilters} from '#/features/catalog/utils/catalog-filters';
 import {CatalogSearchSchema} from '#/features/catalog/schemas/catalog-filters-schema';
 import {EXAMPLE_SEARCH} from '#/features/catalog/data/example-search';
 import {INSTRUMENTS} from '#/features/catalog/data/instruments';
-import {searchCatalog} from '#/features/catalog/utils/search-catalog';
+import {
+  searchCatalog,
+  stockWithout,
+} from '#/features/catalog/utils/search-catalog';
 import {filtersIn} from '#/features/scripted-demo/utils/read-wishes';
 
 const FULL = Object.fromEntries(INSTRUMENTS.map(({slug}) => [slug, 1]));
@@ -60,5 +63,22 @@ describe('filters in the address', () => {
         environment: 'coast',
       }),
     ).toEqual({environment: 'coast'});
+  });
+});
+
+it('takes what was reserved from the stock, and nothing else', () => {
+  const stock = {'night-compass': 3, 'clarity-tube': 1};
+  const kit = [
+    {slug: 'night-compass', quantity: 2},
+    {slug: 'clarity-tube', quantity: 2},
+  ];
+
+  expect(stockWithout(stock, kit)).toEqual({
+    'night-compass': 1,
+    'clarity-tube': 0,
+  });
+  expect(stockWithout({...stock, 'tide-gauge-mini': 4}, [])).toEqual({
+    ...stock,
+    'tide-gauge-mini': 4,
   });
 });
