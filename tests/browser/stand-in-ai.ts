@@ -210,7 +210,8 @@ const exposeClient = (page: Page) =>
 
 /**
  * Like `offerFreeAnswers` below, for a chat with these replies. The last of the
- * free answers ends them, as a refusal with `free_used` does.
+ * free answers ends them, as a refusal with `free_used` does. A request that
+ * brings the results of tools goes on with its question and takes none.
  */
 export const offerFreeReplies = async (
   page: Page,
@@ -226,7 +227,10 @@ export const offerFreeReplies = async (
         left,
         session: {
           providerId: 'tensorpass', model: 'free',
-          chat: async ({onText}) => { offerWith(left - 1); return reply(onText); },
+          chat: async ({messages, onText}) => {
+            if (messages.at(-1).role !== 'tool') offerWith(left - 1);
+            return reply(onText);
+          },
         },
       },
     });
@@ -238,7 +242,7 @@ export const offerFreeReplies = async (
  * Gives the open page the state in which TensorPass offers free answers, with a
  * stand-in that answers. The tests have no site key, and TensorPass gives a
  * browser that a program drives no free answers, so nothing is asked of it. The
- * stand-in counts each request, as TensorPass does.
+ * stand-in counts each request, since a game has no tools.
  */
 export const offerFreeAnswers = (
   page: Page,
@@ -292,6 +296,8 @@ type Refusing = Readonly<{
   status: number;
   /** What TensorPass sends of its plans. None when it cannot be asked. */
   subscription?: 'none' | 'active';
+  /** Tells one sign-in to the account from the next. */
+  signInId?: string;
 }>;
 
 /**
@@ -300,7 +306,7 @@ type Refusing = Readonly<{
  */
 export const signInWithoutPlan = async (page: Page, refusing: Refusing) => {
   await exposeClient(page);
-  await page.evaluate(({code, status, subscription}) => {
+  await page.evaluate(({code, status, subscription, signInId}) => {
     type Client = {
       setState: (state: unknown) => void;
       planAccess: () => unknown;
@@ -334,6 +340,7 @@ export const signInWithoutPlan = async (page: Page, refusing: Refusing) => {
       status: 'connected',
       providerName: 'TensorPass',
       account: 'tensorpass',
+      signInId,
       session: {
         providerId: 'tensorpass',
         model: 'fast',

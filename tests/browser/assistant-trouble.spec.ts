@@ -55,9 +55,7 @@ test('offers to connect when the free answers end after a lookup', async ({
     {fails: 'free_used'},
   ]);
   await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
-  await expect(panel).toContainText(
-    '2 free answers left. One question can take several free answers.',
-  );
+  await expect(panel).toContainText('2 free answers left.');
   await ask(page, 'Do you have a compass?');
   await expect(panel).toContainText(
     'Answered by a free model, covered by TensorPass. Meridian paid $0.',
@@ -72,6 +70,22 @@ test('offers to connect when the free answers end after a lookup', async ({
     page.getByRole('dialog', {name: 'Connect your AI'}),
   ).toBeVisible();
   await expect(panel).toContainText('your question goes out on its own');
+});
+
+test('looks things up with the last free answer', async ({page}) => {
+  const panel = assistant(page);
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await offerFreeReplies(page, 1, [
+    SEARCH,
+    {content: 'Take the Night Compass.'},
+  ]);
+  await header(page).getByRole('button', {name: 'Ask Meridian'}).click();
+  await expect(panel).toContainText('1 free answer left.');
+  await ask(page, 'Which compass works at night?');
+
+  await expect(panel).toContainText('Searched the catalog for “compass”');
+  await expect(panel).toContainText('Take the Night Compass.');
+  await expect(panel.getByRole('alert')).toHaveCount(0);
 });
 
 test('offers the plans to an account without one, and gives the question back', async ({
@@ -107,6 +121,29 @@ test('offers the plans to an account without one, and gives the question back', 
     'Which compass works at night?',
   );
   await expect(panel.getByRole('log')).toHaveCount(0);
+});
+
+test('gives the question back when another sign-in takes over', async ({
+  page,
+}) => {
+  const panel = assistant(page);
+  const field = panel.getByLabel('Ask about an instrument');
+  const refusing = {code: 'free_week_used', status: 429};
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await signInWithoutPlan(page, {...refusing, signInId: 'one'});
+  await ask(page, 'Which compass works at night?');
+  await expect(panel.getByRole('alert')).toBeVisible();
+
+  await signInWithoutPlan(page, {...refusing, signInId: 'two'});
+  await expect(field).toHaveValue('Which compass works at night?');
+  await expect(panel.getByRole('log')).toHaveCount(0);
+
+  // A new chat is no end of a sign-in, so it brings nothing back.
+  await field.press('Enter');
+  await expect(panel.getByRole('alert')).toBeVisible();
+  await panel.getByRole('button', {name: 'New chat'}).click();
+  await expect(panel.getByRole('log')).toHaveCount(0);
+  await expect(field).toHaveValue('');
 });
 
 test('never asks again for something it may have done', async ({page}) => {
