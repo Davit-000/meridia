@@ -7,7 +7,7 @@ import {AiTaskStatus} from '#/components/common/ai-task-status';
 import {Text} from '#/components/common/text';
 import {TextLink} from '#/components/router/text-link';
 import {TripForm} from '#/features/planner/forms/trip-form/trip-form';
-import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
+import {BRIEF_PLAN_ANSWERS} from '#/features/planner/utils/plan-run';
 import {foundIn} from '#/features/planner/views/plan-log';
 import {usePlanner} from '#/features/planner/views/planner-provider';
 import {RunMeter} from '#/features/planner/views/run-meter';
@@ -112,7 +112,7 @@ export const PlannerPanel: FC<PlannerPanelProps> = ({
         </Text>
       </div>
       <div className="flex flex-col items-start gap-3">
-        {shown ? null : <AiOffer compact requests={BRIEF_PLAN_REQUESTS} />}
+        {shown ? null : <AiOffer compact answers={BRIEF_PLAN_ANSWERS} />}
         {working ? null : (
           <TextLink to="/" className="text-sm">
             Or pack a kit yourself, against an AI

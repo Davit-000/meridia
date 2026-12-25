@@ -48,18 +48,19 @@ type UseVisitorAiOptions = Readonly<{
    * that waited for it comes back under this name, as `left`.
    */
   name?: string;
-  /** The requests one task can take. With fewer free answers left, it waits. */
-  requests?: number;
+  /**
+   * The free answers that one task can take. With fewer left, it waits.
+   * TensorPass counts a question once, with the requests that bring the results
+   * of its tools. A correction is a question of its own.
+   */
+  answers?: number;
 }>;
 
 /**
  * Runs one task at a time on the visitor's AI, outside a chat. A task started
  * before they connected opens the connect window, then starts on its own.
  */
-export const useVisitorAi = ({
-  name,
-  requests = 1,
-}: UseVisitorAiOptions = {}) => {
+export const useVisitorAi = ({name, answers = 1}: UseVisitorAiOptions = {}) => {
   const {client, state, failureMessages, isPickerOpen, openPicker} =
     useAiConnect();
   const [status, setStatus] = useState<'idle' | 'waiting' | 'running'>('idle');
@@ -77,7 +78,7 @@ export const useVisitorAi = ({
 
   const run = async (task: Task) => {
     const free = client.state.status === 'noWallet';
-    const answering = connectionFor(client.state, requests);
+    const answering = connectionFor(client.state, answers);
     if (!answering) return;
     const {session} = answering;
     const account = accountOf(answering);
@@ -120,7 +121,7 @@ export const useVisitorAi = ({
     running.current?.abort();
     setFailure(undefined);
     setLeft(undefined);
-    if (connectionFor(client.state, requests)) {
+    if (connectionFor(client.state, answers)) {
       void run(task);
       return;
     }
@@ -155,7 +156,7 @@ export const useVisitorAi = ({
     const task = waiting.current;
     const settling =
       state.status === 'connecting' || state.status === 'signingIn';
-    if (task && connectionFor(state, requests)) {
+    if (task && connectionFor(state, answers)) {
       waiting.current = undefined;
       void run(task);
     } else if (task && pickerWasOpen.current && !isPickerOpen && !settling) {
@@ -168,7 +169,7 @@ export const useVisitorAi = ({
 
   useEffect(() => () => running.current?.abort(), []);
 
-  const answering = connectionFor(state, requests);
+  const answering = connectionFor(state, answers);
   // What an account refused is no word about the one that replaced it.
   const outdated =
     failure?.refusal && answering && accountOf(answering) !== failure.account;

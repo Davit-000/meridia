@@ -180,6 +180,15 @@ describe('foolAi', () => {
     ).toMatchObject({kind: 'unclear', requests: 1});
   });
 
+  it('takes one free answer, since every other request brings a result', async () => {
+    const session = model(readGuide, readGuide, {content: 'Go early.'});
+    await fool(session, shop().tools);
+
+    expect(
+      session.chat.mock.calls.map(([{messages}]) => messages.at(-1)?.role),
+    ).toEqual(['user', 'tool', 'tool']);
+  });
+
   it('never takes a fourth request', async () => {
     const search = (query: string) => ({
       content: '',

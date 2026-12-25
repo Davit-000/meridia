@@ -6,26 +6,28 @@ const FREE_ANSWERS = 3;
 const answers = (count: number) =>
   `${count} free ${count === 1 ? 'answer' : 'answers'}`;
 
+const allOf = (count: number) => (count === 2 ? 'both' : `all ${count}`);
+
 type Offer = Readonly<{title: string; description: string}>;
 
 /**
- * A few words beside a button that starts a task of so many requests, or null
- * when this visitor has too few free answers for it, or none.
+ * A few words beside a button that starts a task of so many free answers, or
+ * null when this visitor has too few of them, or none.
  */
 export const freeHint = (
   free: FreeAnswersState | undefined,
-  requests: number,
+  needed: number,
 ) => {
   if (!free || free.ended) return null;
   const count = free.left ?? FREE_ANSWERS;
-  if (count < requests) return null;
+  if (count < needed) return null;
   return `${answers(count)}${count < FREE_ANSWERS ? ' left' : ''}, no sign-up`;
 };
 
-/** What to tell a visitor of the free answers, for a task of so many requests. */
+/** What to tell a visitor of the free answers, for a task that can take so many. */
 export const freeOffer = (
   {left, ended}: FreeAnswersState,
-  requests: number,
+  needed: number,
   task = 'plan',
 ): Offer | null => {
   if (ended) {
@@ -38,10 +40,10 @@ export const freeOffer = (
       : null;
   }
   const count = left ?? FREE_ANSWERS;
-  if (count < requests) {
+  if (count < needed) {
     return {
       title: `You have ${answers(count)} left`,
-      description: `One ${task} can take ${requests}, so it needs your own AI. One is enough for a search in the catalog.`,
+      description: `One ${task} can take ${needed}, so it needs your own AI. One is enough for a search in the catalog.`,
     };
   }
   return {
@@ -49,6 +51,6 @@ export const freeOffer = (
       left === null
         ? `No AI account? Your first ${answers(count)} are on TensorPass`
         : `You have ${answers(count)} left, with no account`,
-    description: `${requests > 1 ? `One ${task} can take ${requests === count ? 'all ' : ''}${requests}. ` : ''}They come from free models, whose providers may train on what you write.`,
+    description: `${needed > 1 ? `One ${task} can take ${needed === count ? allOf(needed) : needed}. ` : ''}They come from free models, whose providers may train on what you write.`,
   };
 };

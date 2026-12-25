@@ -87,7 +87,7 @@ export const DuelProvider: FC<DuelProviderProps> = ({children}) => {
   const [packsAt, setPacksAt] = useState<TripSlug>();
   const {start, stop, ...ai} = useVisitorAi({
     name: 'game',
-    requests: DUEL_REQUESTS,
+    answers: DUEL_REQUESTS,
   });
 
   // After the first render, which has to match what the server sent.

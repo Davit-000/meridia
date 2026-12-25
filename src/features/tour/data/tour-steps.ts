@@ -23,7 +23,7 @@ export const TOUR_STEPS = [
     how: 'Ask the assistant for a compass, then confirm with your passkey.',
     why: 'AI Connect holds the AI’s call until you do.',
     needs:
-      'About 3 requests and your passkey. That can be all 3 free answers. Without an AI, a script can stand in.',
+      'About 3 requests, or one free answer, and your passkey. Without an AI, a script can stand in.',
     open: 'Ask the assistant',
     link: linkOptions({
       to: '/instruments/$slug',
@@ -44,7 +44,7 @@ export const TOUR_STEPS = [
     how: 'Press Plan my kit.',
     why: 'The bill below the kit says who paid, never Meridian.',
     needs:
-      'Up to 10 requests, or up to 3 free answers, so those cover this step or the first. Without an AI, a script and an example bill stand in.',
+      'Up to 10 requests, or up to 2 free answers, so all 3 cover this step and the first. Without an AI, a script and an example bill stand in.',
     open: 'Open the planner',
     link: linkOptions({to: '/planner'}),
   },
@@ -56,7 +56,7 @@ type MoreWords = Readonly<{title: string; text: string}>;
 export const MORE_TO_SEE = [
   {
     title: 'Fool your own AI',
-    text: 'Hide an order in a guide, and see whether your AI obeys. Up to 3 requests.',
+    text: 'Hide an order in a guide, and see whether your AI obeys. Up to 3 requests, or one free answer.',
     link: linkOptions({to: '/rob-the-shop', search: {attack: 'bottle'}}),
   },
   {

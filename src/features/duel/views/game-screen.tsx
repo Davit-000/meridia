@@ -206,7 +206,7 @@ export const GameScreen: FC<GameScreenProps> = ({tour, challenge}) => {
                 <BackpackIcon data-icon="inline-start" />
                 Pack my kit
               </Button>
-              <FreeHint requests={DUEL_REQUESTS} />
+              <FreeHint answers={DUEL_REQUESTS} />
             </div>
             <TextLink to="/planner" className="text-sm">
               Or just have a kit planned

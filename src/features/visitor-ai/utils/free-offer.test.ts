@@ -18,6 +18,15 @@ it('offers the first answers, and says where the words go', () => {
   expect(offer?.description).toContain('may train on what you write');
 });
 
+it('says what a plan can take when more are left than that', () => {
+  const offer = freeOffer({session, left: null}, 2);
+
+  expect(offer?.description).toContain('One plan can take 2. ');
+  expect(freeOffer({session, left: 2}, 2)?.description).toContain(
+    'One plan can take both. ',
+  );
+});
+
 it('names the answers that are left', () => {
   expect(freeOffer({session, left: 1}, 1)?.title).toContain(
     '1 free answer left',

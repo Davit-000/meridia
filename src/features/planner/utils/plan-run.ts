@@ -8,6 +8,12 @@ import type {AnsweredBy} from '#/integrations/ai-connect/use-visitor-ai';
 /** The most requests that a brief plan sends to the model: see `planKit`. */
 export const BRIEF_PLAN_REQUESTS = 3;
 
+/**
+ * The most free answers that it takes: one for the lookups with the plan that
+ * comes out of them, and one for a correction.
+ */
+export const BRIEF_PLAN_ANSWERS = 2;
+
 /** One lookup of a plan. */
 export type PlanStep = Readonly<{
   id: string;
