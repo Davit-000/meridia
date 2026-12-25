@@ -1,9 +1,9 @@
 /** Counted on this day. Count again when this page is changed. */
-export const COUNTED_ON = '24 December 2026';
+export const COUNTED_ON = '25 December 2026';
 
 export const TESTED: ReadonlyArray<string> = [
-  'More than 430 tests of the code and of the server, with a real database.',
-  'More than 200 tests in Chromium, on the builds for Node and for Cloudflare.',
+  'More than 830 tests of the code and of the server, with a real database.',
+  'More than 300 tests in Chromium, on the builds for Node and for Cloudflare.',
 ];
 
 /** Take a line out once it has been tried, and say above what came of it. */

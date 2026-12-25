@@ -75,9 +75,9 @@ test('names the findings at the top, and leads to them', async ({page}) => {
   await expect(
     page.getByRole('heading', {name: 'What could be better in AI Connect'}),
   ).toBeInViewport();
-  await expect(page.getByRole('link', {name: 'Issue 527'})).toHaveAttribute(
+  await expect(page.getByRole('link', {name: 'issue 1418'})).toHaveAttribute(
     'href',
-    'https://github.com/tensorpass/aiconnect/issues/527',
+    'https://github.com/tensorpass/aiconnect/issues/1418',
   );
 });
 

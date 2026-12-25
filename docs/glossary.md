@@ -63,7 +63,7 @@ A place on the path of a **Trip** where something can be measured: its start, it
 The forecast at each **Stop** for the days of a **Trip**, and the tide where there is one.
 
 **Plan**:
-A **Kit** that an AI proposes for a **Trip**, with its reasons, once the shop has checked it. A brief plan takes three requests at most.
+A **Kit** that an AI proposes for a **Trip**, with its reasons, once the shop has checked it. A brief plan takes three requests at most, and two **Free answers**.
 _Avoid_: Suggestion, recommendation
 
 **Lookup**:
@@ -124,7 +124,7 @@ The light going along the path from **Stop** to **Stop** with no AI at work, in 
 _Avoid_: Animation, preview, demo
 
 **Free answers**:
-What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models. Each request counts as one, so one question can take several.
+What TensorPass gives a **Visitor** who has connected no AI: three in 24 hours, from free models. A question counts as one, however much the AI looks up for it. A correction is a question of its own.
 _Avoid_: Trial, credits
 
 **Waiting question**:

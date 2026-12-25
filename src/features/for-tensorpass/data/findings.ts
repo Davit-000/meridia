@@ -3,7 +3,7 @@ type Reference = Readonly<{name: string; url: string}>;
 type Finding = Readonly<{
   title: string;
   happens: string;
-  /** What AI Connect's repository already has beside it, and how that differs. */
+  /** What AI Connect's repository has about it by now. */
   beside?: Readonly<{words: string; links: ReadonlyArray<Reference>}>;
   suggestion: string;
   /** The test that shows it, by its path from the root of the repository. */
@@ -12,15 +12,15 @@ type Finding = Readonly<{
 
 /** The version and the commit of AI Connect that the findings were run on. */
 export const FOUND_ON = {
-  version: '0.1.26',
-  commit: '9d8e164',
-  date: '24 December 2026',
+  version: '0.1.27',
+  commit: 'aa4f3a5',
+  date: '25 December 2026',
 } as const;
 
 const REPOSITORY = 'https://github.com/tensorpass/aiconnect';
 
-/** Says how TensorPass counted free answers when it was written. */
-export const COUNTING_URL = `${REPOSITORY}/pull/902`;
+/** Says how TensorPass counts free answers since 21 December 2026. */
+export const COUNTING_URL = `${REPOSITORY}/releases/tag/v0.1.27`;
 
 /** All of them in one line, for the top of the page. */
 export const FINDINGS_IN_SHORT =
@@ -36,11 +36,11 @@ export const FINDINGS: ReadonlyArray<Finding> = [
     happens:
       'With useAiChat, the card shows the decision, but the model still reads “This action is waiting for approval”.',
     beside: {
-      words: 'Near it, but not the same:',
+      words:
+        'Someone reported it on 25 December 2026, with a fix that is open:',
       links: [
-        {name: 'Issue 527', url: `${REPOSITORY}/issues/527`},
-        {name: 'its fix 530', url: `${REPOSITORY}/pull/530`},
-        {name: 'issue 1228', url: `${REPOSITORY}/issues/1228`},
+        {name: 'issue 1418', url: `${REPOSITORY}/issues/1418`},
+        {name: 'pull request 1419', url: `${REPOSITORY}/pull/1419`},
       ],
     },
     suggestion:
@@ -57,7 +57,7 @@ export const FINDINGS: ReadonlyArray<Finding> = [
   {
     title: 'The last step of a run can’t ask for JSON',
     happens:
-      'runConversation takes no request options, so structured data at the end costs one more request. With 3 free answers, that one counts.',
+      'runConversation takes no request options, so structured data at the end costs one more request. With 3 free answers, that one counts as a question of its own.',
     suggestion:
       'an option for the last step, or an example of wrapping the session, which is what I do.',
     test: 'tests/ai-connect-findings.test.ts',

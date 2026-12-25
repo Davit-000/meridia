@@ -12,7 +12,7 @@ A demonstration shop for field measuring instruments, made to show [AI Connect](
 2. [Attack the approvals](https://meridian.vernatun.workers.dev/rob-the-shop?attack=swapped). Confirm one instrument, load others, and see who stops you.
 3. [Let your AI plan a kit](https://meridian.vernatun.workers.dev/planner) with the shop's tools. The bill below it says who paid, never Meridian.
 
-The first and the last use an AI. The free answers cover one of them, and without an AI a script can stand in.
+The first and the last use an AI. The free answers cover both, and without an AI a script can stand in.
 
 **If you have longer:** [Fool your own AI](https://meridian.vernatun.workers.dev/rob-the-shop?attack=bottle), [Reserve with a second person](https://meridian.vernatun.workers.dev/reservations#for-two), [Play the game](https://meridian.vernatun.workers.dev/) or [Look under the hood](https://meridian.vernatun.workers.dev/under-the-hood). [For the TensorPass team](https://meridian.vernatun.workers.dev/for-tensorpass) says what could be better in AI Connect, and what is not tested.
 
@@ -73,7 +73,7 @@ What any site could reuse for AI Connect is in [src/integrations/ai-connect](src
 | Finder          | A description becomes filters the visitor sees and can remove                                          | `session.chat` with `responseFormat`        | [find-filters.ts](src/features/catalog/utils/find-filters.ts)               |
 | Game            | The visitor's AI packs against them, and the shop checks its kit and counts the points                 | `session.chat` with `responseFormat`        | [pack-with-ai.ts](src/features/duel/utils/pack-with-ai.ts)                  |
 | Kit planner     | An agent loop over read-only tools, shown on a real map as it runs, then a plan the shop checks        | `runConversation`, `createChatGuard`        | [plan-kit.ts](src/features/planner/utils/plan-kit.ts)                       |
-| Free answers    | A visitor with no account gets a plan that fits into 3 requests                                        | `ConnectionState`, `answeringState`         | [connection-for.ts](src/integrations/ai-connect/connection-for.ts)          |
+| Free answers    | A visitor with no account gets a plan that takes 2 free answers at most                                | `ConnectionState`, `answeringState`         | [connection-for.ts](src/integrations/ai-connect/connection-for.ts)          |
 | Tools           | One MCP server for the page and for connectors, joined with two tools of the open page                 | `McpToolSource`, `ToolSource`               | [tool-sources.ts](src/integrations/ai-connect/tool-sources.ts)              |
 | Approvals       | Reads run at once, cancelling needs a click, reserving needs a passkey                                 | `ApprovalPolicy`, `verifyAction`            | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
 | Second person   | A kit above $500 also needs someone else, on their own phone                                           | `cosign`, `requestCosign`, `cosignOutcome`  | [approval-policy.ts](src/features/assistant/utils/approval-policy.ts)       |
@@ -102,7 +102,7 @@ Above $500, the passkey only sends a request. Someone else opens it on their pho
 ## Limits
 
 - **No real AI has been tried yet**, in the assistant, the planner, the game or against a hidden order. The tests use scripts in place of a model, so they prove the wiring, and not how well a model follows the prompts. Whether the free models take tools and a JSON schema is open too.
-- Each request counts as one free answer, as TensorPass describes its gateway in [its pull request 902](https://github.com/tensorpass/aiconnect/pull/902). One question to the assistant can take all three.
+- A question counts as one free answer, with all the requests that bring the results of its tools, as TensorPass describes its gateway in [the notes on 0.1.27](https://github.com/tensorpass/aiconnect/releases/tag/v0.1.27). We have not counted it ourselves.
 - A visitor is a cookie, not an account. Clearing it loses their reservations.
 - The limit of $500 is for one kit, so two smaller ones need only a passkey each.
 - A passkey shows that a fooled AI did not make the order alone. It does not prove a person: the shop does not check who made the passkey, and whoever has the cookie can make a new one.
@@ -120,7 +120,7 @@ Above $500, the passkey only sends a request. Someone else opens it on their pho
 - Forecast and tide: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for sites without advertising.
 - Past nights in `src/features/duel/data/test-nights.ts`: [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from ERA5 and ERA5-Land of the Copernicus Climate Change Service and the IFS of ECMWF, reduced to three nights.
 
-## Notes on AI Connect 0.1.26
+## Notes on AI Connect 0.1.27
 
 Three things that could be better are on the page [For the TensorPass team](src/features/for-tensorpass/data/findings.ts), each with a test. Two more to know when working on this code:
 
