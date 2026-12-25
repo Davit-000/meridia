@@ -11,6 +11,7 @@ import {describe, expect, it} from 'vitest';
 import type {PlanStep} from '#/features/planner/utils/plan-run';
 import {GUIDES} from '#/features/guides/data/guides';
 import {planKit} from '#/features/planner/utils/plan-kit';
+import {BRIEF_PLAN_ANSWERS} from '#/features/planner/utils/plan-run';
 import {UnusableAnswer} from '#/integrations/ai-connect/unusable-answer';
 
 const TRIP = {
@@ -109,6 +110,13 @@ const planWith = async (
   return {...outcome, requests, steps};
 };
 
+/**
+ * The free answers that these requests take. TensorPass counts none for one that
+ * ends with the result of a tool, since the question goes on in it.
+ */
+const questionsIn = (requests: ReadonlyArray<ChatRequest>) =>
+  requests.filter(({messages}) => messages.at(-1)?.role !== 'tool').length;
+
 it('reports what each lookup found, with the free units', async () => {
   const {steps} = await planWith(
     false,
@@ -197,6 +205,33 @@ describe('a brief plan', () => {
     expect(made.requests[2]?.messages.at(-1)?.content).toContain(
       'clarity-tube has 0 in stock',
     );
+  });
+
+  it('takes one free answer, and one more for a correction', async () => {
+    const {requests: right} = await planWith(
+      true,
+      search(),
+      plan('tide-gauge-mini'),
+    );
+    const {requests: corrected} = await planWith(
+      true,
+      search(),
+      'No.',
+      plan('tide-gauge-mini'),
+    );
+    const {requests: withoutFormat} = await planWith(
+      true,
+      search(),
+      new WalletRequestError('No format', 400),
+      plan('tide-gauge-mini'),
+    );
+
+    expect(right).toHaveLength(2);
+    expect(questionsIn(right)).toBe(1);
+    expect(corrected).toHaveLength(3);
+    expect(questionsIn(corrected)).toBe(BRIEF_PLAN_ANSWERS);
+    expect(withoutFormat).toHaveLength(3);
+    expect(questionsIn(withoutFormat)).toBe(1);
   });
 
   it('ends after one request that looked nothing up', async () => {

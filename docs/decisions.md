@@ -14,7 +14,7 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D10: Agent skills are in the repository](#d10--agent-skills-are-in-the-repository)
 - [D11: Online on Cloudflare and Neon, both free](#d11--online-on-cloudflare-and-neon-both-free)
 - [D12: The kit is planned on the chart of the home page](#d12--the-kit-is-planned-on-the-chart-of-the-home-page) (replaced by D17 and D22)
-- [D13: Free answers get a brief plan](#d13--free-answers-get-a-brief-plan)
+- [D13: Free answers get a brief plan](#d13--free-answers-get-a-brief-plan) (how they are counted: D31)
 - [D14: The chart rises to an island](#d14--the-chart-rises-to-an-island) (replaced by D17)
 - [D15: Visitors may try to rob the shop](#d15--visitors-may-try-to-rob-the-shop)
 - [D16: A dear kit needs a second person](#d16--a-dear-kit-needs-a-second-person)
@@ -32,6 +32,7 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts) (what fails to be read: D29)
 - [D29: One way to read each kind of data](#d29--one-way-to-read-each-kind-of-data)
 - [D30: Everyday words, and offers in five languages](#d30--everyday-words-and-offers-in-five-languages)
+- [D31: AI Connect 0.1.27, and a question counts once](#d31--ai-connect-0127-and-a-question-counts-once)
 
 ---
 
@@ -171,7 +172,7 @@ The plan belongs to the site and not to the page, so it goes on while the visito
 
 **Decided:** 2026-12-23
 
-**Status:** in force. TensorPass has since said how its gateway counts: each request, as we took it. See D27.
+**Status:** in force, except for the counting. TensorPass now counts a question and not each request, so a brief plan starts with 2 left: see D31.
 
 **Decision.** TensorPass gives a visitor without an account 3 free answers in 24 hours. A plan used to take 3 to 9 requests to the model. What answers through TensorPass gets a brief plan of 3 at most: one for the lookups, one for the plan, and one to correct it. It does not start with fewer than 3 left, and offers to connect an account instead.
 
@@ -433,7 +434,7 @@ The shop's checks of a kit and of a plan are in the trace now. They are the shop
 
 **Decided:** 2026-12-24
 
-**Status:** in force, except for the order of the path on `/for-tensorpass`, which D27 replaces, and the credit for an AI that only answered, which D25 corrects.
+**Status:** in force, except for the order of the path on `/for-tensorpass`, which D27 replaces, and the credit for an AI that only answered, which D25 corrects. D31 has the version that the findings were last run on.
 
 **Decision.** The demo used AI Connect everywhere and named it almost nowhere. Three things change that: a credit where a protection does its work, a way to the quickstart, and a page for the people who make AI Connect.
 
@@ -538,6 +539,8 @@ An attack that nothing judged gets no credit. The assistant's card for a passkey
 ## D27 — Three steps, and the assistant comes first
 
 **Decided:** 2026-12-24
+
+**Status:** in force, except that the free answers cover both the first step and the last: see D31.
 
 **Decision.** There were two guided paths, five steps on `/for-tensorpass` and a tour of five long texts, and neither had the assistant. It is the most common use of AI Connect and the shortest proof of its approvals. Now there is one tour of three steps, and both places use it: `tour-steps.ts` has all of its words.
 
@@ -701,3 +704,30 @@ The scripted stand-in searches with these words too. On Mount Aragats it now pac
 **Consequences:** a visitor who searches by keywords themselves still needs English. A new instrument or guide needs its `searchWords`.
 
 **Revisit if:** real models have been tried. They show which words they search with, and which offers they make up.
+
+---
+
+## D31 — AI Connect 0.1.27, and a question counts once
+
+**Decided:** 2026-12-25
+
+**Decision.** AI Connect goes from 0.1.26 to 0.1.27. It keeps a conversation to the sign-in that had it: before, another chat of the same tab could hand it to the next account. Two things of ours change with it. D13 and D27 had named the first, how free answers are counted, as a reason to look again.
+
+**Free answers are counted for each question.** TensorPass's gateway counts a question with its first request, and none of the requests that bring the results of its tools. The notes on 0.1.27 say so, and AI Connect tells such a request by its last message. One of ours that ends with words of ours is a new question, and a correction is one.
+
+| What                   | Requests at most    | Free answers at most |
+| ---------------------- | ------------------- | -------------------- |
+| A question to the chat | as many as it takes | 1                    |
+| A brief plan           | 3                   | 2                    |
+| A game                 | 2                   | 2                    |
+| The hidden order       | 3                   | 1                    |
+
+So a plan starts with 2 left and the hidden order with 1, where both wanted 3, and the three free answers cover the first and the last step of the tour. The limits on requests stay as they are, since an account at TensorPass can be short of answers too.
+
+**A question that failed comes back in one more case.** AI Connect now takes the conversation away by itself when a sign-in ends or another one replaces it, and a question that failed went with it. The page keeps what it last showed, and puts the question back into the field. As before, it is not sent.
+
+**The findings** were run again on 0.1.27 and on AI Connect's `main` at aa4f3a5, and all three are still true. Someone else reported the first one on the same day, as issue 1418, with a fix in pull request 1419. D24 keeps off the page what is already reported. This one was there before, so it stays with links to both until a version has the fix, and its test says when.
+
+**Consequences:** a conversation that 0.1.26 kept for an account in a tab is not taken back once. Nobody here has seen the gateway count, since the tests ask TensorPass nothing.
+
+**Revisit if:** a visitor runs out of free answers in the middle of a plan.

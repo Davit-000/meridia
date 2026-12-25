@@ -99,7 +99,7 @@ const Findings: FC = () => (
     <Text>
       Tested on {FOUND_ON.version} and on your main at {FOUND_ON.commit}, on{' '}
       {FOUND_ON.date}, with scripted models. I found no issue or pull request
-      about exactly these.
+      about the last two.
     </Text>
     {FINDINGS.map(({title, happens, beside, suggestion, test}) => (
       <div key={title} className="flex flex-col gap-2 pt-2">
@@ -135,9 +135,9 @@ const Testing: FC = () => (
     <Text>Not tested so far:</Text>
     <BulletList items={NOT_TESTED} />
     <Text>
-      I count each request as one free answer, as{' '}
-      <ExternalLink href={COUNTING_URL}>your pull request 902</ExternalLink>{' '}
-      describes your gateway.
+      I count a question with all its lookups as one free answer, as{' '}
+      <ExternalLink href={COUNTING_URL}>your release notes</ExternalLink>{' '}
+      describe your gateway.
     </Text>
   </PageSection>
 );

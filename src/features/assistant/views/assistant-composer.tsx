@@ -21,15 +21,12 @@ import {FileChip} from '#/features/assistant/views/file-chip';
 /** A phone's keyboard has no other way to start a new line. */
 const typesOnGlass = () => window.matchMedia('(pointer: coarse)').matches;
 
-/** TensorPass counts each request, and one question can take several. */
+/** TensorPass counts a question once, however much the AI looks up for it. */
 const freeWords = (free: AssistantChat['free']) => {
   if (!free || free.ended) return null;
-  if (free.left === 1) {
-    return '1 free answer left. A question that looks something up takes more. ';
-  }
-  // TensorPass says how many are left with the first one.
-  const left = free.left === null ? '' : `${free.left} free answers left. `;
-  return `${left}One question can take several free answers. `;
+  // It says how many are left with the first one.
+  if (free.left === null) return 'Each question takes one free answer. ';
+  return `${free.left} free ${free.left === 1 ? 'answer' : 'answers'} left. `;
 };
 
 type AssistantComposerProps = Readonly<{

@@ -8,7 +8,7 @@ import {useLocation, useRouter} from '@tanstack/react-router';
 import {useQueryClient} from '@tanstack/react-query';
 import {toast} from 'sonner';
 
-import {BRIEF_PLAN_REQUESTS} from '#/features/planner/utils/plan-run';
+import {BRIEF_PLAN_ANSWERS} from '#/features/planner/utils/plan-run';
 import {TRIPS} from '#/features/trips/data/trips';
 import {choosePlace} from '#/features/trips/hooks/use-chosen-place';
 import {conditionsQuery} from '#/features/trips/queries/use-conditions-query';
@@ -58,7 +58,7 @@ export const PlannerProvider: FC<PlannerProviderProps> = ({children}) => {
   const [run, setRun] = useState<PlanRun>();
   const {start, stop, ...ai} = useVisitorAi({
     name: 'plan',
-    requests: BRIEF_PLAN_REQUESTS,
+    answers: BRIEF_PLAN_ANSWERS,
   });
 
   // Who opens the planner sees for themselves what became of the plan.

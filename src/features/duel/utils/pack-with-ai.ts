@@ -46,7 +46,7 @@ export const packWithAi = async ({
 }: PackRequest) => {
   /** Kits that the shop sent back. */
   const refused: Array<DuelKit> = [];
-  // TensorPass counts each request, and its free answers are few.
+  // TensorPass counts the correction too, and its free answers are few.
   const counted = session.providerId === 'tensorpass';
   const {items} = await askForStructured({
     session: tracedSession(session, SURFACE, onRequest),

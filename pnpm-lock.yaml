@@ -222,11 +222,11 @@ importers:
         specifier: ^0.11.4
         version: 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tensorpass/aiconnect':
-        specifier: 0.1.26
-        version: 0.1.26
+        specifier: 0.1.27
+        version: 0.1.27
       '@tensorpass/aiconnect-react':
-        specifier: 0.1.26
-        version: 0.1.26(react@19.3.1)
+        specifier: 0.1.27
+        version: 0.1.27(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -3004,16 +3004,16 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@tensorpass/aiconnect-design@0.1.26':
-    resolution: {integrity: sha512-f5+PN7742JlG1hmNywsPJQTL00zseVPlILag/gducuHexDFiF47LWY8U+pk59hx82qIgNOg8uCE706tQXJl6mQ==}
+  '@tensorpass/aiconnect-design@0.1.27':
+    resolution: {integrity: sha512-tcK+iB5yC2OAb3nAH1BNN8c7r9KJRQyeJNcFq/BVJV83ZJw4+Eo6RgQftNBzoWSFYC/Nyg6DG5v8ubCd52wVGw==}
 
-  '@tensorpass/aiconnect-react@0.1.26':
-    resolution: {integrity: sha512-N4PPa1Lsfy+Yb2KMA6XJxgWABGLeF1Swvd8s0NhkVP5V0uCJur8aAz9RP3dgq+L1by/JM4oQdkxsAe3JY99HRg==}
+  '@tensorpass/aiconnect-react@0.1.27':
+    resolution: {integrity: sha512-rBaOISa17p/Q50uHtD77klXJAmB046zXXovpeLReF9sGhi24KtwVbqyINJc5S8Pe6eylCV4701hUF7pAddF7Kw==}
     peerDependencies:
       react: '>=19'
 
-  '@tensorpass/aiconnect@0.1.26':
-    resolution: {integrity: sha512-w/WhgbWpftLPNu4ouWI2I2R5s4eB4H+YcwZi1NduHSMfTC10TZlFoXIvlU60oN40cM+aKcrhJ8fUAioGDCYunA==}
+  '@tensorpass/aiconnect@0.1.27':
+    resolution: {integrity: sha512-4XxBsZKW3FuZBcyfJOZD3hvUjY3XZovodgjLoDxBfTsL58yHZPK+QxOndnPPAu9+SJQTqxisKOMV+s5jVzhr3Q==}
     hasBin: true
 
   '@ts-morph/common@0.29.1':
@@ -8063,15 +8063,15 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@tensorpass/aiconnect-design@0.1.26': {}
+  '@tensorpass/aiconnect-design@0.1.27': {}
 
-  '@tensorpass/aiconnect-react@0.1.26(react@19.3.1)':
+  '@tensorpass/aiconnect-react@0.1.27(react@19.3.1)':
     dependencies:
-      '@tensorpass/aiconnect': 0.1.26
-      '@tensorpass/aiconnect-design': 0.1.26
+      '@tensorpass/aiconnect': 0.1.27
+      '@tensorpass/aiconnect-design': 0.1.27
       react: 19.3.1
 
-  '@tensorpass/aiconnect@0.1.26':
+  '@tensorpass/aiconnect@0.1.27':
     dependencies:
       '@modelcontextprotocol/client': 2.6.0
       eventsource-parser: 3.1.1

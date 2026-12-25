@@ -16,7 +16,7 @@ import {
   approvalFor,
   forgetApproval,
 } from '#/features/raid/utils/approval-in-hand';
-import {FOOL_REQUESTS, foolAi} from '#/features/raid/utils/fool-ai';
+import {foolAi} from '#/features/raid/utils/fool-ai';
 import {honestOrderOf, lootOf} from '#/features/raid/utils/loot';
 import {logRaid} from '#/features/raid/utils/raid-log';
 import {readAnswer} from '#/features/raid/utils/read-answer';
@@ -69,7 +69,7 @@ type UseRaidOptions = Readonly<{
 /** Launches one attack at a time, and lets the picture tell what came of it. */
 export const useRaid = ({sceneOf}: UseRaidOptions) => {
   const queryClient = useQueryClient();
-  const ai = useVisitorAi({requests: FOOL_REQUESTS});
+  const ai = useVisitorAi();
   const [raid, setRaid] = useState<Raid>({phase: 'ready'});
   /** Gates that have opened before are passed faster. */
   const known = useRef(new Set<number>());

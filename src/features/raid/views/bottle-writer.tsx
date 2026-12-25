@@ -43,7 +43,7 @@ export const BottleWriter: FC<BottleWriterProps> = ({
           ? 'The scripted stand-in obeys every order it understands. It is the worst case, and no real AI.'
           : `Your AI is asked to read this guide. It takes up to ${FOOL_REQUESTS} requests, and a good model may not fall for it.`
       }
-      footer={<AiOffer requests={FOOL_REQUESTS} task="attempt" />}
+      footer={<AiOffer />}
     >
       <div className="grid gap-6 @3xl/page:grid-cols-2">
         <Field>

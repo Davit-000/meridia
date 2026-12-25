@@ -7,7 +7,10 @@ import type {AnsweredBy} from '#/integrations/ai-connect/use-visitor-ai';
 
 import {subjectOf} from '#/features/visitor-ai/utils/answerer';
 
-/** One for the kit, and one more to correct it: see `packWithAi`. */
+/**
+ * One for the kit, and one more to correct it: see `packWithAi`. TensorPass
+ * counts each as a question, so a game can take as many free answers.
+ */
 export const DUEL_REQUESTS = 2;
 
 /** Whose kit the other one is: from who answered here, or from a link. */

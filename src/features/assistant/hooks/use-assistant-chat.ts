@@ -39,7 +39,7 @@ const FREE_ENDED: ReadonlySet<string> = new Set<WalletFailureCode>([
 /**
  * The conversation with the visitor's AI. A question asked before an AI is
  * connected waits, and goes out once one is. `onUnanswered` gets back a question
- * that failed on an account that is gone now.
+ * that failed on a sign-in that is over now.
  */
 export const useAssistantChat = (onUnanswered: (question: string) => void) => {
   const router = useRouter();
@@ -104,8 +104,11 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
   }, [waiting, chat, state, connect]);
 
   const last = chat.turns.at(-1);
+  /** We took turns back ourselves, so that is not the end of a sign-in. */
+  const tookBack = useRef(false);
   const {refusal, dropFailedTurn: dropTurn} = chat;
   const dropFailedTurn = useCallback(() => {
+    tookBack.current = true;
     dropTurn();
     setAnswerers((earlier) => earlier.slice(0, -1));
   }, [dropTurn]);
@@ -135,6 +138,7 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
 
   const {reset: resetChat} = chat;
   const reset = () => {
+    tookBack.current = true;
     setWaiting(undefined);
     setAnswerers([]);
     resetChat();
@@ -145,18 +149,21 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
 
   const unanswered = recovery?.askAgain ? last?.question : undefined;
 
-  // Answers belong to the account that gave them, and go when it signs out.
-  const account = state.status === 'connected' ? state.account : undefined;
-  const lastAccount = useRef(account);
+  // Answers belong to the sign-in that gave them. AI Connect takes them away when
+  // it ends or another one replaces it, and a question that failed goes with
+  // them. So the last look at the conversation tells which one that was.
+  const shown = useRef({turns: 0, unanswered});
   useEffect(() => {
-    if (lastAccount.current && !account) {
-      // Not sent anywhere else, since free answers would take it at once.
-      if (unanswered) onUnanswered(unanswered);
-      setAnswerers([]);
-      resetChat();
-    }
-    lastAccount.current = account;
-  }, [account, resetChat, unanswered, onUnanswered]);
+    const before = shown.current;
+    const ended =
+      before.turns > 0 && chat.turns.length === 0 && !tookBack.current;
+    tookBack.current = false;
+    shown.current = {turns: chat.turns.length, unanswered};
+    if (!ended) return;
+    setAnswerers([]);
+    // Not sent anywhere else, since free answers would take it at once.
+    if (before.unanswered) onUnanswered(before.unanswered);
+  }, [chat.turns, unanswered, onUnanswered]);
 
   return {
     ...chat,

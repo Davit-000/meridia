@@ -65,7 +65,7 @@ export const PackingPanel: FC<PackingPanelProps> = ({place}) => {
         {busy ? null : (
           <AiOffer
             compact
-            requests={DUEL_REQUESTS}
+            answers={DUEL_REQUESTS}
             task="game"
             withScript={false}
           />
