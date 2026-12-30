@@ -8,7 +8,12 @@ type SignIn = Readonly<{account: string; signInId: string | undefined}>;
 /** What the page knows of the visitor's sign-in to a web account. */
 export type SignInFollow = Readonly<{
   signIn?: SignIn;
-  /** The visitor started another sign-in on this page while one answered. */
+  /**
+   * The visitor started another sign-in on this page while one answered. It
+   * holds until a new one connects, since the old account can show in between:
+   * AI Connect leaves the sign-in when its window looks closed, and still takes
+   * its answer. A sign-in that was cancelled looks the same from here.
+   */
   switching: boolean;
 }>;
 
@@ -38,7 +43,8 @@ export const followSignIn = (
     const same =
       follow.signIn?.account === now.account &&
       follow.signIn.signInId === now.signInId;
-    if (!follow.signIn || same) {
+    if (same) return {follow, end: 'none'};
+    if (!follow.signIn) {
       return {follow: {signIn: now, switching: false}, end: 'none'};
     }
     return {

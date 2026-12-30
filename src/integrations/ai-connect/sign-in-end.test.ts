@@ -83,6 +83,18 @@ describe('the end of a sign-in to a web account', () => {
     ).toEqual(['none', 'none', 'none']);
   });
 
+  it('calls it a switch when the old account shows until the new one connects', () => {
+    // The window of the sign-in looked closed while the visitor was still in it.
+    expect(
+      endsOf([
+        web('openrouter', 'a'),
+        signingIn,
+        web('openrouter', 'a'),
+        web('tensorpass', 'b'),
+      ]),
+    ).toEqual(['none', 'none', 'none', 'switched']);
+  });
+
   it('calls a sign-in this page did not see start a sign-out', () => {
     // Another tab signed out and the next visitor signed in there.
     expect(endsOf([web('openrouter', 'a'), web('openrouter', 'b')])).toEqual([
