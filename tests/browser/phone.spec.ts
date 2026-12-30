@@ -31,6 +31,19 @@ testWithAi('shows the page a link in the chat opens', async ({page}) => {
   );
 });
 
+test('offers no Safari where there is none', async ({page}) => {
+  await page.goto('/');
+  await ask(page, 'Which compass works at night?');
+  await page.getByRole('dialog', {name: 'Connect your AI'}).waitFor();
+  await page.keyboard.press('Escape');
+  await expect(
+    assistant(page).getByRole('button', {name: 'Connect your AI'}),
+  ).toBeVisible();
+  await expect(
+    assistant(page).getByRole('link', {name: 'Open in Safari'}),
+  ).toHaveCount(0);
+});
+
 test.describe('in Safari on an iPhone', () => {
   test.use({userAgent: devices['iPhone 15'].userAgent});
 
@@ -53,11 +66,22 @@ test.describe('in another browser on an iPhone', () => {
     await ask(page, 'Which compass works at night?');
     await page.getByRole('dialog', {name: 'Connect your AI'}).waitFor();
     await page.keyboard.press('Escape');
-    await assistant(page)
-      .getByRole('button', {name: 'Connect your AI'})
-      .click();
-    await expect(
-      page.locator('a[href*="aiconnect-draft=Which%20compass"]'),
-    ).toBeVisible();
+    const safari = assistant(page).getByRole('link', {name: 'Open in Safari'});
+    const question = 'aiconnect-draft=Which%20compass%20works%20at%20night%3F';
+    await expect(safari).toHaveAttribute(
+      'href',
+      new RegExp(`^x-safari-http://[^/]+/#${question}$`),
+    );
+
+    // It opens the page the visitor is on, and not the one they asked on.
+    await assistant(page).getByRole('button', {name: 'Close'}).click();
+    await page.getByRole('button', {name: 'Menu'}).click();
+    await page.getByRole('link', {name: 'Shop', exact: true}).first().click();
+    await expect(page).toHaveURL('/catalog');
+    await page.getByRole('button', {name: 'Ask Meridian'}).first().click();
+    await expect(safari).toHaveAttribute(
+      'href',
+      new RegExp(`^x-safari-http://[^/]+/catalog#${question}$`),
+    );
   });
 });
