@@ -33,7 +33,8 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D29: One way to read each kind of data](#d29--one-way-to-read-each-kind-of-data)
 - [D30: Everyday words, and offers in five languages](#d30--everyday-words-and-offers-in-five-languages)
 - [D31: AI Connect 0.1.27, and a question counts once](#d31--ai-connect-0127-and-a-question-counts-once) (version: D32)
-- [D32: AI Connect 0.1.30, and a sign-out empties the question](#d32--ai-connect-0130-and-a-sign-out-empties-the-question)
+- [D32: AI Connect 0.1.30, and a sign-out empties the question](#d32--ai-connect-0130-and-a-sign-out-empties-the-question) (corrected by D33)
+- [D33: Our own way to Safari](#d33--our-own-way-to-safari)
 
 ---
 
@@ -741,6 +742,8 @@ So a plan starts with 2 left and the hidden order with 1, where both wanted 3, a
 
 **Decided:** 2026-12-30
 
+**Status:** in force, except that the upgrade did change something of ours, and that a switch of accounts could empty the question: see D33.
+
 **Decision.** AI Connect goes from 0.1.27 to 0.1.30. Nothing of ours had to change for it: both builds, the types, lint and the tests pass on it as they did on 0.1.27.
 
 **A sign-out empties what the visitor left unsent.** Since 0.1.28 AI Connect's own chat empties its question box and its files when a sign-in ends, and lets a waiting question go on only with a sign-in it saw start, since the next person at the browser could send them. Our assistant has its own box on `useAiChat`, so it did neither. Now the text and the files in the field go when the visitor signs out, or when a sign-in this page did not see start takes the place of theirs. So does a question that waits for an AI. A visitor who signs in to another account from this page keeps both. AI Connect does not export its rule, so `integrations/ai-connect/sign-in-end.ts` reads the end from `account` and `signInId`, which the README documents.
@@ -750,3 +753,19 @@ So a plan starts with 2 left and the hidden order with 1, where both wanted 3, a
 **Consequences:** the browser tests were not run on 0.1.30, and the findings stay as last run on 0.1.27. A sign-out in another tab is not seen by a page that loads later with the question kept in the tab.
 
 **Revisit if:** AI Connect exports its rule for a site's own question box.
+
+---
+
+## D33 — Our own way to Safari
+
+**Decided:** 2026-12-30
+
+**Decision.** D32 said that nothing of ours had to change for AI Connect 0.1.30. The browser tests had not run, and one of them shows that something did.
+
+**Open in Safari.** On an iPhone, AI Connect's window offered another browser, such as Chrome, to go on in Safari, and took the waiting question along. The new window of 0.1.30 has a row for each AI there, and each opens the TensorPass app, which does not get the question. AI Connect still makes the address for Safari, so the assistant now shows it as a link beside **Connect your AI** while a question waits. `use-hand-over.ts` reads it, and again on every page, since the address holds the page as well.
+
+**A switch of accounts keeps the question.** When the window of a sign-in looks closed, AI Connect shows the old account again, and still takes the answer if it comes. We took the new account for the next visitor then, and emptied the question. Now a sign-in started on this page counts until a new one connects or the visitor signs out.
+
+**Consequences:** a sign-in that was cancelled looks the same as one whose window looks closed. So if another tab replaces the account afterwards, and this page sees no sign-out in between, the question stays. Files do not go to Safari, and neither does a question on a page whose address has a part after `#`. The game and the planner have no question to take along, so they offer what AI Connect's window does.
+
+**Revisit if:** AI Connect's window offers Safari again.

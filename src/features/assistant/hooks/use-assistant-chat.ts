@@ -7,6 +7,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useRouter} from '@tanstack/react-router';
 import {useAiChat, useAiConnect} from '@tensorpass/aiconnect-react';
 
+import {useHandOver} from '#/features/assistant/hooks/use-hand-over';
 import {approvalPolicy} from '#/features/assistant/utils/approval-policy';
 import {assistantPrompt} from '#/features/assistant/utils/assistant-prompt';
 import {
@@ -84,10 +85,8 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
 
   // A hand-over to another browser takes the waiting question along, and so does
   // a new load of this page.
-  useEffect(() => {
-    client.carryQuestion(waiting?.text ?? '');
-    keepQuestion(waiting);
-  }, [client, waiting]);
+  const safariUrl = useHandOver(waiting?.text ?? '');
+  useEffect(() => keepQuestion(waiting), [waiting]);
 
   useEffect(() => {
     // Read here, before a question goes out: the same state can make the free
@@ -181,6 +180,7 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
     ...chat,
     ask,
     waiting,
+    safariUrl,
     connect,
     recovery,
     askAgain,
