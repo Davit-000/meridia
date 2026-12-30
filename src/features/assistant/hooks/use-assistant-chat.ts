@@ -19,6 +19,7 @@ import {isScripted} from '#/features/scripted-demo/utils/scripted-mode';
 import {guards} from '#/features/shop-tools/utils/guards';
 import {shopTools} from '#/features/shop-tools/utils/shop-tools';
 import {answererOf} from '#/features/visitor-ai/utils/answerer';
+import {NO_SIGN_IN, followSignIn} from '#/integrations/ai-connect/sign-in-end';
 import {
   combineTools,
   tracedTools,
@@ -66,6 +67,7 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
   const [answerers, setAnswerers] = useState<ReadonlyArray<Answerer>>([]);
   /** The visitor asked, and we have not yet shown them the way to connect. */
   const owesConnection = useRef(false);
+  const signIns = useRef(NO_SIGN_IN);
 
   const ask = (text: string, attachments: Array<PreparedAttachment> = []) => {
     const question = {text: text.trim(), attachments};
@@ -88,6 +90,16 @@ export const useAssistantChat = (onUnanswered: (question: string) => void) => {
   }, [client, waiting]);
 
   useEffect(() => {
+    // Read here, before a question goes out: the same state can make the free
+    // answers take the last visitor's question at once.
+    const next = followSignIn(signIns.current, state);
+    signIns.current = next.follow;
+    if (next.end === 'signedOut') {
+      // AI Connect lets it go on only with a sign-in started on this page.
+      owesConnection.current = false;
+      if (waiting) setWaiting(undefined);
+      return;
+    }
     if (!waiting) return;
     if (chat.answering) {
       setWaiting(undefined);

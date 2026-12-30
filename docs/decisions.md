@@ -32,7 +32,8 @@ Append-only. `D<n>` is product or architecture. An old decision gets a status li
 - [D28: The page holds up on slow phones and with lost parts](#d28--the-page-holds-up-on-slow-phones-and-with-lost-parts) (what fails to be read: D29)
 - [D29: One way to read each kind of data](#d29--one-way-to-read-each-kind-of-data)
 - [D30: Everyday words, and offers in five languages](#d30--everyday-words-and-offers-in-five-languages)
-- [D31: AI Connect 0.1.27, and a question counts once](#d31--ai-connect-0127-and-a-question-counts-once)
+- [D31: AI Connect 0.1.27, and a question counts once](#d31--ai-connect-0127-and-a-question-counts-once) (version: D32)
+- [D32: AI Connect 0.1.30, and a sign-out empties the question](#d32--ai-connect-0130-and-a-sign-out-empties-the-question)
 
 ---
 
@@ -711,6 +712,8 @@ The scripted stand-in searches with these words too. On Mount Aragats it now pac
 
 **Decided:** 2026-12-25
 
+**Status:** in force, except for the version, which D32 brings to 0.1.30.
+
 **Decision.** AI Connect goes from 0.1.26 to 0.1.27. It keeps a conversation to the sign-in that had it: before, another chat of the same tab could hand it to the next account. Two things of ours change with it. D13 and D27 had named the first, how free answers are counted, as a reason to look again.
 
 **Free answers are counted for each question.** TensorPass's gateway counts a question with its first request, and none of the requests that bring the results of its tools. The notes on 0.1.27 say so, and AI Connect tells such a request by its last message. One of ours that ends with words of ours is a new question, and a correction is one.
@@ -731,3 +734,19 @@ So a plan starts with 2 left and the hidden order with 1, where both wanted 3, a
 **Consequences:** a conversation that 0.1.26 kept for an account in a tab is not taken back once. Nobody here has seen the gateway count, since the tests ask TensorPass nothing.
 
 **Revisit if:** a visitor runs out of free answers in the middle of a plan.
+
+---
+
+## D32 — AI Connect 0.1.30, and a sign-out empties the question
+
+**Decided:** 2026-12-30
+
+**Decision.** AI Connect goes from 0.1.27 to 0.1.30. Nothing of ours had to change for it: both builds, the types, lint and the tests pass on it as they did on 0.1.27.
+
+**A sign-out empties what the visitor left unsent.** Since 0.1.28 AI Connect's own chat empties its question box and its files when a sign-in ends, and lets a waiting question go on only with a sign-in it saw start, since the next person at the browser could send them. Our assistant has its own box on `useAiChat`, so it did neither. Now the text and the files in the field go when the visitor signs out, or when a sign-in this page did not see start takes the place of theirs. So does a question that waits for an AI. A visitor who signs in to another account from this page keeps both. AI Connect does not export its rule, so `integrations/ai-connect/sign-in-end.ts` reads the end from `account` and `signInId`, which the README documents.
+
+**What stays.** The question that failed on the sign-in that ended still comes back into the field, as D27 and D31 say, since a visitor without a plan signs out to use another AI. That is the same kind of leftover, so it is the next thing to look at if the page is ever used on a shared computer.
+
+**Consequences:** the browser tests were not run on 0.1.30, and the findings stay as last run on 0.1.27. A sign-out in another tab is not seen by a page that loads later with the question kept in the tab.
+
+**Revisit if:** AI Connect exports its rule for a site's own question box.
