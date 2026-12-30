@@ -5,6 +5,7 @@ import {useAiConnect} from '@tensorpass/aiconnect-react';
 import {useAttachments} from '@tensorpass/aiconnect-react/parts';
 
 import {keptQuestion} from '#/features/assistant/utils/kept-question';
+import {useSignInEnd} from '#/integrations/ai-connect/sign-in-end';
 
 const ATTACHMENTS = {maxFiles: 3, voice: false};
 
@@ -13,7 +14,8 @@ const holdsFiles = ({dataTransfer}: DragEvent) =>
 
 /**
  * The question being written and its files. It outlives the sheet, so closing
- * the chat loses nothing. `onCarried` runs when another browser sent one along.
+ * the chat loses nothing. A sign-out empties it, as AI Connect's own question
+ * box does. `onCarried` runs when another browser sent one along.
  */
 export const useAssistantDraft = (onCarried: () => void) => {
   const {client} = useAiConnect();
@@ -23,6 +25,13 @@ export const useAssistantDraft = (onCarried: () => void) => {
     return kept?.hadFiles ? kept.text : '';
   });
   const files = useAttachments(ATTACHMENTS);
+
+  // What the visitor wrote is theirs, and the next one could send it.
+  useSignInEnd((end) => {
+    if (end !== 'signedOut') return;
+    setText('');
+    files.clear();
+  });
 
   useEffect(
     () =>
